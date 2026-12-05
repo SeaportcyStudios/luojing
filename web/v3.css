@@ -1,0 +1,1094 @@
+/* ⚠️ 这个文件不参与构建、也没有被 index.html 引用。
+   真正生效的 CSS 是 web/index.html 内联的 <style>。
+   下面的内容是从 index.html 同步出来的只读副本，改样式请改 index.html，
+   然后用 `node build/sync-v3-css.js` 同步回来。 */
+
+/* ============================================================================
+   罗经 · 产品端视觉层 v3（重写）
+   ----------------------------------------------------------------------------
+   原则：只做"落地页化"的最小改动，不推翻原有结构。
+
+   之前的教训：
+     · 用 !important 不断覆盖，最后 130+ 个 !important 互相打架
+     · 把 .card / .btn 改成激进的新样式，反而不如图2 的克制版好看
+     · 改 .nav 时没区分 PC 侧栏和移动端底栏，直接搞崩了移动端
+
+   所以这一版：
+     · 不设任何 !important（除个别必须的）
+     · 卡片、按钮保持原设计，只调圆角与悬停
+     · 所有定位类改动都包在媒体查询里
+   ============================================================================ */
+
+/* ---------- 1. 品牌色：只提亮金，其余不动 ---------- */
+:root{
+  --gold:#ecbc56;
+  --gold-rgb:236,188,86;
+  --gold-lt:#f4d38a;
+  --pink:#e74483;
+}
+
+/* ---------- 2. 卡片：保持原底色，只统一圆角与阴影 ---------- */
+.card{
+  border-radius:24px;
+  box-shadow:0 24px 54px -32px rgba(0,0,0,.95);
+}
+
+/* 折叠卡圆角略小一档 */
+details.card,
+details.block{
+  border-radius:22px;
+}
+
+/* ---------- 3. 悬停：轻微上浮 + 暖光，不夸张 ---------- */
+@media (hover:hover) and (pointer:fine){
+  .card{
+    transition:translate .45s var(--ease),
+               box-shadow .45s var(--ease),
+               border-color .45s var(--ease);
+  }
+  .card:hover{
+    translate:0 -3px;
+    box-shadow:
+      0 0 0 1px rgba(236,188,86,.10),
+      0 20px 46px -26px rgba(0,0,0,.95),
+      0 0 52px -22px rgba(236,188,86,.34);
+  }
+}
+
+/* ---------- 4. 指针辉光：鼠标在卡片上移动时跟一圈暖光 ---------- */
+.card{
+  position:relative;
+  isolation:isolate;
+}
+.card::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  z-index:1;
+  opacity:0;
+  transition:opacity .4s var(--ease);
+  background:radial-gradient(
+    400px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(236,188,86,.085),
+    rgba(236,188,86,.02) 40%,
+    transparent 64%
+  );
+}
+@media (hover:hover) and (pointer:fine){
+  .card:hover::after{ opacity:1 }
+}
+
+/* ---------- 5. 标题：适度放大，不做落地页那种巨字 ---------- */
+.card-title{
+  font-size:clamp(17px,2vw,21px);
+  line-height:1.25;
+  letter-spacing:-.01em;
+  text-transform:none;
+  color:var(--ink);
+  font-weight:600;
+}
+
+.block-title{
+  font-size:15px;
+  letter-spacing:.015em;
+  text-transform:none;
+  color:var(--ink);
+  font-weight:600;
+}
+
+/* 模块首个区块标题放大一档，充当页标题 */
+.mod > .block:first-of-type > .block-title,
+.mod > .block:first-of-type > .card-title{
+  font-size:clamp(22px,2.5vw,30px);
+  line-height:1.18;
+  letter-spacing:-.02em;
+  margin-bottom:16px;
+}
+
+/* ---------- 6. PC 侧栏 ----------
+   基础样式是 top:50% + translateY(-50%) 的居中侧栏，高度等于内容高度，
+   下方留空是原设计。这里不再改它的定位 —— 之前改高度反而把它弄塌了。
+   侧栏下面那块看起来像纯黑的区域，其实是 3D 盘被 .grain 叠暗后的效果。 */
+
+/* ---------- 7. 底页 ----------
+   原版 .foot 没有任何背景（实测 backgroundColor 和 backgroundImage 都是空），
+   它看到的就是页面底色。之前我给它加了一层渐变，反而成了黑块，已撤销。 */
+
+/* ---------- 8. 间距：卡片之间松一点，让 3D 盘从缝里透气 ---------- */
+.mod{
+  gap:clamp(20px,2.6vh,30px);
+}
+
+/* ---------- 9. 缓动收口：把最常用的那条曲线统一 ---------- */
+:root{
+  --ease-soft:var(--ease);
+}
+
+
+/* ============================================================================
+   10. 卡片底不透明
+   ----------------------------------------------------------------------------
+   .card--hero 的 background-color 是 rgba(0,0,0,0)，只有一层径向渐变。
+   原来背后没有亮的东西看不出来，现在背后是 3D 盘，盘上的字就透上来了。
+   给它补一个不透明的底色，渐变色仍保留。
+   ============================================================================ */
+.card--hero{
+  background-color:#171310;
+}
+
+/* 其余卡片本来就用了 --surface，确认一遍 */
+.card{
+  background-color:var(--surface);
+}
+
+/* 折叠卡同理（它们自身没有底色，靠祖父元素透出） */
+details.card,
+details.block{
+  background-color:var(--surface);
+}
+
+
+
+
+/* ============================================================================
+   11. 背景层：向落地页看齐
+   ----------------------------------------------------------------------------
+   落地页的底是 #040404（近黑），盘是清晰的金线。
+   产品端原来底是 #0C0A08（偏暖褐），盘又被压到 .30，结果是一层"发浑"的颜色。
+
+   这里把底压到近黑，盘提亮，让块之外的区域和落地页同一个感觉。
+   ============================================================================ */
+
+:root{
+  --bg:#050404;
+  --surface:#16130F;
+  --surface-2:#1C1814;
+}
+
+/* 盘提到清晰可见；块是实底，不会被干扰 */
+#bg3d{
+  z-index:1;
+}
+
+/* 山退成极淡的远景，只贡献景深，不构成"一层颜色" */
+.ridge{
+  z-index:0;
+  opacity:.10;
+}
+
+/* 暖色雾去掉 */
+.glow{
+  display:none;
+}
+
+/* 噪点保留但收敛 */
+.grain{
+  opacity:.022;
+}
+
+/* 页脚透明（原版就没有背景） */
+.foot{
+  background:none;
+}
+
+
+/* ============================================================================
+   12. 块内必须实底
+   ----------------------------------------------------------------------------
+   实测：
+     .card          rgb(22,19,15)      实
+     .block         rgba(255,255,255,.016)   ← 最外层容器几乎全透明，盘透上来
+     .btn           rgba(0,0,0,0)       ← 透明，盘透过按钮
+
+   盘现在亮度上来了，这些透明的地方就藏不住了。
+   ============================================================================ */
+
+/* 最外层的块给实底 */
+.mod > .block,
+.mod > .card{
+  background-color:rgba(20,17,14,.94);
+}
+
+/* 嵌套的次级块稍微透一点，保留层次 */
+.block .block{
+  background-color:rgba(255,255,255,.018);
+}
+
+/* 按钮：实底 + 金色渐变叠在上面。
+   保持图2 那种半透明金调，但不再是"透过去看见盘"。 */
+.btn{
+  background-color:#0F0D0B;
+  background-image:linear-gradient(158deg,
+    rgba(236,188,86,.16),
+    rgba(236,188,86,.055) 60%,
+    rgba(236,188,86,.11));
+  border-color:rgba(236,188,86,.26);
+}
+
+
+/* ============================================================================
+   13. 折叠面板：实底 + 去掉浏览器默认焦点框
+   ----------------------------------------------------------------------------
+   实测展开后：
+     details          rgba(20,17,14,.94)   ← .94 不够，盘透上来
+     .body            透明                   ← 靠父级挡，父级不透才行
+     details            outline 2.4px rgb(239,230,213)  ← 浏览器默认焦点框，白得很刺眼
+   ============================================================================ */
+
+/* 折叠卡完全实底 */
+details.card,
+details.block,
+details[open]{
+  background-color:#14110E;
+  background-image:none;
+}
+
+/* 展开后的内容区再压一层，确保正文后面没有盘 */
+details > div,
+details > .body{
+  background-color:#14110E;
+}
+
+/* 去掉默认焦点框，改成金色细边 */
+details:focus,
+details:focus-visible,
+summary:focus,
+summary:focus-visible{
+  outline:none;
+}
+details:focus-visible{
+  box-shadow:0 0 0 1px rgba(236,188,86,.45);
+}
+
+/* summary 的默认标记收成金色 */
+summary{
+  cursor:pointer;
+}
+summary::marker{
+  color:rgba(236,188,86,.60);
+}
+
+
+/* ============================================================================
+   14. 折叠面板硬修
+   ----------------------------------------------------------------------------
+   前一轮的规则没生效：实测 details 背景仍是 rgba(255,255,255,.027)（第三个来源），
+   outline 仍是浏览器默认的 2.4px 米白。这里用 !important 直接压。
+   ============================================================================ */
+
+details.card,
+details.block,
+details[open],
+details.card[open],
+details.block[open]{
+  background: #14110E !important;
+  background-color: #14110E !important;
+  background-image: none !important;
+}
+
+/* 展开后的内容容器 */
+details > div,
+details > .body,
+details.card .body,
+details.block .body{
+  background: #14110E !important;
+  background-color: #14110E !important;
+}
+
+/* 折叠标题条也不需要透明 */
+details > summary,
+details.card summary,
+details.block summary{
+  background: transparent !important;
+}
+
+/* 白焦点框去掉 */
+details:focus,
+details:focus-visible,
+details > summary:focus,
+details > summary:focus-visible,
+summary:focus,
+summary:focus-visible{
+  outline: none !important;
+  outline-offset: 0 !important;
+}
+
+/* 保留一个金色细环作为键盘可达性提示 */
+details:focus-visible{
+  box-shadow: 0 0 0 1px rgba(236,188,86,.50) !important;
+}
+
+
+/* ============================================================================
+   15. 页脚可读性
+   ----------------------------------------------------------------------------
+   页脚原本是"透明"的（原版就没有背景），这在背景盘很淡的时候没问题。
+   但盘现在亮了，盘上的字从页脚后面透上来，页脚的说明文字读不清。
+
+   不能直接给页脚加实底 —— 那会变成一块黑，哥明确反对过。
+   用"从透明到深"的渐变：上沿和页面自然衔接，越往下越实，
+   文字落在最深的那一段上，既读得清又没有硬边。
+   ============================================================================ */
+
+.foot{
+  position:relative;
+}
+
+.foot::before{
+  content:"";
+  position:absolute;
+  left:-50vw;
+  right:-50vw;
+  top:-56px;
+  bottom:-40px;
+  z-index:-1;
+  pointer-events:none;
+  background:linear-gradient(to bottom,
+    rgba(5,4,4,0) 0%,
+    rgba(5,4,4,.42) 26%,
+    rgba(5,4,4,.80) 58%,
+    rgba(5,4,4,.94) 100%);
+}
+
+/* 页脚层级：实际类名是 .foot-motto / .foot-legal / .foot-credit（已核对 DOM） */
+
+/* 座右铭：页脚的视觉锚点 */
+.foot .foot-motto{
+  color:rgba(236,188,86,.95);
+  opacity:1;
+}
+
+/* 说明文字：页脚里最长的一段，必须真的读得清 */
+.foot{
+  color:rgba(245,241,234,.62);
+}
+
+/* 法律链接：可点，要比说明更清楚 */
+.foot .foot-legal button,
+.foot .foot-legal a{
+  color:rgba(245,241,234,.72);
+  transition:color .3s var(--ease);
+}
+.foot .foot-legal button:hover,
+.foot .foot-legal a:hover{
+  color:var(--gold);
+}
+.foot .foot-legal span{
+  color:rgba(245,241,234,.30);
+}
+
+/* 版权行：最弱，但也要能辨认 */
+.foot .foot-credit{
+  color:rgba(245,241,234,.50);
+}
+
+/* ============================================================================
+   16. 产品端独立页 = 落地页独立页（照搬）
+   ----------------------------------------------------------------------------
+   要求：和落地页独立页一模一样，只保留产品端的内容。
+   做法：落地页的 CSS 整体作用域化到 .lg-modal 下，
+         HTML 结构也换成落地页的 <nav> + 内容区 + <footer>。
+
+   必须适配的四处（产品端与落地页的结构差异）：
+     1. canvas 是 body 的子元素 → 弹层背景透明，让 #bg3d 透出来
+     2. 变量同名不同义 → 在 .lg-modal 上整套重声明（见下方"变量契约"）
+     3. 内容壳是 .lg-panel 不是 <main> → 尺寸/留白照 main 的数值写
+     4. 胶囊导航要多装三个 tab，且产品端 .nav 有 width:200px → 逐条还原
+   ============================================================================ */
+
+
+/* ---- 变量契约 ------------------------------------------------------------
+   产品端 :root 的同名变量是"浅色文字 / 深色底"的另一套语义：
+     --ink  产品端是浅色文字，落地页是深色背景
+     --paper 产品端没有，落地页是暖白文字
+     --shell 产品端是白色描边色，落地页是内容宽度
+   所以这里必须把落地页那一整套重新声明在 .lg-modal 上。
+   注意：不能写成 ".lg-modal :root" —— :root 永远匹配 <html>，
+   前缀之后变成了"<html> 的后代且是根元素"，等于永不命中，变量根本没生效。
+   ------------------------------------------------------------------------ */
+.lg-modal{
+  --gold:#ecbc56;
+  --pink:#e74483;
+  --ink:#040404;
+  --paper:#F5F1EA;
+  --muted:rgba(245,241,234,.70);
+  --muted-2:rgba(245,241,234,.46);
+  --hair:rgba(245,241,234,.10);
+  --hair-2:rgba(245,241,234,.05);
+  --grad:linear-gradient(135deg,#ecbc56 0%,#e74483 100%);
+  --ease:cubic-bezier(.32,.72,0,1);
+  --shell:min(760px,calc(100vw - 48px));
+}
+
+.lg-modal *, .lg-modal *::before, .lg-modal *::after {box-sizing:border-box}
+
+.lg-modal {-webkit-text-size-adjust:100%;scrollbar-width:none;-ms-overflow-style:none}
+
+.lg-modal html::-webkit-scrollbar {width:0;display:none}
+
+.lg-modal {
+  margin:0;
+  /* 透明：底色来自 body（近黑），3D 盘从下面透上来 —— 落地页就是这个结构 */
+  background:transparent;
+  color:var(--paper);
+  font-family:"Roboto","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.1;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+}
+
+.lg-modal a {color:rgba(236,188,86,.85);text-decoration:none;border-bottom:1px solid transparent;transition:color .35s var(--ease),border-color .35s var(--ease)}
+
+.lg-modal a:hover {color:var(--gold);border-color:rgba(236,188,86,.6)}
+.lg-modal a:focus-visible {color:var(--gold);border-color:rgba(236,188,86,.6);outline:2px solid rgba(236,188,86,.45);outline-offset:3px;border-radius:2px}
+
+
+.lg-modal .nav {
+    position: fixed;
+    left: 50%;
+    right: auto;                 /* 产品端的 .nav 是 left:0;right:0;bottom:0 */
+    bottom: auto;
+    transform: translateX(-50%);
+    top: 18px;
+    /* 产品端桌面布局给 .nav 定了 width:200px（左侧竖栏），这里必须还原成内容宽度 */
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 12px;
+    /* 上下留白给足：tab 的药丸不至于贴着胶囊边缘，看起来才不像被裁 */
+    padding: 9px 12px 9px 18px;
+    border-radius: 999px;
+    background: rgba(8,7,6,.55);
+    border: 1px solid var(--hair);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    box-shadow: 0 18px 44px -22px rgba(0,0,0,.94);
+    transition: opacity .5s cubic-bezier(.32,.72,0,1), background .4s cubic-bezier(.32,.72,0,1);
+  }
+
+/* .nav.scrolled 已移除：胶囊导航不再随滚动变背景 */
+.lg-modal .nav-mark {display:flex;align-items:center;gap:9px;font-family:"Poppins","Noto Sans SC",sans-serif;font-weight:600;font-size:14px;border:0;flex:none;white-space:nowrap}
+
+.lg-modal .nav-mark svg {width:19px;height:19px;flex:none}
+
+.lg-modal .nav-back {
+    font-size: 12.5px;
+    color: var(--muted-2);
+    border: 1px solid var(--hair);
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    background: rgba(245,241,234,.03);
+    transition: color .3s cubic-bezier(.32,.72,0,1), border-color .3s cubic-bezier(.32,.72,0,1);
+    white-space: nowrap;
+  }
+
+.lg-modal .nav-back:hover {color:var(--gold)}
+
+
+/* 内容壳：落地页里是 <main>，产品端是三个 .lg-panel（只做显示切换）
+   尺寸、留白、滚动位置全部按落地页 main 的数值来。 */
+.lg-modal .lg-panel {width:var(--shell);margin:0 auto;padding:calc(clamp(48px,7vw,88px) + 80px) 0 clamp(64px,9vw,110px)}
+
+
+.lg-modal .head {margin-bottom:clamp(38px,5vw,60px)}
+
+.lg-modal .head .kicker {
+  font-size:10px;letter-spacing:.3em;text-transform:uppercase;
+  color:rgba(236,188,86,.55);margin-bottom:16px;
+}
+
+.lg-modal .head h1 {
+  font-family:"Poppins","Noto Sans SC",sans-serif;
+  font-size:clamp(32px,5vw,52px);
+  font-weight:600;line-height:1.08;letter-spacing:-.03em;
+  margin:0 0 18px;
+}
+
+.lg-modal .head h1 em {
+  font-style:normal;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+.lg-modal .head .meta {font-size:12.5px;color:var(--muted-2);line-height:1.9}
+
+
+.lg-modal .summary {
+  padding:22px 24px;
+  border-radius:16px;
+  border:1px solid rgba(236,188,86,.18);
+  background:rgba(236,188,86,.04);
+  margin-bottom:clamp(34px,4.5vw,52px);
+}
+
+.lg-modal .summary b {display:block;font-size:14px;margin-bottom:9px;color:rgba(240,200,110,.95)}
+
+.lg-modal .summary p {font-size:13.5px;line-height:1.8;color:var(--muted);margin:0}
+
+
+.lg-modal section {margin-bottom:clamp(32px,4.5vw,48px)}
+
+.lg-modal h2 {
+  font-family:"Poppins","Noto Sans SC",sans-serif;
+  font-size:clamp(17px,2.2vw,21px);
+  font-weight:600;letter-spacing:-.01em;
+  margin:0 0 14px;
+  padding-bottom:11px;
+  border-bottom:1px solid var(--hair-2);
+}
+
+.lg-modal h2 .n {
+  display:inline-block;
+  font-family:"Poppins",sans-serif;
+  font-size:11px;letter-spacing:.16em;
+  color:rgba(236,188,86,.5);
+  margin-right:11px;
+  vertical-align:middle;
+  font-weight:500;
+}
+
+/* 正文字号/行距比落地页略放宽一档：窄屏长文在手机上看更稳 */
+.lg-modal p {font-size:14.5px;line-height:1.95;color:var(--muted);margin:0 0 15px}
+
+.lg-modal p:last-child {margin-bottom:0}
+
+.lg-modal ul {margin:0 0 15px;padding-left:20px}
+
+.lg-modal li {font-size:14.5px;line-height:1.95;color:var(--muted);margin-bottom:8px}
+
+.lg-modal li:last-child {margin-bottom:0}
+
+.lg-modal li::marker {color:rgba(236,188,86,.5)}
+
+.lg-modal strong {color:rgba(245,241,234,.94);font-weight:600}
+
+
+.lg-modal table {width:100%;border-collapse:collapse;margin:6px 0 16px;font-size:13px}
+
+.lg-modal th, .lg-modal td {text-align:left;padding:11px 12px;border-bottom:1px solid var(--hair-2);vertical-align:top}
+
+.lg-modal th {font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,241,234,.35);font-weight:500}
+
+.lg-modal td {color:var(--muted);line-height:1.75}
+
+.lg-modal td:first-child {color:rgba(245,241,234,.82);white-space:nowrap}
+
+
+.lg-modal .no {
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:12px;padding:3px 10px;border-radius:999px;
+  border:1px solid rgba(127,209,160,.26);
+  background:rgba(127,209,160,.07);
+  color:#7FD1A0;
+}
+
+.lg-modal .no::before {content:"";width:5px;height:5px;border-radius:50%;background:#7FD1A0}
+
+
+/* 统一页脚：品牌 + 政策链接 + 署名 */
+/* ---------- 页脚（与落地页同款） ---------- */
+.lg-modal footer {
+  position:relative;z-index:2;
+  border-top:0;
+  padding:0 clamp(22px,5vw,48px);
+}
+
+.lg-modal footer::before {
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(to right,
+    transparent 0%,
+    rgba(236,188,86,.30) 18%,
+    rgba(231,68,131,.24) 52%,
+    rgba(236,188,86,.18) 78%,
+    transparent 100%);
+}
+
+
+.lg-modal .foot-main {
+  display:flex;align-items:flex-end;justify-content:space-between;
+  gap:26px;flex-wrap:wrap;
+  padding:20px 0 15px;
+}
+
+
+.lg-modal .foot-brand-col {display:flex;flex-direction:column;gap:9px}
+
+.lg-modal .foot-lockup {display:flex;align-items:center;gap:11px}
+
+.lg-modal .foot-mark {width:32px;height:32px;flex:none}
+
+
+.lg-modal .foot-brand {
+  font-family:"Poppins","Noto Sans SC",sans-serif;
+  font-weight:600;font-size:15px;letter-spacing:.06em;
+  color:#ECBC56;line-height:1.1;
+}
+
+.lg-modal .foot-tagline {font-size:11px;letter-spacing:.03em;color:rgba(245,241,234,.34);margin-top:2px}
+
+.lg-modal .foot-copy {font-size:11px;letter-spacing:.04em;color:rgba(245,241,234,.24);padding-left:43px}
+
+
+.lg-modal .foot-nav {display:flex;align-items:center;gap:0;flex-wrap:wrap;padding-bottom:2px}
+
+.lg-modal .foot-nav a {
+  font-size:12px;letter-spacing:.02em;
+  color:rgba(245,241,234,.42);
+  padding:6px 0;border:0;
+  text-decoration:none;
+  transition:color .38s cubic-bezier(.32,.72,0,1);
+}
+
+.lg-modal .foot-nav a:hover {color:#ECBC56}
+
+.lg-modal .foot-nav a+a::before {
+  content:"";display:inline-block;
+  width:1px;height:9px;margin:0 12px;
+  background:rgba(245,241,234,.13);
+  vertical-align:middle;
+}
+
+
+.lg-modal .foot-sign {
+  display:flex;align-items:baseline;justify-content:center;gap:7px;
+  padding:12px 0 14px;
+  border-top:1px solid rgba(245,241,234,.045);
+  font-size:10.5px;letter-spacing:.14em;
+}
+
+.lg-modal .foot-sign-label {
+  text-transform:uppercase;
+  background:linear-gradient(100deg,#ECBC56 0%,#f2a05e 42%,#e74483 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+.lg-modal .foot-sign-name {
+  font-family:"Poppins",sans-serif;font-weight:600;
+  letter-spacing:.08em;text-decoration:none;border:0;
+  background:linear-gradient(100deg,#ECBC56 0%,#f2a05e 42%,#e74483 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  transition:filter .4s cubic-bezier(.32,.72,0,1);
+}
+
+.lg-modal .foot-sign-name:hover {filter:brightness(1.16)}
+
+
+@media (max-width:768px) {
+  .lg-modal .foot-main {
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    gap:14px;
+    padding:18px 0 14px;
+  }
+
+  /* 图标单独一行，名称与版权依次排下，全部居中 */
+  .lg-modal .foot-lockup {
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+  }
+
+  .lg-modal .foot-mark {width:30px;height:30px}
+
+  .lg-modal .foot-brand-col {align-items:center;gap:7px;width:100%}
+
+  .lg-modal .foot-copy {
+    padding-left:0;
+    text-align:center;
+    width:100%;
+  }
+
+  .lg-modal .foot-nav {justify-content:center}
+
+  .lg-modal .foot-sign {
+    flex-wrap:wrap;justify-content:center;
+    gap:4px;
+    padding:12px 0 20px;
+    font-size:8.5px;
+    letter-spacing:.08em;
+    line-height:1.6;
+    text-align:center;
+  }
+
+}
+
+@media (max-width:768px) {
+  .lg-modal .foot-row {gap:12px}
+
+}
+
+@media (max-width:768px) {
+  .lg-modal {--shell:calc(100vw - 36px)}
+
+  .lg-modal .head h1 {font-size:clamp(28px,8vw,38px)}
+
+  .lg-modal footer {flex-direction:column;align-items:flex-start;gap:14px}
+
+  .lg-modal td:first-child {white-space:normal}
+
+}
+
+
+
+
+
+/* 3D 背景罗盘（#bg3d 是 body 的直接子元素，选不到；实际尺寸/层级在 core/bg.js 的内联样式里） */
+.lg-modal .lg-panel, .lg-modal footer {position:relative;z-index:1}
+
+.lg-modal .nav {z-index:10}
+
+
+
+/* 正文暗底：让盘面刻度从字后面退下去，又不至于糊成一团 */
+.lg-modal .lg-panel::before {
+  content:"";position:absolute;
+  left:50%;top:0;bottom:0;
+  width:min(880px,calc(100% - 24px));
+  transform:translateX(-50%);
+  z-index:-1;
+  pointer-events:none;
+  background:radial-gradient(ellipse 78% 62% at 46% 40%,
+    rgba(4,4,4,.86) 0%,
+    rgba(4,4,4,.78) 46%,
+    rgba(4,4,4,.42) 74%,
+    rgba(4,4,4,0) 100%);
+}
+
+.lg-modal .lg-panel {position:relative;z-index:1}
+
+
+
+/* 移动端表格：第一列必须单行，否则会被压成两行 */
+@media (max-width:768px) {
+  .lg-modal .lg-panel table th:first-child, .lg-modal .lg-panel table td:first-child {
+    white-space:nowrap;
+    width:72px;
+    font-size:12px;
+    padding-right:6px;
+  }
+
+  .lg-modal .lg-panel table th, .lg-modal .lg-panel table td {padding:9px 8px}
+
+}
+
+/* ============================================================================
+   隐藏滚动条（全局）
+   ----------------------------------------------------------------------------
+   保留滚动能力，只去掉视觉 —— 滚动条在暗色界面里是一道亮线，很破坏观感。
+   键盘、滚轮、触摸都正常工作。
+   ============================================================================ */
+.lg-modal, .lg-modal, .lg-modal * {
+  scrollbar-width:none;          /* Firefox */
+  -ms-overflow-style:none;       /* 旧 Edge */
+}
+
+.lg-modal *::-webkit-scrollbar {
+  width:0;
+  height:0;
+  display:none;                  /* Chrome / Safari / WebView */
+}
+
+
+
+/* =============================================
+   移动端：盘必须退到正文后面
+   窄屏没有留白给背景，只能靠压暗 canvas + 加宽正文遮罩
+   ============================================= */
+@media (max-width:768px) {
+  .lg-modal .lg-panel::before {
+    width:calc(100% + 24px);
+    /* 移动端弹层：正文靠字号和色阶撑着，遮罩只做"能读"的最低限度，
+       盘要看得到（哥两次反馈盘太糊）；.66/.56/.32/.10 是能读与能看之间的落点 */
+    background:radial-gradient(ellipse 92% 78% at 50% 42%,
+      rgba(4,4,4,.66) 0%,
+      rgba(4,4,4,.56) 50%,
+      rgba(4,4,4,.32) 80%,
+      rgba(4,4,4,.10) 100%);
+  }
+
+}
+
+
+
+/* =============================================
+   产品端适配：弹层整体滚动，panel 只做显示切换
+   内容壳的尺寸/留白已在上面按落地页 main 定好，这里只补显示逻辑
+   ============================================= */
+.lg-modal .lg-body{
+  padding-top:0;      /* 顶部留白由 panel 自己的 padding 提供，与落地页一致 */
+}
+.lg-modal .lg-panel{display:none}
+.lg-modal .lg-panel.on{display:block}
+.lg-modal footer{margin-top:0}
+
+
+/* =============================================
+   主界面退场：弹层打开时，应用整层隐藏
+   页脚的父级是 .viewport 而不是 .app，两个都要盖
+   ============================================= */
+body.policy-open{
+  background:#040404;               /* 与落地页 body 同色 */
+  overflow:hidden;
+}
+body.policy-open .viewport,
+body.policy-open .app{
+  visibility:hidden;
+}
+/* 落地页没有山脊这一层，弹层里也去掉 */
+body.policy-open .ridge{
+  display:none;
+}
+
+
+/* =============================================
+   落地页三页的差异补丁
+   privacy 的 CSS 是基线，terms / legal 另有自己的类
+   ============================================= */
+.lg-modal ol{
+  margin:0 0 14px;padding-left:20px;
+}
+.lg-modal ol li{
+  font-size:14.5px;line-height:1.95;color:var(--muted);margin-bottom:8px;
+}
+.lg-modal code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:12.5px;padding:1.5px 6px;border-radius:5px;
+  background:rgba(245,241,234,.06);color:rgba(240,200,110,.9);
+}
+
+/* terms：红调警示块 */
+.lg-modal .warn{
+  padding:22px 24px;
+  border-radius:16px;
+  border:1px solid rgba(224,138,138,.22);
+  background:rgba(224,138,138,.05);
+  margin-bottom:clamp(34px,4.5vw,52px);
+}
+.lg-modal .warn b{display:block;font-size:14px;margin-bottom:9px;color:rgba(240,160,160,.95)}
+.lg-modal .warn p{font-size:13.5px;line-height:1.85;color:rgba(245,241,234,.72);margin:0}
+
+/* legal：段内红调提示条 */
+.lg-modal .warn-inline{
+  padding:15px 18px;border-radius:12px;
+  border-left:2px solid rgba(224,138,138,.5);
+  background:rgba(224,138,138,.04);
+  margin:0 0 16px;
+}
+.lg-modal .warn-inline p{font-size:13.5px;line-height:1.85;color:rgba(245,241,234,.74);margin:0}
+
+/* legal 的摘要块在落地页里是红调，不是金调 */
+.lg-modal #lg-legal .summary{
+  border:1px solid rgba(224,138,138,.22);
+  background:rgba(224,138,138,.05);
+}
+.lg-modal #lg-legal .summary b{color:rgba(240,160,160,.95)}
+.lg-modal #lg-legal .summary p{color:rgba(245,241,234,.70)}
+
+
+/* =============================================
+   胶囊导航：产品端多三个 tab
+   ============================================= */
+.lg-modal .lg-tabs button{
+  color:var(--muted);
+  font-size:12.5px;
+  border-radius:999px;
+  padding:8px 14px;
+  transition:color .42s cubic-bezier(.16,1,.3,1),
+             background .42s cubic-bezier(.16,1,.3,1),
+             box-shadow .42s cubic-bezier(.16,1,.3,1);
+}
+.lg-modal .lg-tabs button:hover{
+  color:var(--paper);
+  background:rgba(245,241,234,.05);
+}
+.lg-modal .lg-tabs button.on{
+  color:var(--gold);
+  background:rgba(236,188,86,.13);
+  box-shadow:inset 0 0 0 1px rgba(236,188,86,.24);
+}
+
+/* =============================================
+   切换过渡：淡出 → 换页 → 淡入，两段各用自己的曲线
+   ----------------------------------------------------------------------------
+   手感要点（上一版太快、也没有"入"的曲线，看起来像抖一下）：
+     · 退场：220ms，cubic-bezier(.4,0,1,1) —— 越走越快，像被抽走
+     · 进场：520ms，cubic-bezier(.16,1,.3,1) —— 起步快、尾巴长，稳稳落位
+     · 位移：退场向上 6px，进场从下方 12px 归位，方向一致
+   规则之所以分成三段（base / leaving / entering）：
+   过渡参数取的是"变化后"那条规则的，所以进出场能各用各的时长与曲线；
+   entering 里显式写 transition:none，让"瞬移到起点"不产生动画。
+   ============================================= */
+.lg-modal .lg-body{
+  transition:opacity .52s cubic-bezier(.16,1,.3,1),
+             transform .52s cubic-bezier(.16,1,.3,1);
+}
+.lg-modal .lg-body.lg-leaving{
+  opacity:0;
+  transform:translateY(-6px);
+  transition:opacity .22s cubic-bezier(.4,0,1,1),
+             transform .22s cubic-bezier(.4,0,1,1);
+}
+.lg-modal .lg-body.lg-entering{
+  opacity:0;
+  transform:translateY(12px);
+  transition:none;            /* 起点要"瞬移"，不能有动画 */
+}
+@media (prefers-reduced-motion: reduce){
+  .lg-modal .lg-body,
+  .lg-modal .lg-body.lg-leaving,
+  .lg-modal .lg-body.lg-entering{transition:none}
+  .lg-modal .lg-body.lg-leaving,
+  .lg-modal .lg-body.lg-entering{transform:none}
+  .lg-modal .lg-tabs button{transition:none}
+}
+
+/* =============================================
+   标题下方那行"适用于 …"：产品端的适用平台，做成标签
+   ============================================= */
+.lg-modal .head .meta .meta-app{
+  display:inline-block;
+  max-width:100%;                /* 极窄屏时允许换行，不许撑出内容壳 */
+  margin:0 0 8px;
+  padding:3px 11px;
+  border-radius:999px;
+  border:1px solid rgba(236,188,86,.26);
+  background:rgba(236,188,86,.09);
+  color:rgba(240,200,110,.96);
+  font-size:11.5px;
+  letter-spacing:.02em;
+  line-height:1.6;
+}
+
+@media (max-width:620px){
+  .lg-modal .nav{
+    left:12px;right:12px;
+    width:auto;                 /* 覆盖上面的 max-content，交给左右边界定宽 */
+    max-width:none;
+    transform:none;
+    gap:8px;
+    padding:8px 8px 8px 14px;
+  }
+  .lg-modal .nav-mark{
+    font-size:13px;
+    white-space:nowrap;
+  }
+  /* 只有这里才允许横向滚动：药丸组单独成为一个滚动容器 */
+  .lg-modal .lg-tabs{
+    flex:1 1 auto;min-width:0;
+    gap:0;
+    overflow-x:auto;
+    overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    -ms-overflow-style:none;
+  }
+  .lg-modal .lg-tabs::-webkit-scrollbar{width:0;height:0;display:none}
+  .lg-modal .lg-tabs button{
+    padding:7px 10px;
+    font-size:12px;
+  }
+  .lg-modal .nav-back{
+    padding:7px 11px;
+    font-size:12px;
+  }
+  .lg-modal .head .meta .meta-app{
+    font-size:11px;
+    padding:2px 9px;
+  }
+}
+
+
+
+/* 打印：弹层里也要白底黑字，并且只印当前这一页 */
+@media print{
+  .lg-modal{
+    position:static!important;inset:auto!important;background:#fff!important;color:#111!important;
+    overflow:visible!important;display:block!important;opacity:1!important;
+  }
+  .lg-modal .nav{display:none!important}
+  .lg-modal .lg-panel{width:auto!important;padding:0!important}
+  .lg-modal .lg-panel::before{display:none!important}
+  .lg-modal a{color:#0b4f9e!important;border-bottom:0!important}
+  .lg-modal h1,.lg-modal h2,.lg-modal strong{color:#000!important}
+  .lg-modal p,.lg-modal li,.lg-modal td,.lg-modal .head .meta{color:#222!important}
+  .lg-modal .head .kicker{color:#7a5a12!important}
+  .lg-modal .summary,.lg-modal .warn,.lg-modal .warn-inline{
+    background:#f7f7f7!important;border-color:#ccc!important;border-left-color:#ccc!important;
+  }
+  .lg-modal .summary b,.lg-modal .warn b{color:#7a5a12!important}
+  .lg-modal .meta-app{background:#f2e9d6!important;border-color:#d9c48d!important;color:#6b4f12!important}
+  .lg-modal footer{color:#444!important}
+  .lg-modal .foot-sign-label,.lg-modal .foot-sign-name{
+    background:none!important;-webkit-text-fill-color:#7a5a12!important;color:#7a5a12!important;
+  }
+}
+/* ============================================================================
+   移动端页脚：可读性靠容器，不靠"把渐变加深"
+   ----------------------------------------------------------------------------
+   2026-11-29 哥纠正：之前他把底页做成纯黑被否掉，我就一路往"透底"这条路上走，
+   先加渐变、再加提亮，等于拿人眼当补丁 —— 矫枉过正。
+   正解是容器：页脚自己就是一块面板，文字落在实底上，背后是什么都不影响。
+   只在容器接缝处留 28px 羽化，不承担文字可读性。
+   ============================================================================ */
+@media (max-width:767px){
+  .foot{
+    /* 面板本体：近实底 + 顶部 hairline，和卡片同一套语言 */
+    background:rgba(10,8,7,.90);
+    border-top:1px solid rgba(245,241,234,.07);
+    margin:20px 0 0;
+    /* 底部导航的让位挪到这里：面板铺到页面底，导航压在上面，不再留死白 */
+    padding:30px 22px calc(129px + env(safe-area-inset-bottom));
+    color:rgba(245,241,234,.90);
+    font-size:13.5px;
+    line-height:2;
+    letter-spacing:.02em;
+    text-wrap:pretty;          /* 支持的浏览器会避免"参/考，"这种孤字收行 */
+  }
+  /* 只羽化接缝：把面板底色向上淡出 26px，别让顶边切成一条硬线 */
+  .foot::before{
+    top:-26px;bottom:0;
+    background:linear-gradient(to bottom,
+      rgba(10,8,7,0) 0%,
+      rgba(10,8,7,.90) 100%);
+  }
+  .foot .foot-motto{
+    font-size:13.5px;
+    letter-spacing:.24em;
+  }
+  /* 手机屏放不下那句说明的整行，硬换行会剩一个"参考，"孤字收行，让它自然折 */
+  .foot br{display:none}
+  .foot .foot-legal{
+    margin-top:18px;
+    font-size:13px;
+  }
+  .foot .foot-legal button,
+  .foot .foot-legal a{
+    color:rgba(245,241,234,.96);
+  }
+  .foot .foot-legal span{
+    color:rgba(245,241,234,.50);
+  }
+  .foot .foot-credit{
+    margin-top:18px;
+    font-size:12.5px;
+    color:rgba(245,241,234,.82);
+  }
+  .foot .foot-ver{
+    font-size:11px;
+    color:rgba(245,241,234,.66);
+    border-color:rgba(255,255,255,.18);
+  }
+}

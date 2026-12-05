@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="needleG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F5D98A"/>
+      <stop offset="52%" stop-color="#ECBC56"/>
+      <stop offset="100%" stop-color="#E74483"/>
+    </linearGradient>
+    <linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ECBC56"/>
+      <stop offset="100%" stop-color="#C9973F"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 底 -->
+  <rect width="512" height="512" rx="112" fill="#0C0A08"/>
+
+  <!-- 外环 -->
+  <circle cx="256" cy="256" r="178" fill="none" stroke="url(#ringG)" stroke-width="5" opacity="0.62"/>
+
+  <!-- 外环刻度：24 条，对应二十四山 -->
+  <g stroke="#ECBC56" stroke-linecap="round" opacity="0.9">
+    <line x1="256" y1="78"  x2="256" y2="104" stroke-width="7"/>
+    <line x1="256" y1="408" x2="256" y2="434" stroke-width="7"/>
+    <line x1="78"  y1="256" x2="104" y2="256" stroke-width="7"/>
+    <line x1="408" y1="256" x2="434" y2="256" stroke-width="7"/>
+
+    <line x1="382" y1="130" x2="364" y2="148" stroke-width="4" opacity=".5"/>
+    <line x1="130" y1="382" x2="148" y2="364" stroke-width="4" opacity=".5"/>
+    <line x1="382" y1="382" x2="364" y2="364" stroke-width="4" opacity=".5"/>
+    <line x1="130" y1="130" x2="148" y2="148" stroke-width="4" opacity=".5"/>
+
+    <line x1="352" y1="92"  x2="338" y2="114" stroke-width="4" opacity=".35"/>
+    <line x1="160" y1="420" x2="174" y2="398" stroke-width="4" opacity=".35"/>
+    <line x1="160" y1="92"  x2="174" y2="114" stroke-width="4" opacity=".35"/>
+    <line x1="352" y1="420" x2="338" y2="398" stroke-width="4" opacity=".35"/>
+  </g>
+
+  <!-- 内环 -->
+  <circle cx="256" cy="256" r="116" fill="none" stroke="url(#ringG)" stroke-width="4.5" opacity="0.85"/>
+
+  <!-- 八卦抽象：内环上八个短划 -->
+  <g stroke="#ECBC56" stroke-width="6" stroke-linecap="round" opacity="0.42">
+    <line x1="256" y1="148" x2="256" y2="162"/>
+    <line x1="256" y1="350" x2="256" y2="364"/>
+    <line x1="148" y1="256" x2="162" y2="256"/>
+    <line x1="350" y1="256" x2="364" y2="256"/>
+    <line x1="332" y1="180" x2="322" y2="190"/>
+    <line x1="180" y1="332" x2="190" y2="322"/>
+    <line x1="332" y1="332" x2="322" y2="322"/>
+    <line x1="180" y1="180" x2="190" y2="190"/>
+  </g>
+
+  <!-- 指针：上半亮金，下半过渡到粉 -->
+  <path d="M256 146 L302 256 L256 366 L210 256 Z" fill="url(#needleG)"/>
+
+  <!-- 指针中轴一道暗缝，让它有厚度 -->
+  <path d="M256 146 L256 366" stroke="#0C0A08" stroke-width="2.5" opacity="0.22"/>
+
+  <!-- 天池 -->
+  <circle cx="256" cy="256" r="19" fill="#0C0A08"/>
+  <circle cx="256" cy="256" r="19" fill="none" stroke="#ECBC56" stroke-width="3" opacity="0.9"/>
+  <circle cx="256" cy="256" r="7" fill="#E74483"/>
+</svg>

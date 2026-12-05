@@ -1,0 +1,31 @@
+罗经（Luojing）
+Copyright (C) 2026 Seaportcy Studios
+License: GNU AGPL-3.0-or-later
+
+署名与来源
+  本项目的原始作者为 Seaportcy Studios（seaportcy.com）。
+  依据 AGPL-3.0，任何分发或修改版本都必须保留本 NOTICE、版权声明与
+  许可证声明；修改版本须显著标注修改内容与日期（AGPL-3.0 §5）。
+
+界面展示
+  AGPL-3.0 §0 要求交互界面向用户展示版权声明、无担保声明与许可证信息。
+  本应用在「关于 / 法律声明」中展示上述信息，二次开发不得移除。
+
+商标
+  「罗经」名称与 Logo 为 Seaportcy Studios 商标/标识，不随 AGPL 授权。
+  二次开发可另行命名，但不得使用官方名称、Logo 或暗示官方背书。
+
+溯源标识
+  源码注释、HTML 元数据、隐藏节点、页脚零宽水印与构建指纹用于证明
+  来源与修改谱系；它们不构成额外许可限制，但移除后仍可依 AGPL 与
+  著作权法主张署名权与来源混淆。
+
+商业授权（闭源使用）
+  AGPL-3.0 之外如需闭源使用（嵌入闭源产品、内部系统或 SaaS 对外服务），
+  须向原始著作权人 Seaportcy Studios 申请商业授权：
+    官方入口：https://seaportcy.com/studios
+    邮箱：seaportcystudios@qq.com
+  商业授权仅能由 Seaportcy Studios 授予；二次开发者、分支维护者无权就
+  原始代码授予商业授权，其仅可就自身新增/修改部分另行授权。
+
+权利识别码：SPC-LJ-2026-CANARY-7Q4M2X9K

@@ -1,0 +1,10 @@
+{
+  "app": {
+    "bundleName": "com.luojing.app",
+    "vendor": "seaportcy",
+    "versionCode": 1280016,
+    "versionName": "1.28.16",
+    "icon": "$media:app_icon",
+    "label": "$string:app_name"
+  }
+}

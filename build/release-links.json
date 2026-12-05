@@ -1,0 +1,11 @@
+{
+  "_说明": "发布后要填的链接。填了就跑 `node build/sync-links.js`，没填的保持占位（灰着、标审核中）。",
+  "repo": "SeaportcyStudios/luojing",
+  "stores": {
+    "hw-android": "",
+    "coolapk": "",
+    "xiaomi": "",
+    "oppo-vivo": "",
+    "hw-harmony": ""
+  }
+}

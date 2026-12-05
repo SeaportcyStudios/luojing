@@ -1,0 +1,50 @@
+# ---------- 构建产物 ----------
+dist/
+.build-info.json
+
+# ---------- Android ----------
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/.idea/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# ---------- HarmonyOS ----------
+harmony/**/build/
+harmony/**/.hvigor/
+harmony/**/oh_modules/
+harmony/local.properties
+harmony/.idea/
+*.hap
+
+# ---------- Node ----------
+node_modules/
+npm-debug.log*
+pnpm-debug.log*
+
+# ---------- 编辑器 / 系统 ----------
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- 临时 ----------
+*.tmp
+*.log
+.tmp-*
+_archive/
+
+# 签名材料：绝不提交
+*.p12
+*.cer
+*.p7b
+harmony/**/signingConfigs*
+android/keystore.properties
+android/keystore/

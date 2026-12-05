@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "罗经 · 传统文化研究工具"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "罗经主界面"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "罗经"
+    },
+    {
+      "name": "reason_sensor",
+      "value": "用于读取方位，确定坐向"
+    }
+  ]
+}

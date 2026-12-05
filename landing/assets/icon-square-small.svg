@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- 小尺寸专用版（32px / 标签页）。
+       线宽按 32px 下的实际像素补偿过：512 空间里 1px ≈ 16 单位，
+       所以细线全部加粗、八卦短划这类细节去掉，只留环 + 指针 + 天池。
+       大尺寸（180/192/512）仍用 icon-square.svg，那里细线是能看出来的。 -->
+  <defs>
+    <linearGradient id="needleG2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F7DF9A"/>
+      <stop offset="50%" stop-color="#F0C463"/>
+      <stop offset="100%" stop-color="#E74483"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="#0C0A08"/>
+
+  <!-- 外环 -->
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#D2A64B" stroke-width="18" opacity="0.72"/>
+  <!-- 四正刻度 -->
+  <g stroke="#EFC76E" stroke-width="20" stroke-linecap="round">
+    <line x1="256" y1="34"  x2="256" y2="88"/>
+    <line x1="256" y1="424" x2="256" y2="478"/>
+    <line x1="34"  y1="256" x2="88"  y2="256"/>
+    <line x1="424" y1="256" x2="478" y2="256"/>
+  </g>
+  <!-- 内环 -->
+  <circle cx="256" cy="256" r="126" fill="none" stroke="#E0B556" stroke-width="16" opacity="0.9"/>
+
+  <!-- 指针 -->
+  <path d="M256 118 L318 256 L256 394 L194 256 Z" fill="url(#needleG2)"/>
+  <!-- 天池 -->
+  <circle cx="256" cy="256" r="30" fill="#0C0A08"/>
+  <circle cx="256" cy="256" r="30" fill="none" stroke="#F0C463" stroke-width="12"/>
+  <circle cx="256" cy="256" r="13" fill="#E74483"/>
+</svg>
