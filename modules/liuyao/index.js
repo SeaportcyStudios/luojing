@@ -16,7 +16,8 @@
  *   - 京房八宫卦序、纳甲、世应：传统固定表
  *   - 六亲以卦宫五行为主判定，算法确定
  *   - 六神按日干起，通行规则
- *   - 断卦（用神、旺衰）尚未实现，只出装卦
+ *   - 断卦：用神、旺衰、生克、应期；婚姻用神按性别（男妻财/女官鬼）
+ *   - 伏神：基础伏神推演已实现；复杂飞伏/进退神仍简化
  * ============================================================
  */
 (function () {
@@ -166,6 +167,27 @@
       };
     });
 
+    /* 伏神：本宫八纯卦六亲中，当前卦里没有出现的六亲，伏在对应爻下 */
+    var fushen = [];
+    var present = {};
+    lines.forEach(function (l) { present[l.liuqin] = 1; });
+    if (NAJIA[info.gong]) {
+      [NAJIA[info.gong].inner, NAJIA[info.gong].outer].forEach(function (arr, part) {
+        arr.forEach(function (gz, idx2) {
+          var zhi = gz[1];
+          var wx = ZHI_WX[C.ZHI.indexOf(zhi)];
+          var lq = liuQin(info.wx, wx);
+          if (!present[lq]) {
+            var pos = part === 0 ? idx2 + 1 : idx2 + 4;
+            fushen.push({
+              pos: pos, gan: gz[0], zhi: zhi, gz: gz, wx: wx, liuqin: lq,
+              hiddenUnder: lines[pos - 1] ? lines[pos - 1].gz : ''
+            });
+          }
+        });
+      });
+    }
+
     // 变卦
     var bianYao = yao.map(function (y) {
       return { yang: y.moving ? !y.yang : y.yang, moving: false };
@@ -180,7 +202,7 @@
         name: GUA64[gua.up][gua.down],
         gong: info.gong, gongWx: info.wx, pos: info.pos,
         shi: shi, ying: ying,
-        lines: lines
+        lines: lines, fushen: fushen
       },
       bian: hasMoving ? {
         up: bg.up, down: bg.down,
@@ -225,10 +247,11 @@
   var SHI_YOU = [
     { k: 'cai', n: '求财 · 生意 · 投资', shen: '妻财' },
     { k: 'guan', n: '事业 · 职位 · 名声', shen: '官鬼' },
-    { k: 'wen', n: '文书 · 考试 · 房产', shen: '父母' },
+    { k: 'wen', n: '文书 · 考试', shen: '父母' },
+    { k: 'fang', n: '房产 · 置业', shen: '妻财' },
     { k: 'zi', n: '子女 · 下属 · 宠物', shen: '子孙' },
     { k: 'xiong', n: '兄弟 · 朋友 · 合伙', shen: '兄弟' },
-    { k: 'hun', n: '婚姻 · 感情', shen: '妻财' },
+    { k: 'hun', n: '婚姻 · 感情', shen: '妻财' }, // 实际性别在 duanGua 中决定
     { k: 'bing', n: '疾病 · 健康', shen: '官鬼' },
     { k: 'chu', n: '出行 · 日常出门', shen: '父母' },
     { k: 'yuan', n: '远行 · 差旅迁移', shen: '父母' }
@@ -254,7 +277,7 @@
    * @param {string} monthZhi 月建地支
    * @param {string} dayZhi 日辰地支
    */
-  function duanGua(z, shiYouKey, monthZhi, dayZhi) {
+  function duanGua(z, shiYouKey, monthZhi, dayZhi, gender) {
     if (!z || !z.ok) return null;
 
     /* 地支六合 / 六冲：应期判断要用，提到函数开头避免提升陷阱 */
@@ -264,6 +287,8 @@
     var conf = null;
     SHI_YOU.forEach(function (s) { if (s.k === shiYouKey) conf = s; });
     if (!conf) conf = SHI_YOU[0];
+    /* 婚姻用神按问卦人性别定：男看妻财，女看官鬼 */
+    conf = { k: conf.k, n: conf.n, shen: conf.k === 'hun' ? (gender === 'f' ? '官鬼' : '妻财') : conf.shen };
 
     // 找用神所在的爻
     var yongShen = z.ben.lines.filter(function (l) { return l.liuqin === conf.shen; });
@@ -325,12 +350,19 @@
       return {
         shiYou: conf,
         yongShen: null,
-        text: '卦中不见' + conf.shen + '，此为「用神不上卦」，需借本宫伏神来看，当前版本未实现伏神。',
+        text: '卦中不见' + conf.shen + '，此为「用神不上卦」，本宫伏神中也未出现，需换一个事由或重新起卦。',
         level: 'flat',
         confidence: 'guess',
         yingQi: altQi,
         shiXiang: altXiang
       };
+    }
+
+    if (!yongShen.length && (z.ben.fushen || []).length) {
+      var fsHit = z.ben.fushen.filter(function (l) { return l.liuqin === conf.shen; })[0];
+      if (fsHit) {
+        yongShen = [{ pos: fsHit.pos, gz: fsHit.gz, zhi: fsHit.zhi, wx: fsHit.wx, liuqin: fsHit.liuqin, moving: false, fushen: true, hiddenUnder: fsHit.hiddenUnder }];
+      }
     }
 
     var main = yongShen[0];
@@ -434,6 +466,11 @@
         bad: '问文书/考试：父母衰，文书容易出岔子（漏签、错期、被退回）。\n问房产：宅爻弱，此时不宜签约。',
         flat: '问文书：能办，但要盯紧细节。父母平平时，出错多半是疏忽而非阻碍。'
       },
+      fang: {
+        good: '问房产：妻财旺，价格与资金面有利，可以谈；契约部分再看父母。',
+        bad: '问房产：妻财衰，价格或资金面不利，别急着签。',
+        flat: '问房产：价格与资金都平，可以谈，但别一次把条件定死。'
+      },
       zi: {
         good: '问子女/下属：子孙旺，孩子听话或下属得力。\n问宠物：安好。\n问创作：灵感足，出得来。',
         bad: '问子女/下属：子孙衰，子女事上让你操心，或下属不得力。\n问创作：思路堵，硬写反而坏事。',
@@ -504,12 +541,14 @@
   }
 
   /* ---------- 界面 ---------- */
-  var st = { result: null, dateStr: null, shiYou: 'cai', duan: null };
+  var st = { result: null, dateStr: null, shiYou: 'cai', gender: 'm', duan: null };
   (function restore() {
     var S = window.Diting.store;
     if (!S) return;
     var s = S.get('liuyao', null);
     if (s && s.dateStr) st.dateStr = s.dateStr;
+    if (s && (s.gender === 'm' || s.gender === 'f')) st.gender = s.gender;
+    if (s && s.shiYou) st.shiYou = s.shiYou;
   })();
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -533,7 +572,7 @@
     st.result.dayZhi = C.ZHI[dayIdx % 12];
     st.result.dayGanIdx = dayIdx % 10;
     st.result.monthZhi = fp.pillars.month.zhi;
-    st.duan = duanGua(st.result, st.shiYou, st.result.monthZhi, st.result.dayZhi);
+    st.duan = duanGua(st.result, st.shiYou, st.result.monthZhi, st.result.dayZhi, st.gender);
     render(el);
   }
 
@@ -554,6 +593,13 @@
               SHI_YOU.map(function (s) {
                 return '<option value="' + s.k + '"' + (s.k === st.shiYou ? ' selected' : '') + '>' + s.n + '</option>';
               }).join('') +
+            '</select>' +
+          '</div>' +
+          '<div class="row">' +
+            '<label>性别<small>婚姻取用神</small></label>' +
+            '<select class="ly-gender">' +
+              '<option value="m"' + (st.gender === 'm' ? ' selected' : '') + '>男</option>' +
+              '<option value="f"' + (st.gender === 'f' ? ' selected' : '') + '>女</option>' +
             '</select>' +
           '</div>' +
           '<button class="btn ly-shake" data-haptic="cast" style="margin-top:16px">摇一卦</button>' +
@@ -650,6 +696,16 @@
     }
 
     // 手动装卦
+    var gSel = el.querySelector('.ly-gender');
+    if (gSel) gSel.addEventListener('change', function () {
+      st.gender = this.value;
+      if (st.result && st.result.ok) {
+        st.duan = duanGua(st.result, st.shiYou, st.result.monthZhi, st.result.dayZhi, st.gender);
+        render(el);
+      }
+      if (window.Diting.store) window.Diting.store.set('liuyao', { dateStr: st.dateStr, gender: st.gender, shiYou: st.shiYou });
+    });
+
     var manualBtn = el.querySelector('.ly-manual-go');
     if (manualBtn) {
       manualBtn.addEventListener('click', function () {
@@ -676,7 +732,7 @@
         st.result.dayZhi = C.ZHI[dayIdx % 12];
         st.result.dayGanIdx = dayIdx % 10;
         st.result.monthZhi = fp.pillars.month.zhi;
-        st.duan = duanGua(st.result, st.shiYou, st.result.monthZhi, st.result.dayZhi);
+        st.duan = duanGua(st.result, st.shiYou, st.result.monthZhi, st.result.dayZhi, st.gender);
         render(el);
       });
     }
@@ -762,11 +818,7 @@
         ? '<div class="kv" style="margin-top:14px"><span>变卦</span><b>' + r.bian.name + '</b></div>'
         : '<p class="hint" style="margin-top:14px">无动爻（静卦）。</p>') +
       duanHtml(st.duan) +
-      focusHtml(r, st.duan) +
-      (window.Diting && window.Diting.canon ? window.Diting.canon.resultNote('liuyao', { shen: shen }) : '') +
-      (window.Diting && window.Diting.prov
-        ? window.Diting.prov.render(basisFor(r, st.duan))
-        : '');
+      focusHtml(r, st.duan);
 
     // 结果进场：先移除再重排，保证每次摇卦都重播
     box.classList.remove('ly-enter');
@@ -783,11 +835,11 @@
       '<p style="margin:0 0 10px"><b style="color:var(--gold)">LIUQIN</b><br>' +
         '六亲以卦宫五行为「我」：同我兄弟、我生子孙、我克妻财、克我官鬼、生我父母<br>' +
         '<span style="color:var(--ink-3)">出处：纳甲筮法通例</span></p>' +
-      '<p style="margin:0;color:var(--ink-3)">断卦（用神选取、旺衰、生克冲合）尚未实现，当前只出装卦。</p>';
+      '<p style="margin:0;color:var(--ink-3)">断卦与基础伏神已实现；复杂飞伏、进退神仍为简化处理。</p>';
 
     buildInsight(r);
     syncInsightSave(); updateArcEntry();
-    if (window.Diting.store) window.Diting.store.set('liuyao', { dateStr: st.dateStr });
+    if (window.Diting.store) window.Diting.store.set('liuyao', { dateStr: st.dateStr, gender: st.gender, shiYou: st.shiYou });
   }
 
   /* ---------- 断语 HTML ---------- */
@@ -803,7 +855,7 @@
     var lab = d.level === 'good' ? '旺' : (d.level === 'bad' ? '衰' : '平');
     return '<div class="ly-duan">' +
       '<div class="ly-duan-h">断卦 · ' + d.shiYou.n + '</div>' +
-      '<div class="kv"><span>用神</span><b>' + d.shiYou.shen + '　第' + d.yongShen.pos + '爻 ' +
+      '<div class="kv"><span>用神</span><b>' + (d.yongShen.fushen ? '<span class="tag flat">伏神</span> ' : '') + d.shiYou.shen + '　第' + d.yongShen.pos + '爻 ' +
         d.yongShen.gz + '（' + d.wx + '）</b></div>' +
       '<div class="kv"><span>旺衰</span><b><span class="tag ' + lvl + '">' + lab + '</span> ' +
         d.verdict + '</b></div>' +
@@ -889,6 +941,16 @@
         pts.push('名次/上级看官鬼：' + gui.text + (gui.moving ? '——上层态度在变，结果可能被外部因素影响。' : ''));
         advice = '文书考试这卦：父母主文书、考场，官鬼主名次与主管方。' +
           (d.score >= 2 ? '父母旺，文书有把握，按流程走。' : d.score <= -2 ? '父母弱，准备不足或材料有问题，先补齐再交。' : '父母平，结果取决于临场发挥，别押在运气上。');
+        break;
+      }
+      case 'fang': {
+        var fu5 = qinState(r, '父母'), cai5 = qinState(r, '妻财');
+        pts.push('房产本体看父母（契约/房屋）：' + fu5.text);
+        pts.push('价格与资金看妻财：' + cai5.text);
+        advice = '房产/置业这卦：父母看房屋与契约，妻财看价格与资金。' +
+          (d.score >= 2 ? '资金面有利，可以谈；签约前把产权、交期、付款节点写清。'
+            : d.score <= -2 ? '资金面偏紧或价格不利，先别下定金，等条件转好。'
+            : '可以谈，但要把预算和退出条件先算清。');
         break;
       }
       case 'zi': {

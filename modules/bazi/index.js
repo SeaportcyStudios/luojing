@@ -360,12 +360,6 @@
 
       el.querySelector('.bazi-pillars').innerHTML = pillarsHtml(r);
       el.querySelector('.bazi-wx').innerHTML = wxHtml(r);
-    if (window.Diting && window.Diting.prov) {
-      var bzHost = el.querySelector('.bazi-wx');
-      window.Diting.prov.clean(bzHost.parentNode);
-      bzHost.insertAdjacentHTML('afterend',
-        window.Diting.prov.render(['BZ-YUELING-01', 'BZ-YONGSHEN-01', 'BZ-WANGSHUAI-01', 'BZ-MINGYUN-01', 'BZ-BINGYAO-01']));
-    }
       el.querySelector('.bazi-jie').innerHTML = jieHtml(r);
 
       // 大运

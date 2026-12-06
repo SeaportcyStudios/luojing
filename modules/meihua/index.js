@@ -370,10 +370,7 @@
       '<div class="kv"><span>关系</span><b><span class="tag ' + lvlCls + '">' + r.tiYong.level +
         '</span> ' + r.tiYong.relation + '</b></div>' +
       '<p class="hint">' + r.tiYong.detail + '</p>' +
-      (window.Diting && window.Diting.canon ? window.Diting.canon.resultNote('meihua', {}) : '') +
-      (window.Diting && window.Diting.prov
-        ? window.Diting.prov.render(['MH-TIYONG-01', 'MH-HUBIAN-01'])
-        : '');
+      '';
 
     // 结果进场：先移除再重排，保证每次起卦都重播
     var mbox = el.querySelector('.mh-body');
