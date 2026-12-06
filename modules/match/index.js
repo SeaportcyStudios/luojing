@@ -82,9 +82,13 @@
 
   function readInput() {
     var dp = st.date.split('-'), tp = st.time.split(':');
+    var local = new Date(parseInt(dp[0], 10), parseInt(dp[1], 10) - 1, parseInt(dp[2], 10),
+      parseInt(tp[0] || '0', 10), parseInt(tp[1] || '0', 10));
+    /* 与八字一致：按设备时区读取，排盘前换算到北京时间 */
+    var bj = new Date(local.getTime() + (local.getTimezoneOffset() + 480) * 60000);
     return {
-      year: parseInt(dp[0], 10), month: parseInt(dp[1], 10), day: parseInt(dp[2], 10),
-      hour: parseInt(tp[0] || '0', 10), minute: parseInt(tp[1] || '0', 10)
+      year: bj.getFullYear(), month: bj.getMonth() + 1, day: bj.getDate(),
+      hour: bj.getHours(), minute: bj.getMinutes()
     };
   }
 
@@ -132,11 +136,12 @@
         '</div>' +
 
         '<div class="block">' +
-          '<p class="block-title">房子朝向</p>' +
+          '<p class="block-title">坐山（坐向）</p>' +
           '<div class="reading">' +
             '<div class="deg"><span class="deg-val">' + st.sit + '</span><span>°</span></div>' +
             '<div class="loc mt-loc"></div>' +
           '</div>' +
+          '<p class="hint" style="margin:0 0 8px">这里填坐山；手机检测按朝向自动倒推。</p>' +
           '<input type="range" class="sit-range" min="0" max="359.5" step="0.5" value="' + st.sit + '">' +
           '<div class="presets mt-presets"></div>' +
           '<button class="btn mt-compass" style="margin-top:12px;width:100%">📱 检测朝向（单次）</button>' +

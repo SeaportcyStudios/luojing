@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build 1762370d776c5987 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
+<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build 033e3e48d86705c0 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0C0A08">
@@ -17,8 +17,8 @@
 <meta name="rights" content="Licensed under GNU AGPL-3.0-or-later. Retain copyright, attribution and license notices; modified versions must be marked and licensed under AGPL.">
 <meta name="license" content="GNU AGPL-3.0-or-later">
 <meta name="commercial-license" content="Closed-source commercial use requires a license from Seaportcy Studios: https://seaportcy.com/studios">
-<meta name="generator" content="Luojing v1.29.113 (2026-12-06T17:40:19.078Z)">
-<meta name="spc-build-id" content="1762370d776c5987">
+<meta name="generator" content="Luojing v1.29.114 (2026-12-06T17:50:29.379Z)">
+<meta name="spc-build-id" content="033e3e48d86705c0">
 <style>
 /* ============================================================
    罗经 · 全量版
@@ -4608,9 +4608,9 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
 </style>
 </head>
 <body class="splashing">
-<div id="spc-rights-static" hidden aria-hidden="true" data-build="1762370d776c5987"
+<div id="spc-rights-static" hidden aria-hidden="true" data-build="033e3e48d86705c0"
      style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none">
-© 2026 Seaportcy Studios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build 1762370d776c5987/ / v1.29.113 / 2026-12-06T17:40:19.078Z
+© 2026 Seaportcy Studios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build 033e3e48d86705c0/ / v1.29.114 / 2026-12-06T17:50:29.379Z
 </div>
 <div class="glow"></div>
 <div class="ridge"></div>
@@ -4674,7 +4674,7 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
   <p class="foot-credit">
     © 2026
     <a class="credit-link" href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a>
-    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-06T17:40:19.078Z）">v1.29.113</button>
+    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-06T17:50:29.379Z）">v1.29.114</button>
   </p>
 </footer>
 </div><!-- /.viewport -->
@@ -28341,9 +28341,13 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
   function readInput() {
     var dp = st.date.split('-'), tp = st.time.split(':');
+    var local = new Date(parseInt(dp[0], 10), parseInt(dp[1], 10) - 1, parseInt(dp[2], 10),
+      parseInt(tp[0] || '0', 10), parseInt(tp[1] || '0', 10));
+    /* 与八字一致：按设备时区读取，排盘前换算到北京时间 */
+    var bj = new Date(local.getTime() + (local.getTimezoneOffset() + 480) * 60000);
     return {
-      year: parseInt(dp[0], 10), month: parseInt(dp[1], 10), day: parseInt(dp[2], 10),
-      hour: parseInt(tp[0] || '0', 10), minute: parseInt(tp[1] || '0', 10)
+      year: bj.getFullYear(), month: bj.getMonth() + 1, day: bj.getDate(),
+      hour: bj.getHours(), minute: bj.getMinutes()
     };
   }
 
@@ -28391,11 +28395,12 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         '</div>' +
 
         '<div class="block">' +
-          '<p class="block-title">房子朝向</p>' +
+          '<p class="block-title">坐山（坐向）</p>' +
           '<div class="reading">' +
             '<div class="deg"><span class="deg-val">' + st.sit + '</span><span>°</span></div>' +
             '<div class="loc mt-loc"></div>' +
           '</div>' +
+          '<p class="hint" style="margin:0 0 8px">这里填坐山；手机检测按朝向自动倒推。</p>' +
           '<input type="range" class="sit-range" min="0" max="359.5" step="0.5" value="' + st.sit + '">' +
           '<div class="presets mt-presets"></div>' +
           '<button class="btn mt-compass" style="margin-top:12px;width:100%">📱 检测朝向（单次）</button>' +
@@ -28864,9 +28869,13 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
   function parse(o) {
     var dp = o.date.split('-'), tp = o.time.split(':');
+    var local = new Date(parseInt(dp[0], 10), parseInt(dp[1], 10) - 1, parseInt(dp[2], 10),
+      parseInt(tp[0] || '0', 10), parseInt(tp[1] || '0', 10));
+    /* 与八字一致：按设备时区读取，排盘前换算到北京时间 */
+    var bj = new Date(local.getTime() + (local.getTimezoneOffset() + 480) * 60000);
     return {
-      year: parseInt(dp[0], 10), month: parseInt(dp[1], 10), day: parseInt(dp[2], 10),
-      hour: parseInt(tp[0] || '0', 10), minute: parseInt(tp[1] || '0', 10)
+      year: bj.getFullYear(), month: bj.getMonth() + 1, day: bj.getDate(),
+      hour: bj.getHours(), minute: bj.getMinutes()
     };
   }
 
@@ -30413,7 +30422,7 @@ if (window.Diting && window.Diting.back) {
       <div><span>开发</span><b><a href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">Seaportcy Studios</a></b></div>
       <div><span>许可</span><b>AGPL-3.0</b></div>
       <div><span>技术栈</span><b>零依赖 · 纯前端</b></div>
-      <div><span>版本</span><b>v1.29.113</b></div>
+      <div><span>版本</span><b>v1.29.114</b></div>
     </div>
   </section>
 

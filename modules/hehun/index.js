@@ -59,9 +59,13 @@
 
   function parse(o) {
     var dp = o.date.split('-'), tp = o.time.split(':');
+    var local = new Date(parseInt(dp[0], 10), parseInt(dp[1], 10) - 1, parseInt(dp[2], 10),
+      parseInt(tp[0] || '0', 10), parseInt(tp[1] || '0', 10));
+    /* 与八字一致：按设备时区读取，排盘前换算到北京时间 */
+    var bj = new Date(local.getTime() + (local.getTimezoneOffset() + 480) * 60000);
     return {
-      year: parseInt(dp[0], 10), month: parseInt(dp[1], 10), day: parseInt(dp[2], 10),
-      hour: parseInt(tp[0] || '0', 10), minute: parseInt(tp[1] || '0', 10)
+      year: bj.getFullYear(), month: bj.getMonth() + 1, day: bj.getDate(),
+      hour: bj.getHours(), minute: bj.getMinutes()
     };
   }
 
