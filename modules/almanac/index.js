@@ -101,7 +101,14 @@
     '开仓': '开库、盘库',
     '出货财': '往外掏钱、放款',
     '作灶': '改灶、装厨房',
-    '造车器': '买大件、置办工具'
+    '造车器': '买大件、置办工具', '纳采': '提亲、订婚', '订盟': '订婚、结盟', '移徙': '搬家迁移', '入宅': '搬入新居',
+    '竖柱': '立柱上梁', '起基': '打地基', '定磉': '安放柱础', '造庙': '建庙、建祠堂',
+    '安香': '安神位、上香', '出火': '移出火位、迁神', '开池': '挖水池', '开厕': '建厕所',
+    '修饰垣墙': '修补墙面', '平治道涂': '修整道路', '会亲友': '会客、聚会', '安机械': '安装机器',
+    '塞穴': '填堵洞穴', '结网': '编织网具', '裁衣': '做衣服', '经络': '铺管线',
+    '塑绘': '雕塑绘画', '纳财': '收账、进财', '立券': '签合同、立字据', '开市': '开业、开张',
+    '交易': '买卖成交', '动土': '装修动工', '修造': '翻修、搭建', '祭祀': '上香、拜神',
+    '祈福': '许愿、求平安', '出行': '出差、远行', '安床': '安床、换床'
   };
 
   /* ---------- 黄道黑道十二神 ---------- */
@@ -327,9 +334,9 @@
       });
     }
     out.sort(function (a, b) {
-      if (b.yiHit.length !== a.yiHit.length) return b.yiHit.length - a.yiHit.length;
       var da = new Date(a.y, a.m - 1, a.d).getTime();
       var db = new Date(b.y, b.m - 1, b.d).getTime();
+      if (st.sort === 'rank' && b.yiHit.length !== a.yiHit.length) return b.yiHit.length - a.yiHit.length;
       return da - db;
     });
     return out;
@@ -351,6 +358,7 @@
     if (!EVENTS.some(function (e) { return e.k === st.event; })) st.event = 'cai';
     if (typeof s.range === 'number') st.range = s.range;
     if (typeof s.zodiac === 'string') st.zodiac = s.zodiac;
+    if (s.sort === 'rank' || s.sort === 'date') st.sort = s.sort;
   })();
 
   function todayStr() {
@@ -451,6 +459,20 @@
     el.querySelector('.al-yiji').innerHTML =
       '<div class="yiji-row yi"><span class="yiji-k">宜</span><div>' + a.jianchu.yi + '</div></div>' +
       '<div class="yiji-row ji"><span class="yiji-k">忌</span><div>' + a.jianchu.ji + '</div></div>';
+    (function () {
+      var terms = (a.yi || []).concat(a.ji || []);
+      var seen = {}, gloss = [];
+      terms.forEach(function (t) {
+        if (!YI_JI_DICT[t] || seen[t]) return;
+        seen[t] = 1;
+        gloss.push('· ' + t + '：' + YI_JI_DICT[t]);
+      });
+      var block = el.querySelector('.al-yiji-block');
+      if (block && gloss.length) {
+        block.insertAdjacentHTML('beforeend',
+          '<details class="yiji-gloss"><summary>宜忌术语说明</summary><div>' + gloss.join('<br>') + '</div></details>');
+      }
+    })();
 
     /* 择日控件 */
     var evOpts = EVENTS.map(function (e) {
@@ -469,6 +491,13 @@
         '</select>' +
       '</div>' +
 '<div class="row">' +
+        '<label>排序</label>' +
+        '<select class="al-sort">' +
+          '<option value="date"' + (st.sort === 'date' ? ' selected' : '') + '>按日期</option>' +
+          '<option value="rank"' + (st.sort === 'rank' ? ' selected' : '') + '>按宜项匹配度</option>' +
+        '</select>' +
+      '</div>' +
+      '<div class="row">' +
         '<label>看未来几天<small>范围越大越慢</small></label>' +
         '<select class="al-range">' +
           '<option value="30">30 天</option>' +
@@ -486,21 +515,28 @@
 
     el.querySelector('.al-event').addEventListener('change', function () {
       st.event = this.value;
-      var zSel = el.querySelector('.al-zodiac');
+      renderPick(el, a);
+      rebuildInsight();
+      if (window.Diting.store) window.Diting.store.set('almanac', st);
+    });
+    var zSel = el.querySelector('.al-zodiac');
     if (zSel) zSel.addEventListener('change', function () {
       st.zodiac = this.value;
       renderPick(el, a);
       rebuildInsight();
       if (window.Diting.store) window.Diting.store.set('almanac', st);
     });
-
-    renderPick(el, a);
-      rebuildInsight();
-    });
     el.querySelector('.al-range').addEventListener('change', function () {
       st.range = parseInt(this.value, 10);
       renderPick(el, a);
       rebuildInsight();
+      if (window.Diting.store) window.Diting.store.set('almanac', st);
+    });
+    var sSel = el.querySelector('.al-sort');
+    if (sSel) sSel.addEventListener('change', function () {
+      st.sort = this.value;
+      renderPick(el, a);
+      if (window.Diting.store) window.Diting.store.set('almanac', st);
     });
 
     renderPick(el, a);
@@ -873,7 +909,7 @@
 
     var filterNote = st.zodiac ? '（已排除冲' + st.zodiac + '的日子）' : '';
     var html = '<p class="hint" style="margin:14px 0 10px">未来 ' + st.range + ' 天内共 <b style="color:var(--ink)">' +
-      list.length + '</b> 个可用日' + filterNote + '，按宜项匹配度排序：</p>';
+      list.length + '</b> 个可用日' + filterNote + '，' + (st.sort === 'rank' ? '按宜项匹配度排序' : '按日期排序') + '：</p>';
     html += list.slice(0, 20).map(function (x) {
       return '<div class="pick-item">' +
         '<span class="pick-date">' + x.m + '/' + x.d + '</span>' +

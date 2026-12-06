@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build 7268263ece3ef440 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
+<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build 0f4d130e7d8ccac3 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0C0A08">
@@ -17,8 +17,8 @@
 <meta name="rights" content="Licensed under GNU AGPL-3.0-or-later. Retain copyright, attribution and license notices; modified versions must be marked and licensed under AGPL.">
 <meta name="license" content="GNU AGPL-3.0-or-later">
 <meta name="commercial-license" content="Closed-source commercial use requires a license from Seaportcy Studios: https://seaportcy.com/studios">
-<meta name="generator" content="Luojing v1.29.103 (2026-12-06T17:07:57.937Z)">
-<meta name="spc-build-id" content="7268263ece3ef440">
+<meta name="generator" content="Luojing v1.29.105 (2026-12-06T17:11:19.402Z)">
+<meta name="spc-build-id" content="0f4d130e7d8ccac3">
 <style>
 /* ============================================================
    罗经 · 全量版
@@ -615,6 +615,9 @@ details.card .body{padding:0 18px 20px;font-size:12.5px;color:var(--ink-2);line-
 .al-hero{text-align:center;padding:6px 0 18px}
 .al-yiji-block{margin:14px 0 16px;padding:14px 0;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06)}
 .al-yiji-block .card-title{text-align:center;margin:0 0 10px}
+.yiji-gloss{margin-top:10px;font-size:12px;color:var(--ink-3)}
+.yiji-gloss summary{cursor:pointer;color:var(--gold);font-size:12px}
+.yiji-gloss div{margin-top:8px;line-height:1.8}
 .al-big{font-family:var(--serif);font-size:52px;line-height:1.05;color:var(--ink)}
 .al-sub{font-size:12px;color:var(--ink-3);margin-top:10px;letter-spacing:.1em}
 .al-lunar{font-size:15px;color:var(--gold);margin-top:8px}
@@ -4608,9 +4611,9 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
 </style>
 </head>
 <body class="splashing">
-<div id="spc-rights-static" hidden aria-hidden="true" data-build="7268263ece3ef440"
+<div id="spc-rights-static" hidden aria-hidden="true" data-build="0f4d130e7d8ccac3"
      style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none">
-© 2026 Seaportcy Studios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build 7268263ece3ef440/ / v1.29.103 / 2026-12-06T17:07:57.937Z
+© 2026 Seaportcy Studios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build 0f4d130e7d8ccac3/ / v1.29.105 / 2026-12-06T17:11:19.402Z
 </div>
 <div class="glow"></div>
 <div class="ridge"></div>
@@ -4674,7 +4677,7 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
   <p class="foot-credit">
     © 2026
     <a class="credit-link" href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a>
-    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-06T17:07:57.937Z）">v1.29.103</button>
+    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-06T17:11:19.402Z）">v1.29.105</button>
   </p>
 </footer>
 </div><!-- /.viewport -->
@@ -23365,7 +23368,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     '开仓': '开库、盘库',
     '出货财': '往外掏钱、放款',
     '作灶': '改灶、装厨房',
-    '造车器': '买大件、置办工具'
+    '造车器': '买大件、置办工具', '纳采': '提亲、订婚', '订盟': '订婚、结盟', '移徙': '搬家迁移', '入宅': '搬入新居',
+    '竖柱': '立柱上梁', '起基': '打地基', '定磉': '安放柱础', '造庙': '建庙、建祠堂',
+    '安香': '安神位、上香', '出火': '移出火位、迁神', '开池': '挖水池', '开厕': '建厕所',
+    '修饰垣墙': '修补墙面', '平治道涂': '修整道路', '会亲友': '会客、聚会', '安机械': '安装机器',
+    '塞穴': '填堵洞穴', '结网': '编织网具', '裁衣': '做衣服', '经络': '铺管线',
+    '塑绘': '雕塑绘画', '纳财': '收账、进财', '立券': '签合同、立字据', '开市': '开业、开张',
+    '交易': '买卖成交', '动土': '装修动工', '修造': '翻修、搭建', '祭祀': '上香、拜神',
+    '祈福': '许愿、求平安', '出行': '出差、远行', '安床': '安床、换床'
   };
 
   /* ---------- 黄道黑道十二神 ---------- */
@@ -23591,9 +23601,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       });
     }
     out.sort(function (a, b) {
-      if (b.yiHit.length !== a.yiHit.length) return b.yiHit.length - a.yiHit.length;
       var da = new Date(a.y, a.m - 1, a.d).getTime();
       var db = new Date(b.y, b.m - 1, b.d).getTime();
+      if (st.sort === 'rank' && b.yiHit.length !== a.yiHit.length) return b.yiHit.length - a.yiHit.length;
       return da - db;
     });
     return out;
@@ -23615,6 +23625,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     if (!EVENTS.some(function (e) { return e.k === st.event; })) st.event = 'cai';
     if (typeof s.range === 'number') st.range = s.range;
     if (typeof s.zodiac === 'string') st.zodiac = s.zodiac;
+    if (s.sort === 'rank' || s.sort === 'date') st.sort = s.sort;
   })();
 
   function todayStr() {
@@ -23715,6 +23726,20 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     el.querySelector('.al-yiji').innerHTML =
       '<div class="yiji-row yi"><span class="yiji-k">宜</span><div>' + a.jianchu.yi + '</div></div>' +
       '<div class="yiji-row ji"><span class="yiji-k">忌</span><div>' + a.jianchu.ji + '</div></div>';
+    (function () {
+      var terms = (a.yi || []).concat(a.ji || []);
+      var seen = {}, gloss = [];
+      terms.forEach(function (t) {
+        if (!YI_JI_DICT[t] || seen[t]) return;
+        seen[t] = 1;
+        gloss.push('· ' + t + '：' + YI_JI_DICT[t]);
+      });
+      var block = el.querySelector('.al-yiji-block');
+      if (block && gloss.length) {
+        block.insertAdjacentHTML('beforeend',
+          '<details class="yiji-gloss"><summary>宜忌术语说明</summary><div>' + gloss.join('<br>') + '</div></details>');
+      }
+    })();
 
     /* 择日控件 */
     var evOpts = EVENTS.map(function (e) {
@@ -23733,6 +23758,13 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         '</select>' +
       '</div>' +
 '<div class="row">' +
+        '<label>排序</label>' +
+        '<select class="al-sort">' +
+          '<option value="date"' + (st.sort === 'date' ? ' selected' : '') + '>按日期</option>' +
+          '<option value="rank"' + (st.sort === 'rank' ? ' selected' : '') + '>按宜项匹配度</option>' +
+        '</select>' +
+      '</div>' +
+      '<div class="row">' +
         '<label>看未来几天<small>范围越大越慢</small></label>' +
         '<select class="al-range">' +
           '<option value="30">30 天</option>' +
@@ -23750,21 +23782,28 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
     el.querySelector('.al-event').addEventListener('change', function () {
       st.event = this.value;
-      var zSel = el.querySelector('.al-zodiac');
+      renderPick(el, a);
+      rebuildInsight();
+      if (window.Diting.store) window.Diting.store.set('almanac', st);
+    });
+    var zSel = el.querySelector('.al-zodiac');
     if (zSel) zSel.addEventListener('change', function () {
       st.zodiac = this.value;
       renderPick(el, a);
       rebuildInsight();
       if (window.Diting.store) window.Diting.store.set('almanac', st);
     });
-
-    renderPick(el, a);
-      rebuildInsight();
-    });
     el.querySelector('.al-range').addEventListener('change', function () {
       st.range = parseInt(this.value, 10);
       renderPick(el, a);
       rebuildInsight();
+      if (window.Diting.store) window.Diting.store.set('almanac', st);
+    });
+    var sSel = el.querySelector('.al-sort');
+    if (sSel) sSel.addEventListener('change', function () {
+      st.sort = this.value;
+      renderPick(el, a);
+      if (window.Diting.store) window.Diting.store.set('almanac', st);
     });
 
     renderPick(el, a);
@@ -24137,7 +24176,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
     var filterNote = st.zodiac ? '（已排除冲' + st.zodiac + '的日子）' : '';
     var html = '<p class="hint" style="margin:14px 0 10px">未来 ' + st.range + ' 天内共 <b style="color:var(--ink)">' +
-      list.length + '</b> 个可用日' + filterNote + '，按宜项匹配度排序：</p>';
+      list.length + '</b> 个可用日' + filterNote + '，' + (st.sort === 'rank' ? '按宜项匹配度排序' : '按日期排序') + '：</p>';
     html += list.slice(0, 20).map(function (x) {
       return '<div class="pick-item">' +
         '<span class="pick-date">' + x.m + '/' + x.d + '</span>' +
@@ -30258,7 +30297,7 @@ if (window.Diting && window.Diting.back) {
       <div><span>开发</span><b><a href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">Seaportcy Studios</a></b></div>
       <div><span>许可</span><b>AGPL-3.0</b></div>
       <div><span>技术栈</span><b>零依赖 · 纯前端</b></div>
-      <div><span>版本</span><b>v1.29.103</b></div>
+      <div><span>版本</span><b>v1.29.105</b></div>
     </div>
   </section>
 
