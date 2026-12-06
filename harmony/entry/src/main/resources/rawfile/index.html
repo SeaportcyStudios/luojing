@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build 174f83cd013ace94 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
+<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build e3deb0095425f290 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0C0A08">
@@ -17,8 +17,8 @@
 <meta name="rights" content="Licensed under GNU AGPL-3.0-or-later. Retain copyright, attribution and license notices; modified versions must be marked and licensed under AGPL.">
 <meta name="license" content="GNU AGPL-3.0-or-later">
 <meta name="commercial-license" content="Closed-source commercial use requires a license from Seaportcy Studios: https://seaportcy.com/studios">
-<meta name="generator" content="Luojing v1.29.92 (2026-12-06T16:36:11.872Z)">
-<meta name="spc-build-id" content="174f83cd013ace94">
+<meta name="generator" content="Luojing v1.29.97 (2026-12-06T16:47:53.032Z)">
+<meta name="spc-build-id" content="e3deb0095425f290">
 <style>
 /* ============================================================
    罗经 · 全量版
@@ -613,6 +613,8 @@ details.card .body{padding:0 18px 20px;font-size:12.5px;color:var(--ink-2);line-
 .xk-xiang{color:var(--cinnabar-lt)}
 
 .al-hero{text-align:center;padding:6px 0 18px}
+.al-yiji-block{margin:14px 0 16px;padding:14px 0;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06)}
+.al-yiji-block .card-title{text-align:center;margin:0 0 10px}
 .al-big{font-family:var(--serif);font-size:52px;line-height:1.05;color:var(--ink)}
 .al-sub{font-size:12px;color:var(--ink-3);margin-top:10px;letter-spacing:.1em}
 .al-lunar{font-size:15px;color:var(--gold);margin-top:8px}
@@ -4605,9 +4607,9 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
 </style>
 </head>
 <body class="splashing">
-<div id="spc-rights-static" hidden aria-hidden="true" data-build="174f83cd013ace94"
+<div id="spc-rights-static" hidden aria-hidden="true" data-build="e3deb0095425f290"
      style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none">
-© 2026 Seaportcy Studios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build 174f83cd013ace94/ / v1.29.92 / 2026-12-06T16:36:11.872Z
+© 2026 Seaportcy Studios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build e3deb0095425f290/ / v1.29.97 / 2026-12-06T16:47:53.032Z
 </div>
 <div class="glow"></div>
 <div class="ridge"></div>
@@ -4671,7 +4673,7 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
   <p class="foot-credit">
     © 2026
     <a class="credit-link" href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a>
-    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-06T16:36:11.872Z）">v1.29.92</button>
+    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-06T16:47:53.032Z）">v1.29.97</button>
   </p>
 </footer>
 </div><!-- /.viewport -->
@@ -23608,10 +23610,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
           '<div class="al-main"></div>' +
         '</div>' +
 
-        '<div class="card">' +
-          '<p class="card-title">宜 · 忌</p>' +
-          '<div class="al-yiji"></div>' +
-        '</div>' +
+        
 
         '<div class="card">' +
           '<p class="card-title">择日筛选</p>' +
@@ -23662,6 +23661,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         '<div class="al-big">' + a.jianchu.name + '日</div>' +
         '<div class="al-sub">' + a.solar.year + '年' + a.solar.month + '月' + a.solar.day + '日 · 星期' + a.week + '</div>' +
         '<div class="al-lunar">' + a.lunar.text + '</div>' +
+      '</div>' +
+      '<div class="al-yiji-block">' +
+        '<p class="card-title">宜 · 忌</p>' +
+        '<div class="al-yiji"></div>' +
       '</div>' +
       '<div class="kv"><span>干支</span><b>' + a.ganzhi.year + '年 ' + a.ganzhi.month + '月 ' + a.ganzhi.day + '日</b></div>' +
       '<div class="kv"><span>建除</span><b><span class="tag ' + jcCls + '">' + a.jianchu.lucky + '</span> ' + (a.jianchu.lucky === a.jianchu.name ? '日' : a.jianchu.name) + '</b></div>' +
@@ -23764,25 +23767,31 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
     var jc = a.jianchu;
     var hd = a.huangdao;
-    var isGoodDay = hd.lucky && jc.lucky !== '凶';
+    var allBad = (a.ji || []).some(function (x) { return /诸事不宜/.test(x); });
+    var isGoodDay = hd.lucky && jc.lucky !== '凶' && !allBad;
 
     /* ===== 1. 综合：今天到底怎么样 ===== */
     var pts = [];
     pts.push({ text: '建除值「' + jc.name + '」——' + jc.mean + '。' });
     pts.push({ text: '黄道值「' + hd.name + '」——' + (hd.mean || '') + '，属' + (hd.lucky ? '黄道吉神' : '黑道凶神') + '。' });
     pts.push({ text: '冲' + a.chong.animal + '（' + a.chong.zhi + '）煞' + a.chong.dir + '：属' + a.chong.animal + '的人今天宜低调，重要的事换个日子更稳。' });
+    if (a.jiShen && a.jiShen.length) pts.push({ text: '吉神宜趋：' + a.jiShen.join('、') + '，这些是今天可借的助力。' });
+    if (a.xiongSha && a.xiongSha.length) pts.push({ text: '凶煞宜忌：' + a.xiongSha.join('、') + '，这些是今天要避开的阻力。' });
+    if (a.xiu) pts.push({ text: '二十八宿值「' + a.xiu + '宿」，为' + a.zheng + '、' + a.xiuAnimal + '。' });
     if (picks && picks.length) {
       pts.push({ text: '你要办的事，未来 ' + st.range + ' 天里有 ' + picks.length + ' 个合适的日子，可以往后挑。' });
     }
 
     items.push(ex.summary({
-      headline: (isGoodDay ? '今天是个能办事的日子' : '今天不太适合办大事') + '——' +
+      headline: (allBad ? '今日诸事不宜，宜静守' : (isGoodDay ? '今天是个能办事的日子' : '今天不太适合办大事')) + '——' +
         a.solar.month + '月' + a.solar.day + '日，' + jc.name + '日 · ' + hd.name +
-        (isGoodDay ? '，可以安排。' : '，能推就推。'),
+        (allBad ? '。' : (isGoodDay ? '，可以安排。' : '，能推就推。')),
       points: pts,
-      advice: isGoodDay
-        ? '能办的是：' + jc.yi + '。要避开：' + jc.ji + '。'
-        : '最好别碰：' + jc.ji + '。真躲不开，就把事情做小一点，别签大单、别下定金。',
+      advice: allBad
+        ? '今日通书为「诸事不宜」，宜静守、整理、复盘；非必要不签大单、不动土、不办喜事。'
+        : (isGoodDay
+          ? '通书宜：' + jc.yi + '。通书忌：' + jc.ji + '。'
+          : '今天以避忌为主。通书忌：' + jc.ji + '；真躲不开，就把事情做小一点。'),
       confidence: 'common'
     }));
 
@@ -23794,40 +23803,48 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       var fit = fits(a, st.event);
       var yiHit = ev.keys.filter(function (k) { return a.jianchu.yi.indexOf(k) >= 0; });
       var jiHit = ev.keys.filter(function (k) { return a.jianchu.ji.indexOf(k) >= 0; });
-      var lvl = (fit && a.huangdao.lucky) ? 'good' : (jiHit.length ? 'bad' : 'flat');
+      var lvl = allBad ? 'bad' : ((fit && a.huangdao.lucky) ? 'good' : (jiHit.length ? 'bad' : 'flat'));
       var next = (picks || []).slice(0, 3);
       var nextTxt = next.length
         ? next.map(function (x) { return x.m + '/' + x.d + '（周' + x.week + '）'; }).join('、')
         : '';
       var why = '你选的事由是「' + ev.n + '」，匹配的宜忌关键词：' + ev.keys.join('、') + '。\n'
-        + '· 建除「' + a.jianchu.name + '」宜：' + a.jianchu.yi + '；忌：' + a.jianchu.ji + '\n'
+        + '· 今日通书宜：' + a.jianchu.yi + '；忌：' + a.jianchu.ji + '\n'
         + '· 命中宜：' + (yiHit.length ? yiHit.join('、') : '无')
         + '；命中忌：' + (jiHit.length ? jiHit.join('、') : '无') + '\n'
         + '· 黄道/黑道：' + (a.huangdao.lucky ? '黄道吉神「' + a.huangdao.name + '」' : '黑道「' + a.huangdao.name + '」') + '\n'
+        + '· 吉神宜趋：' + ((a.jiShen || []).join('、') || '无') + '；凶煞宜忌：' + ((a.xiongSha || []).join('、') || '无') + '\n'
         + '· 冲煞：' + a.chong.text + '\n\n'
         + '为什么不能只看「今天吉不吉」：\n'
         + '黄历的宜忌是按事由分的。同一天，开业可能合适、嫁娶可能不合适，反过来也一样。\n'
         + '所以先定「你要办什么」，再看这一天的气跟这件事合不合——这也是「择日」和「看黄历」的区别。';
-      var todo = fit
-        ? '· 今天可以办「' + ev.n + '」，按宜忌避开的项去做（' + (jiHit.length ? '避开：' + jiHit.join('、') : '无明显冲克') + '）。\n'
-          + '· 属' + a.chong.animal + '的人今天冲日，重要动作避开或换个日子。\n'
-          + (nextTxt ? '· 如果想更稳，可选：' + nextTxt + '。' : '')
-        : '· 今天不建议办「' + ev.n + '」：' + (jiHit.length ? '命中忌项（' + jiHit.join('、') + '）' : '建除与黄道条件不全') + '。\n'
-          + (nextTxt ? '· 最近可用：' + nextTxt + '，往后排更稳。\n' : '· 未来 ' + st.range + ' 天内没有明显合适的日子，建议放宽范围或把事做小。\n')
-          + '· 真躲不开：缩小规模、把关键动作（签字、付款、开工）挪到吉时。';
+      var todo = allBad
+        ? '· 今日通书为「诸事不宜」，求财、签约、开业这类动作都建议往后排。\n'
+          + '· 先把资料、预算、沟通准备好，等通书宜忌转好再落笔。\n'
+          + (nextTxt ? '· 最近相对可用的日子：' + nextTxt + '，往后排更稳。\n' : '')
+          + '· 真躲不开：只做沟通与准备，不签大单、不付定金、不开工。'
+        : (fit
+          ? '· 今天可以办「' + ev.n + '」，按宜忌避开的项去做（' + (jiHit.length ? '避开：' + jiHit.join('、') : '无明显冲克') + '）。\n'
+            + '· 属' + a.chong.animal + '的人今天冲日，重要动作避开或换个日子。\n'
+            + (nextTxt ? '· 如果想更稳，可选：' + nextTxt + '。' : '')
+          : '· 今天不建议办「' + ev.n + '」：' + (jiHit.length ? '命中忌项（' + jiHit.join('、') + '）' : '通书宜忌与黄道条件不全') + '。\n'
+            + (nextTxt ? '· 最近可用：' + nextTxt + '，往后排更稳。\n' : '· 未来 ' + st.range + ' 天内没有明显合适的日子，建议放宽范围或把事做小。\n')
+            + '· 真躲不开：缩小规模、把关键动作（签字、付款、开工）挪到吉时。');
       items.push(ex.item({
         title: '针对你的「' + ev.n + '」：今天能不能办',
-        subtitle: fit ? '建除与黄道都过' : (jiHit.length ? '命中忌项' : '条件不全'),
+        subtitle: allBad ? '今日诸事不宜' : (fit ? '通书宜忌与黄道都过' : (jiHit.length ? '命中忌项' : '条件不全')),
         level: lvl,
-        brief: fit
-          ? '按你选的事由看，今天可以办「' + ev.n + '」，但仍有细节要避。'
-          : '按你选的事由看，今天不是办「' + ev.n + '」的好日子。',
+        brief: allBad
+          ? '今日通书为「诸事不宜」，不建议办「' + ev.n + '」；非必要就往后排。'
+          : (fit
+            ? '按你选的事由看，今天可以办「' + ev.n + '」，但仍有细节要避。'
+            : '按你选的事由看，今天不是办「' + ev.n + '」的好日子。'),
         why: why,
         todo: todo,
-        caution: '这里是按「事由 + 建除 + 黄道 + 宜忌关键词」做的通用匹配，没有算你的八字。\n'
+        caution: '这里是按「通书宜忌 + 黄道 + 事由关键词」做的通用匹配，没有算你的八字。\n'
           + '同一天对属' + a.chong.animal + '的人更不利；重要的事最好再核对自己的日柱。',
         more: '黄历的价值不是「哪天能做」，而是「哪天不该做」。先把明显不合适的日子排掉，剩下的自己安排。',
-        source: '黄历 · 建除/黄道/宜忌分事由匹配',
+        source: '黄历 · 通书宜忌/黄道/事由匹配',
         ruleId: 'ALMANAC-EVENT-01',
         confidence: 'common'
       }));
@@ -23854,12 +23871,26 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     var hourList = [];
     for (var hi = 0; hi < 12; hi++) {
       var zhiIdx = (qlStart + hi) % 12;
-      var god = HOUR_GODS[hi];
       var hourNum = (zhiIdx * 2 + 23) % 24;
+      var fallbackGod = HOUR_GODS[hi];
+      var hGod = fallbackGod.n, hGood = fallbackGod.good, hYi = [], hJi = [], hType = hGood ? '黄道' : '黑道';
+      try {
+        if (window.LunarTime) {
+          var lt = window.LunarTime.fromYmdHms(a.solar.year, a.solar.month, a.solar.day, hourNum, 0, 0);
+          hGod = lt.getTianShen();
+          hType = lt.getTianShenType();
+          hGood = lt.getTianShenLuck() === '吉';
+          hYi = lt.getYi() || [];
+          hJi = lt.getJi() || [];
+        }
+      } catch (e) {}
       hourList.push({
         zhi: ZHI12[zhiIdx],
-        god: god.n,
-        good: god.good,
+        god: hGod,
+        type: hType,
+        good: hGood,
+        yi: hYi,
+        ji: hJi,
         time: String(hourNum).padStart(2, '0') + ':00-' + String((hourNum + 2) % 24).padStart(2, '0') + ':00'
       });
     }
@@ -23872,14 +23903,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       brief: '今天（' + dayZhiNow + '日）的吉时是：' +
         goodHours.map(function (h) { return h.zhi + '时（' + h.god + '）'; }).join('、') + '。',
       why: '黄历的吉凶分两层：\n' +
-        '· 日层——建除十二神 + 黄道黑道，管「这一天的整体性子」\n' +
-        '· 时辰层——黄道黑道十二神按时辰轮转，管「这一天里哪个时段更顺」\n\n' +
-        '时辰吉凶的起法：以日支定「青龙」所在的时辰，然后按青龙、明堂、天刑、朱雀、' +
-        '金匮、天德、白虎、玉堂、天牢、玄武、司命、勾陈的顺序顺排。\n' +
-        '今天是「' + dayZhiNow + '」日，青龙起于「' + ZHI12[qlStart] + '」时。\n\n' +
-        '十二时辰的完整排布：\n' +
+        '· 日层——通书宜忌、建除、黄道、吉神凶煞、二十八宿，管「这一天的整体性子」\n' +
+        '· 时辰层——通书十二神按时辰轮转，管「这一天里哪个时段更顺」\n\n' +
+        '时辰吉凶以通书十二神为准：青龙、明堂、天刑、朱雀、金匮、天德、白虎、玉堂、天牢、玄武、司命、勾陈。\n' +
+        '今天是「' + dayZhiNow + '」日，通书排布如下：\n\n' +
         hourList.map(function (h) {
-          return '· ' + h.zhi + '时（' + h.time + '）——' + h.god + '（' + (h.good ? '吉' : '凶') + '）';
+          return '· ' + h.zhi + '时（' + h.time + '）——' + h.god + '（' + (h.type || (h.good ? '黄道' : '黑道')) + '，' + (h.good ? '吉' : '凶') + '）' +
+            (h.yi && h.yi.length ? '；宜：' + h.yi.join('、') : '') +
+            (h.ji && h.ji.length ? '；忌：' + h.ji.join('、') : '');
         }).join('\n'),
       todo: '实际用法：\n' +
         '· 重要的事（签约、开业、手术、出发）挑吉时：' +
@@ -23887,11 +23918,11 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         '· 凶时尽量不安排关键动作。躲不开就在凶时做「准备」、吉时做「决定」。\n' +
         '· 日吉时凶：事情能成，但过程容易堵——选对时段比换日子更省事。\n' +
         '· 日凶时吉：日子本身不帮忙，但那个时辰有转机——适合办「一次性」的事，不适合起头。',
-      caution: '时辰吉凶的精确到「几点几分」是后人细化的。古法只说到时辰（两小时一段）。' +
+      caution: '时辰吉凶精确到「几点几分」是后人细化的；古法只说到时辰（两小时一段）。' +
         '而且同一时辰对不同的人吉凶不同——这里的吉时是通用判断，不针对你的八字。',
       more: '很多人只看「今天宜不宜出门」，不问「几点出门」。' +
         '其实时辰这一层更实用——它让你在同一天里，把好的事放在好的时段。',
-      source: '黄历 · 黄道黑道十二神（时辰）',
+      source: '黄历 · 通书十二神（时辰，lunar-javascript）',
       ruleId: 'ALMANAC-HOUR',
       confidence: 'common'
     }));
@@ -23903,7 +23934,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       level: 'flat',
       brief: '黄历给的是「通用吉凶」，真正择日要三层叠加：日子本身的吉凶 + 这件事的宜忌 + 当事人的八字。',
       why: '为什么不能只看黄历：\n' +
-        '· 第一层：这一天整体好不好（建除 + 黄道）\n' +
+        '· 第一层：这一天整体好不好（通书宜忌 + 建除 + 黄道 + 神煞）\n' +
         '· 第二层：这一天适不适合「你要办的那件事」（宜忌分事由）\n' +
         '· 第三层：这一天对你本人的八字冲不冲（这个黄历不管）\n\n' +
         '三层都过才叫「好日子」。只看第一层，是大多数人犯的错——' +
@@ -23934,7 +23965,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         level: jc.lucky === '吉' ? 'good' : (jc.lucky === '凶' ? 'bad' : 'flat'),
         brief: LJC.essence,
         why: '同一个「' + jc.name + '日」，问开业、问结婚、问搬家，答案不一样。\n' +
-          '建除十二神管的是「这一天的性子」，不是「所有事都吉或都凶」。\n' +
+          '通书宜忌与建除十二神一起决定这一天的性子，不是「所有事都吉或都凶」。\n' +
           '所以黄历上的「宜/忌」只是通用建议，具体到你要办的事，还得看这一天的气跟那件事合不合。',
         todo: '【问开业】' + LJC.open +
           '\n\n【问婚嫁】' + LJC.marry +
@@ -23942,7 +23973,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
           '\n\n【问求医】' + LJC.treat +
           '\n\n【另】' + LJC.avoid,
         caution: '分事由看的是「这一天最适合哪类事」，不是「其他事一定不能做」。',
-        more: '把建除十二神当成「今天只能做某些事」。它说的是这一天的气往哪个方向走，顺着的容易成，逆着的事倍功半。',
+        more: '把今日通书宜忌和建除十二神一起看。它说的是这一天的气往哪个方向走，顺着的容易成，逆着的事倍功半。',
         source: '建除十二神',
         ruleId: 'AL-JC-SCENE',
         confidence: 'common'
@@ -23964,7 +23995,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         ? '破日在传统里是「诸事不宜」，能改期的尽量改期。真要办，就办「拆、清、了断」这类事。'
         : '宜忌是通用的。具体到你要办的事，还要看当事人的八字和场地。',
       more: '把建除当「今天行不行」的开关。它只是十二分之一的周期，不是判决——一件大事，找对人也比找对日子重要。',
-      source: '建除家通行起法',
+      source: '通书建除 · lunar-javascript',
       ruleId: jc.ruleId,
       confidence: 'verified'
     }));
@@ -23984,10 +24015,35 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         : '黑道日不用全停。避开签约、手术、嫁娶这类重事就好，日常照常。',
       caution: '黑道 ≠ 诸事不宜。很多大事就是在黑道日办成的，人也比日子更关键。',
       more: '把黑道日当「今天别出门」。它只是提示阻力大些，不是禁止做事。',
-      source: '通行口诀，待专业校对',
+      source: '通书黄道 · lunar-javascript',
       ruleId: hd.ruleId,
       confidence: 'common'
     }));
+
+    /* ===== 3.5 吉神 / 凶煞 / 星宿 ===== */
+    if ((a.jiShen && a.jiShen.length) || (a.xiongSha && a.xiongSha.length) || a.xiu) {
+      items.push(ex.item({
+        title: '吉神与凶煞：今天谁在帮忙，谁在添乱',
+        subtitle: '通书神煞 · 二十八宿',
+        level: (a.xiongSha && a.xiongSha.length) ? 'flat' : 'good',
+        brief: '吉神：' + ((a.jiShen || []).join('、') || '无') + '；凶煞：' + ((a.xiongSha || []).join('、') || '无') + '。',
+        why: '通书不是只看「宜/忌」两个词，而是把当天的神煞一起排出来：\n' +
+          '· 吉神宜趋：今天可以借力的神煞，做事顺着它们更容易成\n' +
+          '· 凶煞宜忌：今天要避开的阻力，尤其是动土、签约、远行\n' +
+          '· 二十八宿：' + (a.xiu || '') + '宿，' + (a.zheng || '') + '，' + (a.xiuAnimal || '') + '\n' +
+          (a.pengZu ? '· 彭祖百忌：' + a.pengZu + '\n' : '') +
+          '这些条目来自通书体系，和「建除十二神」不是同一层，不能只拿建除一行当全部黄历。',
+        todo: '实际用法：\n' +
+          '· 吉神在场的方位/事项可以优先安排\n' +
+          '· 凶煞对应的动作尽量避开，尤其是动土、开市、远行\n' +
+          '· 彭祖百忌是古人的日常禁忌，可作提醒，不必过度紧张',
+        caution: '神煞各书有出入，通书之间也可能不同；这里取通行通书数据，不作绝对断言。',
+        more: '黄历的参考价值，来自「宜忌 + 神煞 + 星宿 + 时辰」一起看，而不是只看一个「平日」。',
+        source: '通书神煞 / 二十八宿 / 彭祖百忌（lunar-javascript）',
+        ruleId: 'AL-SHENSHA',
+        confidence: 'common'
+      }));
+    }
 
     /* ===== 4. 宜忌翻译 ===== */
     items.push(ex.item({
@@ -30165,7 +30221,7 @@ if (window.Diting && window.Diting.back) {
       <div><span>开发</span><b><a href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">Seaportcy Studios</a></b></div>
       <div><span>许可</span><b>AGPL-3.0</b></div>
       <div><span>技术栈</span><b>零依赖 · 纯前端</b></div>
-      <div><span>版本</span><b>v1.29.92</b></div>
+      <div><span>版本</span><b>v1.29.97</b></div>
     </div>
   </section>
 
