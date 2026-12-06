@@ -1100,15 +1100,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     will-change:transform;
   }
   #mobileDial.visible{opacity:1;visibility:visible}
-  .m-dial-scene{
-    position:absolute;
-    inset:0;
-    display:none;
-    width:100%;
-    height:100svh;
-    overflow:hidden;
-  }
-  .m-dial-scene.on{display:block}
   .m-dial-needle{
     position:absolute;
     left:50%;
@@ -1928,20 +1919,7 @@ const MODULES = [
 ];
 const BEARING = ['正北','东北','正东','东南','正南','西南','正西','西北'];
 const NEEDLE_SVG = '<svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0,-26 L3.4,0 L0,13 L-3.4,0 Z" fill="#ecbc56" opacity="0.95"/><path d="M0,18 L2.6,0 L0,13 L-2.6,0 Z" fill="#e74483" opacity="0.6"/><circle r="2.6" fill="#040404"/><circle r="1.2" fill="#f0d9a0"/><circle r="15" fill="none" stroke="#ecbc56" stroke-width="0.5" opacity="0.22"/></svg>';
-const mobileScenes = MODULES.map(function (m, i) {
-  return '<div class="m-dial-scene" data-i="' + i + '">' +
-    '<div class="m-dial-needle" style="transform:translate(-50%,-50%) rotate(' + (i * 45) + 'deg)">' + NEEDLE_SVG + '</div>' +
-    '<div class="m-dial-copy">' +
-      '<div class="dial-chip dial-chip--n">' + String(i + 1).padStart(2, '0') + ' / 08</div>' +
-      '<div class="dial-chip dial-chip--b">' + BEARING[i] + '</div>' +
-      '<h2 class="dial-name">' + m.name + '</h2>' +
-      '<div class="dial-en">' + m.en + '</div>' +
-      '<div class="dial-lead">' + m.lead + '</div>' +
-      '<p class="dial-desc">' + m.desc + '</p>' +
-      '<span class="dial-tag">' + m.tag + '</span>' +
-    '</div>' +
-  '</div>';
-}).join('');
+
 
 /* 八个模块合并为一屏：进入后自动轮播，不用用户一下下滚 */
 s2.className = 'chapter';
@@ -1958,7 +1936,10 @@ s2.innerHTML =
     '</div>' +
     '<div class="dial-read" id="dialRead"></div>' +
   '</div>' +
-  '<div id="mobileDial">' + mobileScenes + '</div>';
+  '<div id="mobileDial">' +
+    '<div class="m-dial-needle" id="mDialNeedle">' + NEEDLE_SVG + '</div>' +
+    '<div class="m-dial-copy" id="mDialCopy"></div>' +
+  '</div>';
 
 const readEl2 = document.getElementById('dialRead');
 readEl2.innerHTML = MODULES.map(function (m, i) {
@@ -2093,8 +2074,18 @@ function updateDialFromScroll() {
   var raw = p * MODULES.length;
   var i = Math.min(MODULES.length - 1, Math.floor(raw));
   var seg = Math.min(1, Math.max(0, raw - i));
-  var scenes = document.querySelectorAll('.m-dial-scene');
-  scenes.forEach(function (el, k) { el.classList.toggle('on', k === i); });
+  var m = MODULES[i];
+  var copy = document.getElementById('mDialCopy');
+  if (copy) {
+    copy.innerHTML =
+      '<div class="dial-chip dial-chip--n">' + String(i + 1).padStart(2, '0') + ' / 08</div>' +
+      '<div class="dial-chip dial-chip--b">' + BEARING[i] + '</div>' +
+      '<h2 class="dial-name">' + m.name + '</h2>' +
+      '<div class="dial-desc">' + m.desc + '</div>' +
+      '<span class="dial-tag">' + m.tag + '</span>';
+  }
+  var needle = document.getElementById('mDialNeedle');
+  if (needle) needle.style.transform = 'translate(-50%,-50%) rotate(' + (i * 45) + 'deg)';
   var ty = (1 - 2 * seg) * 100;
   if (group) {
     group.classList.add('visible');
