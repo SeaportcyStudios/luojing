@@ -254,7 +254,10 @@
     { k: 'hun', n: '婚姻 · 感情', shen: '妻财' }, // 实际性别在 duanGua 中决定
     { k: 'bing', n: '疾病 · 健康', shen: '官鬼' },
     { k: 'chu', n: '出行 · 日常出门', shen: '父母' },
-    { k: 'yuan', n: '远行 · 差旅迁移', shen: '父母' }
+    { k: 'yuan', n: '远行 · 差旅迁移', shen: '父母' },
+    { k: 'guansuo', n: '官讼 · 纠纷', shen: '官鬼' },
+    { k: 'jiedai', n: '借贷 · 欠款', shen: '妻财' },
+    { k: 'huaiyun', n: '怀孕 · 求子', shen: '子孙' }
   ];
 
   var WX_SHENG2 = { '木': '火', '火': '土', '土': '金', '金': '水', '水': '木' };
@@ -277,6 +280,19 @@
    * @param {string} monthZhi 月建地支
    * @param {string} dayZhi 日辰地支
    */
+  function chooseYongShen(list, monthZhi, dayZhi) {
+    if (!list || list.length <= 1) return list || [];
+    var mv = list.filter(function (l) { return l.moving; });
+    if (mv.length) return [mv[0]];
+    var shi = list.filter(function (l) { return l.shi; });
+    if (shi.length) return [shi[0]];
+    var ying = list.filter(function (l) { return l.ying; });
+    if (ying.length) return [ying[0]];
+    var strong = list.filter(function (l) { return l.zhi === monthZhi || l.zhi === dayZhi; });
+    if (strong.length) return [strong[0]];
+    return [list[0]];
+  }
+
   function duanGua(z, shiYouKey, monthZhi, dayZhi, gender) {
     if (!z || !z.ok) return null;
 
@@ -291,7 +307,7 @@
     conf = { k: conf.k, n: conf.n, shen: conf.k === 'hun' ? (gender === 'f' ? '官鬼' : '妻财') : conf.shen };
 
     // 找用神所在的爻
-    var yongShen = z.ben.lines.filter(function (l) { return l.liuqin === conf.shen; });
+    var yongShen = chooseYongShen(z.ben.lines.filter(function (l) { return l.liuqin === conf.shen; }), monthZhi, dayZhi);
     var yongWx = conf.shen === '妻财' ? '?' : '?';   // 由具体爻定
 
     var mWx = ZHI_WX[C.ZHI.indexOf(monthZhi)];
@@ -387,9 +403,20 @@
     // 动爻对用神的影响
     var moving = z.ben.lines.filter(function (l) { return l.moving; });
     moving.forEach(function (m) {
-      if (m.pos === main.pos) { sig.push({ t: '用神发动', v: 0, note: '主事在动' }); return; }
-      if (WX_SHENG2[m.wx] === wx) { sig.push({ t: '动爻生用', v: 1, note: m.pos + '爻动来生' }); score += 1; }
-      else if (WX_KE2[m.wx] === wx) { sig.push({ t: '动爻克用', v: -1, note: m.pos + '爻动来克' }); score -= 1; }
+      if (m.pos === main.pos) {
+        sig.push({ t: '用神发动', v: 0, note: '主事在动' });
+      } else if (WX_SHENG2[m.wx] === wx) {
+        sig.push({ t: '动爻生用', v: 1, note: m.pos + '爻动来生' }); score += 1;
+      } else if (WX_KE2[m.wx] === wx) {
+        sig.push({ t: '动爻克用', v: -1, note: m.pos + '爻动来克' }); score -= 1;
+      }
+      var bl = z.bian && z.bian.lines ? z.bian.lines[m.pos - 1] : null;
+      if (bl && bl.wx) {
+        if (WX_SHENG2[bl.wx] === wx) { sig.push({ t: '变爻生用', v: 1, note: m.pos + '爻化' + bl.gz + '生用' }); score += 1; }
+        else if (WX_KE2[bl.wx] === wx) { sig.push({ t: '变爻克用', v: -1, note: m.pos + '爻化' + bl.gz + '克用' }); score -= 1; }
+        else if (WX_SHENG2[wx] === bl.wx) { sig.push({ t: '化泄', v: -1, note: m.pos + '爻化' + bl.gz + '泄用' }); score -= 1; }
+        else if (WX_KE2[wx] === bl.wx) { sig.push({ t: '化耗', v: -1, note: m.pos + '爻化' + bl.gz + '耗用' }); score -= 1; }
+      }
     });
 
     // 世爻与用神的关系
@@ -480,6 +507,21 @@
         good: '问合伙：兄弟旺，人多热闹，但也要防分利不均。合伙能成，前提是先写清规矩。\n问朋友：有助力。',
         bad: '问合伙：兄弟衰，合伙易散。此时不宜共同出资。\n问借贷：借出去的钱难回。',
         flat: '问合伙：可合，但别把话说死，留余地。'
+      },
+      guansuo: {
+        good: '问官讼：官鬼为对方/官方，父母为文书证据。用神旺而世应得位，理在你这边。',
+        bad: '问官讼：官鬼衰，对方底气不足；但父母弱则证据链不足，仍宜和解。',
+        flat: '问官讼：胜负不一边倒，先补证据，再谈和解。'
+      },
+      jiedai: {
+        good: '问借贷：妻财旺，款项有回；兄弟不现则少分夺。',
+        bad: '问借贷：妻财衰，收回困难；兄弟旺则有分夺或额外成本。',
+        flat: '问借贷：能借能还，但要把期限和利息写清。'
+      },
+      huaiyun: {
+        good: '问怀孕/求子：子孙旺，生育力与胎气较稳。',
+        bad: '问怀孕/求子：子孙衰，先做医学检查，别只靠卦象。',
+        flat: '问怀孕/求子：子孙平，时机未定，顺其自然并配合医学。'
       },
       hun: {
         good: '问婚姻：用神旺，感情有实质推进。男问财爻旺则女方有意；女问官爻旺则男方主动。',
@@ -951,6 +993,36 @@
           (d.score >= 2 ? '资金面有利，可以谈；签约前把产权、交期、付款节点写清。'
             : d.score <= -2 ? '资金面偏紧或价格不利，先别下定金，等条件转好。'
             : '可以谈，但要把预算和退出条件先算清。');
+        break;
+      }
+      case 'guansuo': {
+        var gs = qinState(r, '官鬼'), fw = qinState(r, '父母');
+        pts.push('官讼/对方看官鬼：' + gs.text);
+        pts.push('证据/文书看父母：' + fw.text);
+        advice = '官讼这卦：官鬼看对方与官方，父母看证据与文书。' +
+          (d.score >= 2 ? '理据较足，先整理证据，再谈和解或推进。'
+            : d.score <= -2 ? '证据或对方压力不利，优先和解，别硬打。'
+            : '胜负不一边倒，先补证据，能和解就和解。');
+        break;
+      }
+      case 'jiedai': {
+        var jc = qinState(r, '妻财'), jx = qinState(r, '兄弟');
+        pts.push('款项看妻财：' + jc.text);
+        pts.push('分夺/成本看兄弟：' + jx.text);
+        advice = '借贷这卦：妻财看款项，兄弟看分夺与额外成本。' +
+          (d.score >= 2 ? '款项有回，写清期限与利息再放。'
+            : d.score <= -2 ? '回收偏难，别扩大借出。'
+            : '能借能还，先把条款写清。');
+        break;
+      }
+      case 'huaiyun': {
+        var hz = qinState(r, '子孙'), hf = qinState(r, '父母');
+        pts.push('胎气/子女看子孙：' + hz.text);
+        pts.push('长辈/规则看父母：' + hf.text);
+        advice = '怀孕/求子这卦：子孙看胎气与生育力，父母看长辈与规则压力。' +
+          (d.score >= 2 ? '子孙旺，状态较稳；仍以医学检查为准。'
+            : d.score <= -2 ? '子孙弱，先做医学检查，别只靠卦象。'
+            : '子孙平，顺其自然，配合医学。');
         break;
       }
       case 'zi': {
