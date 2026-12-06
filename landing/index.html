@@ -2375,17 +2375,9 @@ dialSlides[0].classList.add('on');
     raf = requestAnimationFrame(function () {
       raf = null;
       updateActive();
-      if (animating) {
-        clearTimeout(settleTimer);
-        settleTimer = setTimeout(function () { if (animating) finishMove(); }, 140);
-      }
       clearTimeout(edgeTimer);
       edgeTimer = setTimeout(normalize, 180);
     });
-  }, { passive: true });
-
-  track.addEventListener('scrollend', function () {
-    if (animating) finishMove();
   }, { passive: true });
 
   /* 用户一碰就暂停；松手后 5 秒恢复 */
