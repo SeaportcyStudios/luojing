@@ -1247,14 +1247,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     padding:1px;
     border-radius:26px;
     background:linear-gradient(155deg,rgba(236,188,86,.18),rgba(245,241,234,.055) 34%,rgba(245,241,234,.02));
-    box-shadow:0 18px 50px -30px rgba(0,0,0,.85);
-    transition:box-shadow .55s var(--ease),transform .55s var(--ease);
+    transition:background .55s var(--ease),transform .55s var(--ease);
   }
   .m-card.is-active .m-card-shell{
-    box-shadow:
-      0 0 0 1px rgba(236,188,86,.14),
-      0 22px 54px -28px rgba(236,188,86,.28),
-      0 0 48px -24px rgba(231,68,131,.18);
+    background:linear-gradient(155deg,rgba(236,188,86,.34),rgba(245,241,234,.08) 36%,rgba(245,241,234,.025));
   }
   .m-card-core{
     position:relative;
@@ -1268,6 +1264,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       radial-gradient(120% 80% at 82% 10%,rgba(236,188,86,.10),transparent 52%),
       linear-gradient(165deg,rgba(19,17,14,.98),rgba(7,6,5,.99));
   }
+  .m-card-core::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    pointer-events:none;
+    background:radial-gradient(90% 70% at 80% 8%,rgba(236,188,86,.16),rgba(231,68,131,.035) 40%,transparent 64%);
+    opacity:.35;
+    transition:opacity .55s var(--ease);
+  }
+  .m-card.is-active .m-card-core::before{opacity:1}
   .m-card-core::after{
     content:'';
     position:absolute;
@@ -2223,14 +2230,52 @@ dialSlides[0].classList.add('on');
   var idxEl = document.getElementById('mCarouselIndex');
   if (!cards.length || !originals.length) return;
 
-  var raf = null, autoTimer = null, resumeTimer = null, lockTimer = null, edgeTimer = null, settleTimer = null;
+  var raf = null, autoTimer = null, resumeTimer = null, lockTimer = null, edgeTimer = null, settleTimer = null, scrollAnim = null;
   var current = 0, inView = false, userPaused = false, animating = false, pendingWrap = null;
-  var AUTO_MS = 2400, RESUME_MS = 5000;
+  var AUTO_MS = 1800, RESUME_MS = 5000;
 
   function isMobile() { return window.innerWidth <= 768; }
   function centerOf(card) { return card.offsetLeft + card.offsetWidth / 2; }
   function scrollLeftFor(card) {
     return Math.max(0, card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2);
+  }
+
+  /* 自定义 cubic-bezier(.32,.72,0,1)，替代浏览器默认 smooth */
+  function cubicBezier(x1, y1, x2, y2) {
+    function sample(a1, a2, t) {
+      return 3 * (1 - t) * (1 - t) * t * a1 + 3 * (1 - t) * t * t * a2 + t * t * t;
+    }
+    return function (x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      var lo = 0, hi = 1, t = x;
+      for (var i = 0; i < 10; i++) {
+        var cx = sample(x1, x2, t);
+        if (Math.abs(cx - x) < 1e-4) break;
+        if (cx < x) lo = t; else hi = t;
+        t = (lo + hi) / 2;
+      }
+      return sample(y1, y2, t);
+    };
+  }
+  var easeCarousel = cubicBezier(.32, .72, 0, 1);
+
+  function animateScrollTo(left, duration, done) {
+    if (scrollAnim) cancelAnimationFrame(scrollAnim);
+    var from = track.scrollLeft;
+    var delta = left - from;
+    var start = performance.now();
+    function step(now) {
+      var p = Math.min(1, (now - start) / duration);
+      track.scrollLeft = from + delta * easeCarousel(p);
+      if (p < 1) {
+        scrollAnim = requestAnimationFrame(step);
+      } else {
+        scrollAnim = null;
+        if (done) done();
+      }
+    }
+    scrollAnim = requestAnimationFrame(step);
   }
   function jumpToOriginal(i) {
     var target = originals[i];
@@ -2303,7 +2348,8 @@ dialSlides[0].classList.add('on');
       var target = next === 0 ? cards[cards.length - 1] : originals[next];
       animating = true;
       track.style.scrollSnapType = 'none';
-      track.scrollTo({ left: scrollLeftFor(target), behavior: 'smooth' });
+      animating = true;
+      animateScrollTo(scrollLeftFor(target), 560, function () { finishMove(); });
       clearTimeout(lockTimer);
       lockTimer = setTimeout(finishMove, 1800);
     }, delay || AUTO_MS);
@@ -2311,6 +2357,7 @@ dialSlides[0].classList.add('on');
 
   function interrupt() {
     stopAuto();
+    if (scrollAnim) { cancelAnimationFrame(scrollAnim); scrollAnim = null; }
     clearTimeout(lockTimer);
     animating = false;
     pendingWrap = null;
@@ -2362,9 +2409,9 @@ dialSlides[0].classList.add('on');
       if (!c) return;
       animating = true;
       track.style.scrollSnapType = 'none';
-      track.scrollTo({ left: scrollLeftFor(c), behavior: 'smooth' });
+      animateScrollTo(scrollLeftFor(c), 560, function () { finishMove(); });
       clearTimeout(lockTimer);
-      lockTimer = setTimeout(finishMove, 900);
+      lockTimer = setTimeout(finishMove, 1800);
     });
   });
 
