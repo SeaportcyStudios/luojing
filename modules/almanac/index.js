@@ -307,21 +307,31 @@
   /** 择日：从 start 起扫 days 天 */
   function pickDays(startY, startM, startD, eventKey, days) {
     var out = [];
+    var ev = null;
+    EVENTS.forEach(function (e) { if (e.k === eventKey) ev = e; });
     var base = new Date(startY, startM - 1, startD);
     for (var i = 0; i < days; i++) {
       var dt = new Date(base.getTime() + i * 86400000);
       var a = almanac(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
-      if (fits(a, eventKey)) {
-        out.push({
-          y: dt.getFullYear(), m: dt.getMonth() + 1, d: dt.getDate(),
-          week: a.week,
-          lunar: a.lunar.monthName + a.lunar.dayName,
-          jianchu: a.jianchu.name,
-          huangdao: a.huangdao.name,
-          gz: a.ganzhi.day
-        });
-      }
+      if (!fits(a, eventKey)) continue;
+      if (st.zodiac && a.chong.animal === st.zodiac) continue;
+      var hits = ev ? ev.keys.filter(function (k) { return (a.yi || []).indexOf(k) >= 0; }) : [];
+      out.push({
+        y: dt.getFullYear(), m: dt.getMonth() + 1, d: dt.getDate(),
+        week: a.week,
+        lunar: a.lunar.monthName + a.lunar.dayName,
+        jianchu: a.jianchu.name,
+        huangdao: a.huangdao.name,
+        gz: a.ganzhi.day,
+        yiHit: hits
+      });
     }
+    out.sort(function (a, b) {
+      if (b.yiHit.length !== a.yiHit.length) return b.yiHit.length - a.yiHit.length;
+      var da = new Date(a.y, a.m - 1, a.d).getTime();
+      var db = new Date(b.y, b.m - 1, b.d).getTime();
+      return da - db;
+    });
     return out;
   }
 
@@ -340,6 +350,7 @@
     if (s.event) st.event = s.event;
     if (!EVENTS.some(function (e) { return e.k === st.event; })) st.event = 'cai';
     if (typeof s.range === 'number') st.range = s.range;
+    if (typeof s.zodiac === 'string') st.zodiac = s.zodiac;
   })();
 
   function todayStr() {
@@ -450,7 +461,14 @@
         '<label>事由</label>' +
         '<select class="al-event">' + evOpts + '</select>' +
       '</div>' +
-      '<div class="row">' +
+            '<div class="row">' +
+        '<label>我的生肖<small>排除冲自己的日子</small></label>' +
+        '<select class="al-zodiac">' +
+          '<option value="">不限</option>' +
+          ZHI_ANIMAL.map(function (z) { return '<option value="' + z + '"' + (st.zodiac === z ? ' selected' : '') + '>' + z + '</option>'; }).join('') +
+        '</select>' +
+      '</div>' +
+'<div class="row">' +
         '<label>看未来几天<small>范围越大越慢</small></label>' +
         '<select class="al-range">' +
           '<option value="30">30 天</option>' +
@@ -468,7 +486,15 @@
 
     el.querySelector('.al-event').addEventListener('change', function () {
       st.event = this.value;
+      var zSel = el.querySelector('.al-zodiac');
+    if (zSel) zSel.addEventListener('change', function () {
+      st.zodiac = this.value;
       renderPick(el, a);
+      rebuildInsight();
+      if (window.Diting.store) window.Diting.store.set('almanac', st);
+    });
+
+    renderPick(el, a);
       rebuildInsight();
     });
     el.querySelector('.al-range').addEventListener('change', function () {
@@ -841,18 +867,20 @@
     var box = el.querySelector('.al-pick-res');
 
     if (!list.length) {
-      box.innerHTML = '<p class="hint" style="margin-top:14px">这 ' + st.range + ' 天内没有同时满足条件的日子，建议放宽范围或换事由。</p>';
+      box.innerHTML = '<p class="hint" style="margin-top:14px">这 ' + st.range + ' 天内没有同时满足条件的日子，建议放宽范围、换事由，或取消生肖过滤。</p>';
       return;
     }
 
+    var filterNote = st.zodiac ? '（已排除冲' + st.zodiac + '的日子）' : '';
     var html = '<p class="hint" style="margin:14px 0 10px">未来 ' + st.range + ' 天内共 <b style="color:var(--ink)">' +
-      list.length + '</b> 个可用日：</p>';
+      list.length + '</b> 个可用日' + filterNote + '，按宜项匹配度排序：</p>';
     html += list.slice(0, 20).map(function (x) {
       return '<div class="pick-item">' +
         '<span class="pick-date">' + x.m + '/' + x.d + '</span>' +
         '<span class="pick-week">周' + x.week + '</span>' +
         '<span class="pick-lunar">' + x.lunar + '</span>' +
         '<span class="pick-tag">' + x.jianchu + '·' + x.huangdao + '</span>' +
+        (x.yiHit && x.yiHit.length ? '<span class="pick-reason">宜 ' + x.yiHit.slice(0, 3).join('、') + '</span>' : '') +
       '</div>';
     }).join('');
     if (list.length > 20) {
