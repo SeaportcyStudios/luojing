@@ -433,24 +433,6 @@
       (a.taiShen ? '<div class="kv"><span>胎神</span><b>' + a.taiShen + '</b></div>' : '') +
       (a.jieQi ? '<div class="kv"><span>节气</span><b>' + a.jieQi + '</b></div>' : '');
 
-    /* 结果级经典依据：按今日建除吉凶选句 */
-    if (window.Diting && window.Diting.canon) {
-      var alMain = el.querySelector('.al-main');
-      alMain.insertAdjacentHTML('beforeend',
-        window.Diting.canon.resultNote('almanac', { jianchu: a.jianchu.name, lucky: a.jianchu.lucky }));
-      if (window.Diting.prov) {
-        window.Diting.prov.clean(alMain);
-        alMain.insertAdjacentHTML('beforeend',
-          (function () {
-          var ids = ['AL-JIANCHU-01', 'AL-HUANGDAO-01', 'AL-CHONG-01', 'AL-SHIYING-01'];
-          var pp = st.date.split('-');
-          var pk = pickDays(parseInt(pp[0], 10), parseInt(pp[1], 10), parseInt(pp[2], 10), st.event, st.range);
-          if (pk && pk.length) ids.push('AL-ZERI-01');
-          return window.Diting.prov.render(ids);
-        })());
-      }
-    }
-
     /* 宜忌 */
     el.querySelector('.al-yiji').innerHTML =
       '<div class="yiji-row yi"><span class="yiji-k">宜</span><div>' + a.jianchu.yi + '</div></div>' +

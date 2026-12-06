@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build e2294826c508eb68 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
+<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build a7696fa73fd8d45e | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0C0A08">
@@ -17,8 +17,8 @@
 <meta name="rights" content="Licensed under GNU AGPL-3.0-or-later. Retain copyright, attribution and license notices; modified versions must be marked and licensed under AGPL.">
 <meta name="license" content="GNU AGPL-3.0-or-later">
 <meta name="commercial-license" content="Closed-source commercial use requires a license from Seaportcy Studios: https://seaportcy.com/studios">
-<meta name="generator" content="Luojing v1.29.99 (2026-12-06T16:54:15.834Z)">
-<meta name="spc-build-id" content="e2294826c508eb68">
+<meta name="generator" content="Luojing v1.29.100 (2026-12-06T16:59:11.423Z)">
+<meta name="spc-build-id" content="a7696fa73fd8d45e">
 <style>
 /* ============================================================
    罗经 · 全量版
@@ -4607,9 +4607,9 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
 </style>
 </head>
 <body class="splashing">
-<div id="spc-rights-static" hidden aria-hidden="true" data-build="e2294826c508eb68"
+<div id="spc-rights-static" hidden aria-hidden="true" data-build="a7696fa73fd8d45e"
      style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none">
-© 2026 Seaportcy Studios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build e2294826c508eb68/ / v1.29.99 / 2026-12-06T16:54:15.834Z
+© 2026 Seaportcy Studios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build a7696fa73fd8d45e/ / v1.29.100 / 2026-12-06T16:59:11.423Z
 </div>
 <div class="glow"></div>
 <div class="ridge"></div>
@@ -4673,7 +4673,7 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
   <p class="foot-credit">
     © 2026
     <a class="credit-link" href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a>
-    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-06T16:54:15.834Z）">v1.29.99</button>
+    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-06T16:59:11.423Z）">v1.29.100</button>
   </p>
 </footer>
 </div><!-- /.viewport -->
@@ -23696,24 +23696,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       (a.taiShen ? '<div class="kv"><span>胎神</span><b>' + a.taiShen + '</b></div>' : '') +
       (a.jieQi ? '<div class="kv"><span>节气</span><b>' + a.jieQi + '</b></div>' : '');
 
-    /* 结果级经典依据：按今日建除吉凶选句 */
-    if (window.Diting && window.Diting.canon) {
-      var alMain = el.querySelector('.al-main');
-      alMain.insertAdjacentHTML('beforeend',
-        window.Diting.canon.resultNote('almanac', { jianchu: a.jianchu.name, lucky: a.jianchu.lucky }));
-      if (window.Diting.prov) {
-        window.Diting.prov.clean(alMain);
-        alMain.insertAdjacentHTML('beforeend',
-          (function () {
-          var ids = ['AL-JIANCHU-01', 'AL-HUANGDAO-01', 'AL-CHONG-01', 'AL-SHIYING-01'];
-          var pp = st.date.split('-');
-          var pk = pickDays(parseInt(pp[0], 10), parseInt(pp[1], 10), parseInt(pp[2], 10), st.event, st.range);
-          if (pk && pk.length) ids.push('AL-ZERI-01');
-          return window.Diting.prov.render(ids);
-        })());
-      }
-    }
-
     /* 宜忌 */
     el.querySelector('.al-yiji').innerHTML =
       '<div class="yiji-row yi"><span class="yiji-k">宜</span><div>' + a.jianchu.yi + '</div></div>' +
@@ -30243,7 +30225,7 @@ if (window.Diting && window.Diting.back) {
       <div><span>开发</span><b><a href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">Seaportcy Studios</a></b></div>
       <div><span>许可</span><b>AGPL-3.0</b></div>
       <div><span>技术栈</span><b>零依赖 · 纯前端</b></div>
-      <div><span>版本</span><b>v1.29.99</b></div>
+      <div><span>版本</span><b>v1.29.100</b></div>
     </div>
   </section>
 
