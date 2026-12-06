@@ -2150,6 +2150,21 @@ const BEARING = ['正北','东北','正东','东南','正南','西南','正西',
 const NEEDLE_SVG = '<svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0,-26 L3.4,0 L0,13 L-3.4,0 Z" fill="#ecbc56" opacity="0.95"/><path d="M0,18 L2.6,0 L0,13 L-2.6,0 Z" fill="#e74483" opacity="0.6"/><circle r="2.6" fill="#040404"/><circle r="1.2" fill="#f0d9a0"/><circle r="15" fill="none" stroke="#ecbc56" stroke-width="0.5" opacity="0.22"/></svg>';
 
 
+/* 移动端卡片：同一份模板用于原卡和首尾克隆卡 */
+function mobileCardHtml(m, i, clone) {
+  return '<article class="m-card' + (clone ? ' m-card-clone' : '') + '" data-i="' + i + '"' +
+    (clone ? ' data-clone="' + clone + '" aria-hidden="true"' : '') + '>' +
+    '<div class="m-card-shell"><div class="m-card-core">' +
+      '<div class="m-card-top"><span class="m-card-index">' + String(i + 1).padStart(2, '0') + '</span><span class="m-card-bearing">' + BEARING[i] + '</span></div>' +
+      '<span class="m-card-glyph" aria-hidden="true"></span>' +
+      '<h3>' + m.name + '</h3>' +
+      '<p class="m-card-lead">' + m.lead + '</p>' +
+      '<p class="m-card-desc">' + m.desc + '</p>' +
+      '<span class="m-card-tag">' + m.tag + '</span>' +
+    '</div></div>' +
+  '</article>';
+}
+
 /* 八个模块合并为一屏：进入后自动轮播，不用用户一下下滚 */
 s2.className = 'chapter';
 s2.innerHTML =
@@ -2171,18 +2186,11 @@ s2.innerHTML =
       '<h2>横着看，八种推演。</h2>' +
       '<p>左右滑动卡片，逐一看过去。每一张，都是一套独立的推演体系。</p>' +
     '</div>' +
-    '<div class="m-carousel-track" id="mCarouselTrack">' + MODULES.map(function (m, i) {
-    return '<article class="m-card" data-i="' + i + '" aria-label="' + m.name + '">' +
-      '<div class="m-card-shell"><div class="m-card-core">' +
-        '<div class="m-card-top"><span class="m-card-index">' + String(i + 1).padStart(2, '0') + '</span><span class="m-card-bearing">' + BEARING[i] + '</span></div>' +
-        '<span class="m-card-glyph" aria-hidden="true"></span>' +
-        '<h3>' + m.name + '</h3>' +
-        '<p class="m-card-lead">' + m.lead + '</p>' +
-        '<p class="m-card-desc">' + m.desc + '</p>' +
-        '<span class="m-card-tag">' + m.tag + '</span>' +
-      '</div></div>' +
-    '</article>';
-  }).join('') + '</div>' +
+    '<div class="m-carousel-track" id="mCarouselTrack">' +
+      mobileCardHtml(MODULES[7], 7, 'last') +
+      MODULES.map(function (m, i) { return mobileCardHtml(m, i, ''); }).join('') +
+      mobileCardHtml(MODULES[0], 0, 'first') +
+    '</div>' +
     '<div class="m-carousel-foot">' +
       '<div class="m-carousel-dots" id="mCarouselDots">' + MODULES.map(function (m, i) { return '<button type="button" data-i="' + i + '" aria-label="第 ' + (i + 1) + ' 个模块"></button>'; }).join('') + '</div>' +
       '<span class="m-carousel-count"><b id="mCarouselIndex">01</b> / 08</span>' +
@@ -2205,54 +2213,170 @@ readEl2.innerHTML = MODULES.map(function (m, i) {
 const dialSlides = readEl2.querySelectorAll('.slide');
 dialSlides[0].classList.add('on');
 
-/* 移动端横向模块轮播：卡片吸附、底部进度点、编号同步 */
+/* 移动端横向模块轮播：首尾克隆无缝循环、手动暂停、自动恢复 */
 (function initMobileCarousel(){
   var track = document.getElementById('mCarouselTrack');
   if (!track) return;
   var cards = [].slice.call(track.querySelectorAll('.m-card'));
+  var originals = cards.filter(function (c) { return !c.hasAttribute('data-clone'); });
   var dots = [].slice.call(document.querySelectorAll('#mCarouselDots button'));
   var idxEl = document.getElementById('mCarouselIndex');
-  if (!cards.length) return;
-  var raf = null;
+  if (!cards.length || !originals.length) return;
+
+  var raf = null, autoTimer = null, resumeTimer = null, lockTimer = null, edgeTimer = null;
+  var current = 0, inView = false, userPaused = false, animating = false;
+  var AUTO_MS = 3200, RESUME_MS = 5000;
+
+  function isMobile() { return window.innerWidth <= 768; }
+  function centerOf(card) { return card.offsetLeft + card.offsetWidth / 2; }
+  function scrollLeftFor(card) {
+    return Math.max(0, card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2);
+  }
+  function nearestCard() {
+    if (!track.clientWidth) return null;
+    var center = track.scrollLeft + track.clientWidth / 2;
+    var best = null, bestD = Infinity;
+    cards.forEach(function (c) {
+      var d = Math.abs(centerOf(c) - center);
+      if (d < bestD) { bestD = d; best = c; }
+    });
+    return best;
+  }
 
   function setActive(i) {
-    cards.forEach(function (c, k) { c.classList.toggle('is-active', k === i); });
+    current = i;
+    cards.forEach(function (c) { c.classList.toggle('is-active', parseInt(c.getAttribute('data-i'), 10) === i); });
     dots.forEach(function (d, k) { d.classList.toggle('on', k === i); });
     if (idxEl) idxEl.textContent = String(i + 1).padStart(2, '0');
   }
 
-  function update() {
+  function normalize() {
+    if (!isMobile() || animating) return;
+    var nearest = nearestCard();
+    if (!nearest) return;
+    var clone = nearest.getAttribute('data-clone');
+    if (clone === 'first') {
+      var first = originals[0];
+      track.style.scrollSnapType = 'none';
+      track.scrollLeft = scrollLeftFor(first);
+      requestAnimationFrame(function () { track.style.scrollSnapType = ''; });
+      setActive(0);
+    } else if (clone === 'last') {
+      var last = originals[originals.length - 1];
+      track.style.scrollSnapType = 'none';
+      track.scrollLeft = scrollLeftFor(last);
+      requestAnimationFrame(function () { track.style.scrollSnapType = ''; });
+      setActive(originals.length - 1);
+    }
+  }
+
+  function updateActive() {
     if (!track.clientWidth) return;
-    var center = track.scrollLeft + track.clientWidth / 2;
-    var best = 0, bestD = Infinity;
-    cards.forEach(function (c, i) {
-      var mid = c.offsetLeft + c.offsetWidth / 2;
-      var d = Math.abs(mid - center);
-      if (d < bestD) { bestD = d; best = i; }
-    });
-    setActive(best);
+    var nearest = nearestCard();
+    if (!nearest) return;
+    var i = parseInt(nearest.getAttribute('data-i'), 10) || 0;
+    setActive(i);
+  }
+
+  function stopAuto() {
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+  }
+
+  function scheduleAuto(delay) {
+    stopAuto();
+    if (!inView || document.hidden || userPaused || !isMobile()) return;
+    autoTimer = setTimeout(function () {
+      autoTimer = null;
+      if (!inView || document.hidden || userPaused || animating) return;
+      var next = (current + 1) % originals.length;
+      var target = next === 0 ? cards[cards.length - 1] : originals[next];
+      animating = true;
+      track.scrollTo({ left: scrollLeftFor(target), behavior: 'smooth' });
+      clearTimeout(lockTimer);
+      lockTimer = setTimeout(function () {
+        animating = false;
+        normalize();
+        updateActive();
+        scheduleAuto(AUTO_MS);
+      }, 720);
+    }, delay || AUTO_MS);
+  }
+
+  function interrupt() {
+    stopAuto();
+    clearTimeout(lockTimer);
+    animating = false;
+    clearTimeout(resumeTimer);
+    userPaused = true;
+    resumeTimer = setTimeout(function () {
+      userPaused = false;
+      scheduleAuto(1000);
+    }, RESUME_MS);
   }
 
   track.addEventListener('scroll', function () {
     if (raf) return;
-    raf = requestAnimationFrame(function () { raf = null; update(); });
+    raf = requestAnimationFrame(function () {
+      raf = null;
+      updateActive();
+      clearTimeout(edgeTimer);
+      edgeTimer = setTimeout(normalize, 180);
+    });
+  }, { passive: true });
+
+  /* 用户一碰就暂停；松手后 5 秒恢复 */
+  track.addEventListener('pointerdown', interrupt, { passive: true });
+  track.addEventListener('touchstart', interrupt, { passive: true });
+  track.addEventListener('wheel', interrupt, { passive: true });
+  track.addEventListener('pointerup', function () {
+    clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(function () { userPaused = false; scheduleAuto(1200); }, 1200);
+  }, { passive: true });
+  track.addEventListener('touchend', function () {
+    clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(function () { userPaused = false; scheduleAuto(1200); }, 1200);
   }, { passive: true });
 
   dots.forEach(function (d) {
     d.addEventListener('click', function () {
+      interrupt();
       var i = parseInt(d.getAttribute('data-i'), 10) || 0;
-      var c = cards[i];
+      var c = originals[i];
       if (!c) return;
-      track.scrollTo({
-        left: c.offsetLeft - (track.clientWidth - c.offsetWidth) / 2,
-        behavior: 'smooth'
-      });
+      animating = true;
+      track.scrollTo({ left: scrollLeftFor(c), behavior: 'smooth' });
+      clearTimeout(lockTimer);
+      lockTimer = setTimeout(function () { animating = false; setActive(i); scheduleAuto(AUTO_MS); }, 720);
     });
   });
 
-  window.addEventListener('resize', update);
-  setActive(0);
-  update();
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        inView = e.isIntersecting;
+        if (inView) scheduleAuto(1200); else stopAuto();
+      });
+    }, { threshold: 0.18 });
+    io.observe(track);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stopAuto();
+    else scheduleAuto(1500);
+  });
+
+  window.addEventListener('resize', function () {
+    if (!isMobile()) { stopAuto(); return; }
+    updateActive();
+    normalize();
+  });
+
+  /* 初始定位到真正的第一张，而不是左侧克隆卡 */
+  function initPosition() {
+    track.scrollLeft = scrollLeftFor(originals[0]);
+    setActive(0);
+  }
+  requestAnimationFrame(function () { requestAnimationFrame(initPosition); });
 })();
 
 /* ---------- 章节进入：给 .in 类，触发 CSS 过渡 ---------- */
