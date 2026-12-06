@@ -124,6 +124,7 @@
   var ZHI_DIR = ['北', '东北', '东北', '东', '东南', '东南', '南', '西南', '西南', '西', '西北', '西北'];
 
   /* ---------- 单日黄历 ---------- */
+  var _almCache = {};
   function almanac(y, m, d) {
     var lunar = L.solarToLunar(y, m, d);
 
@@ -148,48 +149,115 @@
 
     // 冲煞
     var chongZhi = (dayZhi + 6) % 12;
+    var chongZhiName = C.ZHI[chongZhi];
+    var chongAnimal = ZHI_ANIMAL[chongZhi];
+    var chongDir = ZHI_DIR[chongZhi];
 
-    return {
+    var dayGz = C.GAN[dayGan] + C.ZHI[dayZhi];
+    var yearGz = lunar.ganzhiYear;
+    var monthGz = fp.pillars.month.gz;
+    var yiList = (jc.yi || '').split('、').filter(Boolean);
+    var jiList = (jc.ji || '').split('、').filter(Boolean);
+    var jiShen = [];
+    var xiongSha = [];
+    var xiu = '';
+    var zheng = '';
+    var xiuAnimal = '';
+    var pengZu = '';
+    var hdType = hdLucky ? '黄道' : '黑道';
+    var libOK = false;
+
+    /* 以 lunar-javascript（MIT）作为通书宜忌/神煞/星宿的计算源。
+       它覆盖建除、黄道、冲煞、每日宜忌、吉神宜趋、凶煞宜忌、二十八宿、
+       彭祖百忌；本引擎只保留自身历法与排盘作为兜底。 */
+    try {
+      if (window.Solar && window.Solar.fromYmd) {
+        var lo = window.Solar.fromYmd(y, m, d).getLunar();
+        var zx = lo.getZhiXing();
+        for (var i = 0; i < JIANCHU.length; i++) {
+          if (JIANCHU[i].name === zx) { jc = JIANCHU[i]; jcIdx = i; break; }
+        }
+        yiList = (lo.getDayYi() || yiList).map(function (x) { return String(x).replace(/馀/g, '余'); });
+        jiList = (lo.getDayJi() || jiList).map(function (x) { return String(x).replace(/馀/g, '余'); });
+        jiShen = lo.getDayJiShen() || [];
+        xiongSha = lo.getDayXiongSha() || [];
+        xiu = lo.getXiu();
+        zheng = lo.getZheng();
+        xiuAnimal = lo.getAnimal();
+        pengZu = lo.getPengZuGan() + '；' + lo.getPengZuZhi();
+        dayGz = lo.getDayInGanZhi();
+        yearGz = lo.getYearInGanZhi();
+        monthGz = lo.getMonthInGanZhi();
+        var tianShen = lo.getDayTianShen();
+        if (tianShen) {
+          hdName = tianShen;
+          hdType = lo.getDayTianShenType() || (lo.getDayTianShenLuck() === '吉' ? '黄道' : '黑道');
+          hdLucky = lo.getDayTianShenLuck() === '吉';
+        }
+        chongZhiName = lo.getDayChong() || chongZhiName;
+        chongAnimal = lo.getDayChongShengXiao() || chongAnimal;
+        chongDir = lo.getDaySha() || chongDir;
+        libOK = true;
+      }
+    } catch (e) { libOK = false; }
+
+    var hdLucky2 = hdLucky;
+    var _key = y + '-' + m + '-' + d;
+    if (_almCache[_key]) return _almCache[_key];
+    var res = {
       ok: true,
       solar: { year: y, month: m, day: d },
       week: ['日', '一', '二', '三', '四', '五', '六'][new Date(y, m - 1, d).getDay()],
       lunar: lunar,
       ganzhi: {
-        year: lunar.ganzhiYear,
-        month: fp.pillars.month.gz,
-        day: fp.pillars.day.gz
+        year: yearGz,
+        month: monthGz,
+        day: dayGz
       },
       monthZhi: C.ZHI[monthZhi],
-      dayGanZhi: C.GAN[dayGan] + C.ZHI[dayZhi],
+      dayGanZhi: dayGz,
       dayZhi: C.ZHI[dayZhi],
+      yi: yiList,
+      ji: jiList,
+      jiShen: jiShen,
+      xiongSha: xiongSha,
+      xiu: xiu,
+      zheng: zheng,
+      xiuAnimal: xiuAnimal,
+      pengZu: pengZu,
+      libOK: libOK,
       jianchu: {
         name: jc.name,
         lucky: jc.lucky,
         mean: jc.mean,
-        yi: jc.yi,
-        ji: jc.ji,
+        yi: yiList.join('、'),
+        ji: jiList.join('、'),
         ruleId: 'JC-' + jcIdx
       },
       huangdao: {
         name: hdName,
-        lucky: hdLucky,
+        type: hdType,
+        lucky: hdLucky2,
         mean: HUANGDAO_MEAN[hdName] || '',
         ruleId: 'HD-' + hdIdx,
-        note: '通行口诀，待专业校对'
+        note: libOK ? '通书吉神（lunar-javascript）' : '通行口诀，待专业校对'
       },
       chong: {
-        zhi: C.ZHI[chongZhi],
-        animal: ZHI_ANIMAL[chongZhi],
-        dir: ZHI_DIR[chongZhi],
-        text: '冲' + ZHI_ANIMAL[chongZhi] + '（' + C.ZHI[chongZhi] + '）煞' + ZHI_DIR[chongZhi]
+        zhi: chongZhiName,
+        animal: chongAnimal,
+        dir: chongDir,
+        text: '冲' + chongAnimal + '（' + chongZhiName + '）煞' + chongDir
       },
       citations: [
         { id: 'LUNAR', text: '农历用天文算法定朔定气排定，已验证春节与闰月', source: '本引擎 core/lunar.js' },
         { id: 'GANZHI', text: '日柱以 1900-01-01 甲戌日为基准六十甲子顺推', source: '万年历通行基准' },
         { id: 'JIANCHU', text: '建除十二神：以月建之日为「建」，按日支顺排', source: '建除家通行起法' },
-        { id: 'HUANGDAO', text: '黄道黑道：青龙起日口诀（寅申起子、卯酉起寅等）', source: '通行口诀，待校对' }
+        { id: 'HUANGDAO', text: '黄道黑道：青龙起日口诀（寅申起子、卯酉起寅等）', source: '通行口诀，待校对' },
+        { id: 'TONG_SHU', text: '每日宜忌、吉神宜趋、凶煞宜忌、二十八宿、彭祖百忌、冲煞', source: 'lunar-javascript v1.7.8（MIT，6tail）' }
       ]
     };
+    _almCache[_key] = res;
+    return res;
   }
 
   /* ---------- 事由 → 宜忌匹配 ---------- */
@@ -335,10 +403,14 @@
         '<div class="al-lunar">' + a.lunar.text + '</div>' +
       '</div>' +
       '<div class="kv"><span>干支</span><b>' + a.ganzhi.year + '年 ' + a.ganzhi.month + '月 ' + a.ganzhi.day + '日</b></div>' +
-      '<div class="kv"><span>建除</span><b><span class="tag ' + jcCls + '">' + a.jianchu.lucky + '</span> ' + a.jianchu.name + '</b></div>' +
+      '<div class="kv"><span>建除</span><b><span class="tag ' + jcCls + '">' + a.jianchu.lucky + '</span> ' + (a.jianchu.lucky === a.jianchu.name ? '日' : a.jianchu.name) + '</b></div>' +
       '<div class="kv"><span>黄道黑道</span><b><span class="tag ' + (a.huangdao.lucky ? 'good' : 'bad') + '">' +
         (a.huangdao.lucky ? '黄道' : '黑道') + '</span> ' + a.huangdao.name + '</b></div>' +
-      '<div class="kv"><span>冲煞</span><b>' + a.chong.text + '</b></div>';
+      '<div class="kv"><span>冲煞</span><b>' + a.chong.text + '</b></div>' +
+      (a.jiShen && a.jiShen.length ? '<div class="kv"><span>吉神宜趋</span><b>' + a.jiShen.join('、') + '</b></div>' : '') +
+      (a.xiongSha && a.xiongSha.length ? '<div class="kv"><span>凶煞宜忌</span><b>' + a.xiongSha.join('、') + '</b></div>' : '') +
+      (a.xiu ? '<div class="kv"><span>星宿</span><b>' + a.xiu + '宿 · ' + a.zheng + ' · ' + a.xiuAnimal + '</b></div>' : '') +
+      (a.pengZu ? '<div class="kv"><span>彭祖百忌</span><b>' + a.pengZu + '</b></div>' : '');
 
     /* 结果级经典依据：按今日建除吉凶选句 */
     if (window.Diting && window.Diting.canon) {
