@@ -218,6 +218,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 #mobileDial{display:none}
 .m-module-list{display:none}
+.m-carousel{display:none}
 .dial-read{
   position:relative;z-index:3;
   width:100%;
@@ -1181,6 +1182,194 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     font-size:10.5px;letter-spacing:.12em;color:rgba(236,188,86,.8);
   }
 
+  /* 移动端：横向卡片轮播，不再使用滚动盘 */
+  #s2.chapter{
+    height:auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+    padding:0;
+    display:block;
+    overflow:visible !important;
+    background:linear-gradient(180deg,rgba(4,4,4,.22),rgba(4,4,4,.92) 38%,#040404 78%);
+  }
+  #s2 .stage,#mobileDial{display:none !important}
+  .m-carousel{
+    display:block;
+    width:100%;
+    max-width:100%;
+    position:relative;
+    z-index:2;
+    padding:92px 0 42px;
+  }
+  .m-carousel-head{padding:0 20px 26px}
+  .m-carousel-head .eyebrow{margin-bottom:14px}
+  .m-carousel-head h2{
+    margin:0 0 12px;
+    font-family:var(--serif);
+    font-size:clamp(30px,8.4vw,38px);
+    line-height:1.18;
+    letter-spacing:-.02em;
+    color:var(--paper);
+  }
+  .m-carousel-head p{
+    margin:0;
+    max-width:30ch;
+    font-size:13px;
+    line-height:1.8;
+    color:rgba(245,241,234,.48);
+  }
+  .m-carousel-track{
+    display:flex;
+    width:100%;
+    max-width:100%;
+    gap:12px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    scroll-snap-type:x mandatory;
+    scroll-padding-inline:20px;
+    padding:4px 20px 18px;
+    scrollbar-width:none;
+    -ms-overflow-style:none;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;
+  }
+  .m-carousel-track::-webkit-scrollbar{display:none}
+  .m-card{
+    flex:0 0 min(82vw,350px);
+    scroll-snap-align:center;
+    scroll-snap-stop:always;
+    opacity:.58;
+    transform:translateY(4px);
+    transition:opacity .55s var(--ease),transform .55s var(--ease);
+  }
+  .m-card.is-active{opacity:1;transform:none}
+  .m-card-shell{
+    padding:1px;
+    border-radius:26px;
+    background:linear-gradient(155deg,rgba(236,188,86,.18),rgba(245,241,234,.055) 34%,rgba(245,241,234,.02));
+    box-shadow:0 18px 50px -30px rgba(0,0,0,.85);
+    transition:box-shadow .55s var(--ease),transform .55s var(--ease);
+  }
+  .m-card.is-active .m-card-shell{
+    box-shadow:
+      0 0 0 1px rgba(236,188,86,.14),
+      0 22px 54px -28px rgba(236,188,86,.28),
+      0 0 48px -24px rgba(231,68,131,.18);
+  }
+  .m-card-core{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    min-height:392px;
+    padding:20px 20px 18px;
+    border-radius:25px;
+    overflow:hidden;
+    background:
+      radial-gradient(120% 80% at 82% 10%,rgba(236,188,86,.10),transparent 52%),
+      linear-gradient(165deg,rgba(19,17,14,.98),rgba(7,6,5,.99));
+  }
+  .m-card-core::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    pointer-events:none;
+    box-shadow:inset 0 1px 0 rgba(245,241,234,.06);
+  }
+  .m-card-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:"Poppins",sans-serif;
+    font-size:10px;
+    letter-spacing:.24em;
+    color:rgba(236,188,86,.7);
+  }
+  .m-card-glyph{
+    position:absolute;
+    right:-34px;
+    top:58px;
+    width:176px;
+    height:176px;
+    border:1px solid rgba(236,188,86,.13);
+    border-radius:50%;
+    pointer-events:none;
+  }
+  .m-card-glyph::before{
+    content:'';
+    position:absolute;
+    inset:18px;
+    border:1px solid rgba(236,188,86,.08);
+    border-radius:50%;
+  }
+  .m-card-glyph::after{
+    content:'';
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:1px;height:64%;
+    background:linear-gradient(180deg,transparent,rgba(236,188,86,.22),transparent);
+    transform:translate(-50%,-50%);
+  }
+  .m-card h3{
+    position:relative;
+    z-index:1;
+    margin:34px 0 12px;
+    font-family:var(--serif);
+    font-size:clamp(38px,11vw,46px);
+    line-height:1;
+    letter-spacing:-.03em;
+    color:var(--paper);
+  }
+  .m-card-lead{
+    position:relative;
+    z-index:1;
+    margin:0 0 10px;
+    font-size:12.5px;
+    letter-spacing:.04em;
+    color:rgba(236,188,86,.78);
+  }
+  .m-card-desc{
+    position:relative;
+    z-index:1;
+    margin:0 0 20px;
+    font-size:13.5px;
+    line-height:1.82;
+    color:rgba(245,241,234,.72);
+  }
+  .m-card-tag{
+    position:relative;
+    z-index:1;
+    align-self:flex-start;
+    margin-top:auto;
+    padding:6px 11px;
+    border:1px solid rgba(236,188,86,.22);
+    border-radius:999px;
+    font-size:10.5px;
+    letter-spacing:.12em;
+    color:rgba(236,188,86,.8);
+  }
+  .m-carousel-foot{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:8px 20px 0;
+  }
+  .m-carousel-dots{display:flex;align-items:center;gap:6px}
+  .m-carousel-dots button{
+    width:5px;height:5px;padding:0;border:0;border-radius:999px;
+    background:rgba(245,241,234,.24);
+    transition:width .35s var(--ease),background .35s var(--ease);
+  }
+  .m-carousel-dots button.on{width:18px;background:var(--gold)}
+  .m-carousel-count{
+    font-family:"Poppins",sans-serif;
+    font-size:10px;
+    letter-spacing:.2em;
+    color:rgba(245,241,234,.36);
+  }
+  .m-carousel-count b{color:rgba(236,188,86,.82);font-weight:500}
+
   /* 轮播屏：盘在上，文字在下 */
   .dial-read{
     position:absolute;
@@ -1976,15 +2165,30 @@ s2.innerHTML =
     '</div>' +
     '<div class="dial-read" id="dialRead"></div>' +
   '</div>' +
-  '<div class="m-module-list">' + MODULES.map(function (m, i) {
-    return '<article class="m-mod-card">' +
-      '<div class="m-mod-meta"><span>' + String(i + 1).padStart(2, '0') + ' / 08</span><span>' + BEARING[i] + '</span></div>' +
-      '<h3>' + m.name + '</h3>' +
-      '<p class="m-mod-lead">' + m.lead + '</p>' +
-      '<p class="m-mod-desc">' + m.desc + '</p>' +
-      '<span class="m-mod-tag">' + m.tag + '</span>' +
+  '<div class="m-carousel">' +
+    '<div class="m-carousel-head">' +
+      '<div class="eyebrow"><i></i>八个模块</div>' +
+      '<h2>横着看，八种推演。</h2>' +
+      '<p>左右滑动卡片，逐一看过去。每一张，都是一套独立的推演体系。</p>' +
+    '</div>' +
+    '<div class="m-carousel-track" id="mCarouselTrack">' + MODULES.map(function (m, i) {
+    return '<article class="m-card" data-i="' + i + '" aria-label="' + m.name + '">' +
+      '<div class="m-card-shell"><div class="m-card-core">' +
+        '<div class="m-card-top"><span class="m-card-index">' + String(i + 1).padStart(2, '0') + '</span><span class="m-card-bearing">' + BEARING[i] + '</span></div>' +
+        '<span class="m-card-glyph" aria-hidden="true"></span>' +
+        '<h3>' + m.name + '</h3>' +
+        '<p class="m-card-lead">' + m.lead + '</p>' +
+        '<p class="m-card-desc">' + m.desc + '</p>' +
+        '<span class="m-card-tag">' + m.tag + '</span>' +
+      '</div></div>' +
     '</article>';
-  }).join('') + '</div>';
+  }).join('') + '</div>' +
+    '<div class="m-carousel-foot">' +
+      '<div class="m-carousel-dots" id="mCarouselDots">' + MODULES.map(function (m, i) { return '<button type="button" data-i="' + i + '" aria-label="第 ' + (i + 1) + ' 个模块"></button>'; }).join('') + '</div>' +
+      '<span class="m-carousel-count"><b id="mCarouselIndex">01</b> / 08</span>' +
+    '</div>' +
+  '</div>' +
+  '</div>';
 
 const readEl2 = document.getElementById('dialRead');
 readEl2.innerHTML = MODULES.map(function (m, i) {
@@ -2000,6 +2204,56 @@ readEl2.innerHTML = MODULES.map(function (m, i) {
 }).join('');
 const dialSlides = readEl2.querySelectorAll('.slide');
 dialSlides[0].classList.add('on');
+
+/* 移动端横向模块轮播：卡片吸附、底部进度点、编号同步 */
+(function initMobileCarousel(){
+  var track = document.getElementById('mCarouselTrack');
+  if (!track) return;
+  var cards = [].slice.call(track.querySelectorAll('.m-card'));
+  var dots = [].slice.call(document.querySelectorAll('#mCarouselDots button'));
+  var idxEl = document.getElementById('mCarouselIndex');
+  if (!cards.length) return;
+  var raf = null;
+
+  function setActive(i) {
+    cards.forEach(function (c, k) { c.classList.toggle('is-active', k === i); });
+    dots.forEach(function (d, k) { d.classList.toggle('on', k === i); });
+    if (idxEl) idxEl.textContent = String(i + 1).padStart(2, '0');
+  }
+
+  function update() {
+    if (!track.clientWidth) return;
+    var center = track.scrollLeft + track.clientWidth / 2;
+    var best = 0, bestD = Infinity;
+    cards.forEach(function (c, i) {
+      var mid = c.offsetLeft + c.offsetWidth / 2;
+      var d = Math.abs(mid - center);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    setActive(best);
+  }
+
+  track.addEventListener('scroll', function () {
+    if (raf) return;
+    raf = requestAnimationFrame(function () { raf = null; update(); });
+  }, { passive: true });
+
+  dots.forEach(function (d) {
+    d.addEventListener('click', function () {
+      var i = parseInt(d.getAttribute('data-i'), 10) || 0;
+      var c = cards[i];
+      if (!c) return;
+      track.scrollTo({
+        left: c.offsetLeft - (track.clientWidth - c.offsetWidth) / 2,
+        behavior: 'smooth'
+      });
+    });
+  });
+
+  window.addEventListener('resize', update);
+  setActive(0);
+  update();
+})();
 
 /* ---------- 章节进入：给 .in 类，触发 CSS 过渡 ---------- */
 const io = new IntersectionObserver(function (entries) {
