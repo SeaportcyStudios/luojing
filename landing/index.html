@@ -2223,15 +2223,26 @@ dialSlides[0].classList.add('on');
   var idxEl = document.getElementById('mCarouselIndex');
   if (!cards.length || !originals.length) return;
 
-  var raf = null, autoTimer = null, resumeTimer = null, lockTimer = null, edgeTimer = null;
-  var current = 0, inView = false, userPaused = false, animating = false;
-  var AUTO_MS = 3200, RESUME_MS = 5000;
+  var raf = null, autoTimer = null, resumeTimer = null, lockTimer = null, edgeTimer = null, settleTimer = null;
+  var current = 0, inView = false, userPaused = false, animating = false, pendingWrap = null;
+  var AUTO_MS = 2400, RESUME_MS = 5000;
 
   function isMobile() { return window.innerWidth <= 768; }
   function centerOf(card) { return card.offsetLeft + card.offsetWidth / 2; }
   function scrollLeftFor(card) {
     return Math.max(0, card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2);
   }
+  function jumpToOriginal(i) {
+    var target = originals[i];
+    if (!target) return;
+    var left = scrollLeftFor(target);
+    track.style.scrollSnapType = 'none';
+    track.scrollTo({ left: left, behavior: 'auto' });
+    track.scrollLeft = left;
+    setTimeout(function () { track.style.scrollSnapType = ''; }, 100);
+    setActive(i);
+  }
+
   function nearestCard() {
     if (!track.clientWidth) return null;
     var center = track.scrollLeft + track.clientWidth / 2;
@@ -2255,19 +2266,18 @@ dialSlides[0].classList.add('on');
     var nearest = nearestCard();
     if (!nearest) return;
     var clone = nearest.getAttribute('data-clone');
-    if (clone === 'first') {
-      var first = originals[0];
-      track.style.scrollSnapType = 'none';
-      track.scrollLeft = scrollLeftFor(first);
-      requestAnimationFrame(function () { track.style.scrollSnapType = ''; });
-      setActive(0);
-    } else if (clone === 'last') {
-      var last = originals[originals.length - 1];
-      track.style.scrollSnapType = 'none';
-      track.scrollLeft = scrollLeftFor(last);
-      requestAnimationFrame(function () { track.style.scrollSnapType = ''; });
-      setActive(originals.length - 1);
-    }
+    if (clone === 'first') jumpToOriginal(0);
+    else if (clone === 'last') jumpToOriginal(originals.length - 1);
+  }
+
+  function finishMove() {
+    clearTimeout(lockTimer);
+    clearTimeout(settleTimer);
+    animating = false;
+    if (pendingWrap === 'first') { pendingWrap = null; jumpToOriginal(0); }
+    else { normalize(); track.style.scrollSnapType = ''; }
+    updateActive();
+    scheduleAuto(AUTO_MS);
   }
 
   function updateActive() {
@@ -2289,16 +2299,13 @@ dialSlides[0].classList.add('on');
       autoTimer = null;
       if (!inView || document.hidden || userPaused || animating) return;
       var next = (current + 1) % originals.length;
+      pendingWrap = next === 0 ? 'first' : null;
       var target = next === 0 ? cards[cards.length - 1] : originals[next];
       animating = true;
+      track.style.scrollSnapType = 'none';
       track.scrollTo({ left: scrollLeftFor(target), behavior: 'smooth' });
       clearTimeout(lockTimer);
-      lockTimer = setTimeout(function () {
-        animating = false;
-        normalize();
-        updateActive();
-        scheduleAuto(AUTO_MS);
-      }, 720);
+      lockTimer = setTimeout(finishMove, 1800);
     }, delay || AUTO_MS);
   }
 
@@ -2306,6 +2313,8 @@ dialSlides[0].classList.add('on');
     stopAuto();
     clearTimeout(lockTimer);
     animating = false;
+    pendingWrap = null;
+    track.style.scrollSnapType = '';
     clearTimeout(resumeTimer);
     userPaused = true;
     resumeTimer = setTimeout(function () {
@@ -2319,9 +2328,17 @@ dialSlides[0].classList.add('on');
     raf = requestAnimationFrame(function () {
       raf = null;
       updateActive();
+      if (animating) {
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(function () { if (animating) finishMove(); }, 140);
+      }
       clearTimeout(edgeTimer);
       edgeTimer = setTimeout(normalize, 180);
     });
+  }, { passive: true });
+
+  track.addEventListener('scrollend', function () {
+    if (animating) finishMove();
   }, { passive: true });
 
   /* 用户一碰就暂停；松手后 5 秒恢复 */
@@ -2344,9 +2361,10 @@ dialSlides[0].classList.add('on');
       var c = originals[i];
       if (!c) return;
       animating = true;
+      track.style.scrollSnapType = 'none';
       track.scrollTo({ left: scrollLeftFor(c), behavior: 'smooth' });
       clearTimeout(lockTimer);
-      lockTimer = setTimeout(function () { animating = false; setActive(i); scheduleAuto(AUTO_MS); }, 720);
+      lockTimer = setTimeout(finishMove, 900);
     });
   });
 
