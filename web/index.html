@@ -4649,7 +4649,7 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
 </div>
 
 
-<div class="term-pop" id="termPop"><b></b><p></p></div>
+
 <button class="insight-fab" id="insightFab">
   查看解读 <span class="n" id="insightCount">0</span>
 </button>
@@ -4674,6 +4674,10 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
   </p>
 </footer>
 </div><!-- /.viewport -->
+
+<!-- 术语解释层必须在 .viewport 外：合集/阅读态会 visibility:hidden 整个 viewport，
+     放在里面会导致弹层 show 了但不可见。 -->
+<div class="term-pop" id="termPop"><b></b><p></p></div>
 
 <script src="../core/three.min.js"></script>
 <script src="../core/bg.js"></script>

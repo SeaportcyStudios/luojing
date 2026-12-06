@@ -248,18 +248,9 @@
     var lunarDay = dayNum - monthStart + 1;
 
     // 农历年干支：以正月初一为界
-    var lunarYear;
-    if (target.monthNum >= 11) {
-      // 十一月/十二月属于上一个干支年的年末？不——农历年从正月初一开始
-      // 十一月、十二月位于「当年农历年」之末，其干支年 = 冬至所在公历年
-      lunarYear = ws.year;
-    } else {
-      lunarYear = ws.year + 1;
-    }
-    // 若当前月是十一月且已过春节（即属于下一农历年），修正
-    if (target.monthNum >= 11 && monthStart >= m11Start) {
-      lunarYear = ws.year;
-    }
+    // 农历年：以正月初一为界。公历 1/2 月且仍在上一年腊月时，归上一年。
+    var lunarYear = y;
+    if ((m === 1 || m === 2) && target.monthNum >= 11) lunarYear = y - 1;
     var yearIdx = ((lunarYear - 4) % 60 + 60) % 60;
 
     return {

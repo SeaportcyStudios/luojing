@@ -309,7 +309,7 @@
     var names = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
     var idx = Math.floor(((state.h + 1) % 24) / 2);
     var shi = names[idx] + '时';
-    var range = names[idx] + '时 ' + pad((idx * 2 + 23) % 24) + ':00–' + pad((idx * 2 + 1) % 24) + ':59';
+    var range = pad((idx * 2 + 23) % 24) + ':00–' + pad((idx * 2 + 1) % 24) + ':59';
     box.innerHTML = '<span>' + fmt(state.h, state.mi) + '</span><b>' + shi + '　' + range + '</b>';
   }
 
