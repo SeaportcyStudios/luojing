@@ -111,6 +111,13 @@
     '祈福': '许愿、求平安', '出行': '出差、远行', '安床': '安床、换床'
   };
 
+  function registerAlmanacTerms() {
+    var ex = window.Diting && window.Diting.explain;
+    if (!ex) return;
+    ex.TERMS = ex.TERMS || {};
+    Object.keys(YI_JI_DICT).forEach(function (k) { if (!ex.TERMS[k]) ex.TERMS[k] = YI_JI_DICT[k]; });
+  }
+
   /* ---------- 黄道黑道十二神 ---------- */
   var HUANGDAO = ['青龙', '明堂', '天刑', '朱雀', '金匮', '天德', '白虎', '玉堂', '天牢', '玄武', '司命', '勾陈'];
   var HUANGDAO_LUCKY = [1, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0];
@@ -456,23 +463,15 @@
       (a.festivals && a.festivals.length ? '<div class="kv"><span>节日</span><b>' + a.festivals.join('、') + '</b></div>' : '');
 
     /* 宜忌 */
+    registerAlmanacTerms();
+    function termHtml(list) {
+      return (list || []).map(function (t) {
+        return YI_JI_DICT[t] ? '<span class="term" data-t="' + t + '">' + t + '</span>' : t;
+      }).join('、');
+    }
     el.querySelector('.al-yiji').innerHTML =
-      '<div class="yiji-row yi"><span class="yiji-k">宜</span><div>' + a.jianchu.yi + '</div></div>' +
-      '<div class="yiji-row ji"><span class="yiji-k">忌</span><div>' + a.jianchu.ji + '</div></div>';
-    (function () {
-      var terms = (a.yi || []).concat(a.ji || []);
-      var seen = {}, gloss = [];
-      terms.forEach(function (t) {
-        if (!YI_JI_DICT[t] || seen[t]) return;
-        seen[t] = 1;
-        gloss.push('· ' + t + '：' + YI_JI_DICT[t]);
-      });
-      var block = el.querySelector('.al-yiji-block');
-      if (block && gloss.length) {
-        block.insertAdjacentHTML('beforeend',
-          '<details class="yiji-gloss"><summary>宜忌术语说明</summary><div>' + gloss.join('<br>') + '</div></details>');
-      }
-    })();
+      '<div class="yiji-row yi"><span class="yiji-k">宜</span><div>' + termHtml(a.yi) + '</div></div>' +
+      '<div class="yiji-row ji"><span class="yiji-k">忌</span><div>' + termHtml(a.ji) + '</div></div>';
 
     /* 择日控件 */
     var evOpts = EVENTS.map(function (e) {
@@ -615,16 +614,11 @@
       var nextTxt = next.length
         ? next.map(function (x) { return x.m + '/' + x.d + '（周' + x.week + '）'; }).join('、')
         : '';
-      var why = '你选的事由是「' + ev.n + '」，匹配的宜忌关键词：' + ev.keys.join('、') + '。\n'
-        + '· 今日通书宜：' + a.jianchu.yi + '；忌：' + a.jianchu.ji + '\n'
-        + '· 命中宜：' + (yiHit.length ? yiHit.join('、') : '无')
-        + '；命中忌：' + (jiHit.length ? jiHit.join('、') : '无') + '\n'
-        + '· 黄道/黑道：' + (a.huangdao.lucky ? '黄道吉神「' + a.huangdao.name + '」' : '黑道「' + a.huangdao.name + '」') + '\n'
-        + '· 吉神宜趋：' + ((a.jiShen || []).join('、') || '无') + '；凶煞宜忌：' + ((a.xiongSha || []).join('、') || '无') + '\n'
-        + '· 冲煞：' + a.chong.text + '\n\n'
-        + '为什么不能只看「今天吉不吉」：\n'
-        + '黄历的宜忌是按事由分的。同一天，开业可能合适、嫁娶可能不合适，反过来也一样。\n'
-        + '所以先定「你要办什么」，再看这一天的气跟这件事合不合——这也是「择日」和「看黄历」的区别。';
+      var why = '你选的是「' + ev.n + '」。\n' +
+        '通书宜项命中：' + (yiHit.length ? yiHit.join('、') : '无直接对应项') + '。\n' +
+        '通书忌项冲突：' + (jiHit.length ? jiHit.join('、') : '无') + '。\n' +
+        '结论：' + (fit ? '今天可以办，但仍按忌项避开细节。' : (allBad ? '今日诸事不宜，建议改期。' : '今天没有直接支持这项事的宜项，能缓就缓。')) + '\n' +
+        '详细通书宜忌见上方卡片；这里只判断你选的事由。';
       var todo = allBad
         ? '· 今日通书为「诸事不宜」，求财、签约、开业这类动作都建议往后排。\n'
           + '· 先把资料、预算、沟通准备好，等通书宜忌转好再落笔。\n'

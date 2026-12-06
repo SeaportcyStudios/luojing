@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build 0f4d130e7d8ccac3 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
+<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build 746f8b5d2ada7ce2 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0C0A08">
@@ -17,8 +17,8 @@
 <meta name="rights" content="Licensed under GNU AGPL-3.0-or-later. Retain copyright, attribution and license notices; modified versions must be marked and licensed under AGPL.">
 <meta name="license" content="GNU AGPL-3.0-or-later">
 <meta name="commercial-license" content="Closed-source commercial use requires a license from Seaportcy Studios: https://seaportcy.com/studios">
-<meta name="generator" content="Luojing v1.29.105 (2026-12-06T17:11:19.402Z)">
-<meta name="spc-build-id" content="0f4d130e7d8ccac3">
+<meta name="generator" content="Luojing v1.29.108 (2026-12-06T17:22:04.019Z)">
+<meta name="spc-build-id" content="746f8b5d2ada7ce2">
 <style>
 /* ============================================================
    罗经 · 全量版
@@ -615,9 +615,6 @@ details.card .body{padding:0 18px 20px;font-size:12.5px;color:var(--ink-2);line-
 .al-hero{text-align:center;padding:6px 0 18px}
 .al-yiji-block{margin:14px 0 16px;padding:14px 0;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06)}
 .al-yiji-block .card-title{text-align:center;margin:0 0 10px}
-.yiji-gloss{margin-top:10px;font-size:12px;color:var(--ink-3)}
-.yiji-gloss summary{cursor:pointer;color:var(--gold);font-size:12px}
-.yiji-gloss div{margin-top:8px;line-height:1.8}
 .al-big{font-family:var(--serif);font-size:52px;line-height:1.05;color:var(--ink)}
 .al-sub{font-size:12px;color:var(--ink-3);margin-top:10px;letter-spacing:.1em}
 .al-lunar{font-size:15px;color:var(--gold);margin-top:8px}
@@ -4611,9 +4608,9 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
 </style>
 </head>
 <body class="splashing">
-<div id="spc-rights-static" hidden aria-hidden="true" data-build="0f4d130e7d8ccac3"
+<div id="spc-rights-static" hidden aria-hidden="true" data-build="746f8b5d2ada7ce2"
      style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none">
-© 2026 Seaportcy Studios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build 0f4d130e7d8ccac3/ / v1.29.105 / 2026-12-06T17:11:19.402Z
+© 2026 Seaportcy Studios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build 746f8b5d2ada7ce2/ / v1.29.108 / 2026-12-06T17:22:04.019Z
 </div>
 <div class="glow"></div>
 <div class="ridge"></div>
@@ -4677,7 +4674,7 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
   <p class="foot-credit">
     © 2026
     <a class="credit-link" href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a>
-    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-06T17:11:19.402Z）">v1.29.105</button>
+    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-06T17:22:04.019Z）">v1.29.108</button>
   </p>
 </footer>
 </div><!-- /.viewport -->
@@ -23378,6 +23375,13 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     '祈福': '许愿、求平安', '出行': '出差、远行', '安床': '安床、换床'
   };
 
+  function registerAlmanacTerms() {
+    var ex = window.Diting && window.Diting.explain;
+    if (!ex) return;
+    ex.TERMS = ex.TERMS || {};
+    Object.keys(YI_JI_DICT).forEach(function (k) { if (!ex.TERMS[k]) ex.TERMS[k] = YI_JI_DICT[k]; });
+  }
+
   /* ---------- 黄道黑道十二神 ---------- */
   var HUANGDAO = ['青龙', '明堂', '天刑', '朱雀', '金匮', '天德', '白虎', '玉堂', '天牢', '玄武', '司命', '勾陈'];
   var HUANGDAO_LUCKY = [1, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0];
@@ -23723,23 +23727,15 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       (a.festivals && a.festivals.length ? '<div class="kv"><span>节日</span><b>' + a.festivals.join('、') + '</b></div>' : '');
 
     /* 宜忌 */
+    registerAlmanacTerms();
+    function termHtml(list) {
+      return (list || []).map(function (t) {
+        return YI_JI_DICT[t] ? '<span class="term" data-t="' + t + '">' + t + '</span>' : t;
+      }).join('、');
+    }
     el.querySelector('.al-yiji').innerHTML =
-      '<div class="yiji-row yi"><span class="yiji-k">宜</span><div>' + a.jianchu.yi + '</div></div>' +
-      '<div class="yiji-row ji"><span class="yiji-k">忌</span><div>' + a.jianchu.ji + '</div></div>';
-    (function () {
-      var terms = (a.yi || []).concat(a.ji || []);
-      var seen = {}, gloss = [];
-      terms.forEach(function (t) {
-        if (!YI_JI_DICT[t] || seen[t]) return;
-        seen[t] = 1;
-        gloss.push('· ' + t + '：' + YI_JI_DICT[t]);
-      });
-      var block = el.querySelector('.al-yiji-block');
-      if (block && gloss.length) {
-        block.insertAdjacentHTML('beforeend',
-          '<details class="yiji-gloss"><summary>宜忌术语说明</summary><div>' + gloss.join('<br>') + '</div></details>');
-      }
-    })();
+      '<div class="yiji-row yi"><span class="yiji-k">宜</span><div>' + termHtml(a.yi) + '</div></div>' +
+      '<div class="yiji-row ji"><span class="yiji-k">忌</span><div>' + termHtml(a.ji) + '</div></div>';
 
     /* 择日控件 */
     var evOpts = EVENTS.map(function (e) {
@@ -23882,16 +23878,11 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       var nextTxt = next.length
         ? next.map(function (x) { return x.m + '/' + x.d + '（周' + x.week + '）'; }).join('、')
         : '';
-      var why = '你选的事由是「' + ev.n + '」，匹配的宜忌关键词：' + ev.keys.join('、') + '。\n'
-        + '· 今日通书宜：' + a.jianchu.yi + '；忌：' + a.jianchu.ji + '\n'
-        + '· 命中宜：' + (yiHit.length ? yiHit.join('、') : '无')
-        + '；命中忌：' + (jiHit.length ? jiHit.join('、') : '无') + '\n'
-        + '· 黄道/黑道：' + (a.huangdao.lucky ? '黄道吉神「' + a.huangdao.name + '」' : '黑道「' + a.huangdao.name + '」') + '\n'
-        + '· 吉神宜趋：' + ((a.jiShen || []).join('、') || '无') + '；凶煞宜忌：' + ((a.xiongSha || []).join('、') || '无') + '\n'
-        + '· 冲煞：' + a.chong.text + '\n\n'
-        + '为什么不能只看「今天吉不吉」：\n'
-        + '黄历的宜忌是按事由分的。同一天，开业可能合适、嫁娶可能不合适，反过来也一样。\n'
-        + '所以先定「你要办什么」，再看这一天的气跟这件事合不合——这也是「择日」和「看黄历」的区别。';
+      var why = '你选的是「' + ev.n + '」。\n' +
+        '通书宜项命中：' + (yiHit.length ? yiHit.join('、') : '无直接对应项') + '。\n' +
+        '通书忌项冲突：' + (jiHit.length ? jiHit.join('、') : '无') + '。\n' +
+        '结论：' + (fit ? '今天可以办，但仍按忌项避开细节。' : (allBad ? '今日诸事不宜，建议改期。' : '今天没有直接支持这项事的宜项，能缓就缓。')) + '\n' +
+        '详细通书宜忌见上方卡片；这里只判断你选的事由。';
       var todo = allBad
         ? '· 今日通书为「诸事不宜」，求财、签约、开业这类动作都建议往后排。\n'
           + '· 先把资料、预算、沟通准备好，等通书宜忌转好再落笔。\n'
@@ -30297,7 +30288,7 @@ if (window.Diting && window.Diting.back) {
       <div><span>开发</span><b><a href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">Seaportcy Studios</a></b></div>
       <div><span>许可</span><b>AGPL-3.0</b></div>
       <div><span>技术栈</span><b>零依赖 · 纯前端</b></div>
-      <div><span>版本</span><b>v1.29.105</b></div>
+      <div><span>版本</span><b>v1.29.108</b></div>
     </div>
   </section>
 
