@@ -1074,12 +1074,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   :root{--shell:calc(100vw - 34px)}
 
   /* 移动端无极滚动：不再一滑一屏。
-     八模块段落拉成 8 屏高，内部 stage 吸附在视口，
-     滚动进度按 8 等分驱动指针与文案。 */
+     移动端：只占一屏高度；八个内容按一屏八等分，
+     背景盘、指针、文案作为同一组自下而上走，相对位置不变。 */
   #s2.chapter{
-    height:800vh;
     height:800svh;
-    min-height:800vh;
     min-height:800svh;
     max-height:none !important;
     display:block;
@@ -1088,13 +1086,29 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     touch-action:pan-y;
   }
   #s2 .stage{display:none !important}
-  #mobileDial{display:block;width:100%;height:800vh;height:800svh}
+  #mobileDial{
+    position:fixed;
+    inset:0;
+    display:block;
+    width:100%;
+    height:100svh;
+    z-index:3;
+    pointer-events:none;
+    opacity:0;
+    visibility:hidden;
+    transition:opacity .18s var(--ease);
+    will-change:transform;
+  }
+  #mobileDial.visible{opacity:1;visibility:visible}
   .m-dial-scene{
-    position:relative;
+    position:absolute;
+    inset:0;
+    display:none;
     width:100%;
     height:100svh;
     overflow:hidden;
   }
+  .m-dial-scene.on{display:block}
   .m-dial-needle{
     position:absolute;
     left:50%;
@@ -2065,8 +2079,28 @@ function mobileDialIndex() {
 
 function updateDialFromScroll() {
   if (!isMobileView()) return;
-  var i = mobileDialIndex();
-  if (i !== dialCur) showDial(i);
+  var r = s2.getBoundingClientRect();
+  var visible = r.top < window.innerHeight && r.bottom > 0;
+  var group = document.getElementById('mobileDial');
+  var gl = document.getElementById('gl');
+  if (!visible) {
+    if (group) group.classList.remove('visible');
+    if (gl) gl.style.transform = '';
+    return;
+  }
+  var total = s2.offsetHeight - window.innerHeight;
+  var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
+  var raw = p * MODULES.length;
+  var i = Math.min(MODULES.length - 1, Math.floor(raw));
+  var seg = Math.min(1, Math.max(0, raw - i));
+  var scenes = document.querySelectorAll('.m-dial-scene');
+  scenes.forEach(function (el, k) { el.classList.toggle('on', k === i); });
+  var ty = (1 - 2 * seg) * 100;
+  if (group) {
+    group.classList.add('visible');
+    group.style.transform = 'translateY(' + ty + 'vh)';
+  }
+  if (gl) gl.style.transform = 'translateY(' + ty + 'vh)';
 }
 window.__luojingUpdateDial = updateDialFromScroll;
 window.__luojingIsMobile = isMobileView;
