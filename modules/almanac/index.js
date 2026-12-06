@@ -164,6 +164,7 @@
     var zheng = '';
     var xiuAnimal = '';
     var pengZu = '';
+    var xiShen = '', caiShen = '', fuShen = '', yangGui = '', yinGui = '', taiShen = '', jieQi = '';
     var hdType = hdLucky ? '黄道' : '黑道';
     var libOK = false;
 
@@ -185,6 +186,13 @@
         zheng = lo.getZheng();
         xiuAnimal = lo.getAnimal();
         pengZu = lo.getPengZuGan() + '；' + lo.getPengZuZhi();
+        xiShen = lo.getDayPositionXiDesc ? lo.getDayPositionXiDesc() : (lo.getPositionXiDesc ? lo.getPositionXiDesc() : '');
+        caiShen = lo.getDayPositionCaiDesc ? lo.getDayPositionCaiDesc() : (lo.getPositionCaiDesc ? lo.getPositionCaiDesc() : '');
+        fuShen = lo.getDayPositionFuDesc ? lo.getDayPositionFuDesc() : (lo.getPositionFuDesc ? lo.getPositionFuDesc() : '');
+        yangGui = lo.getDayPositionYangGuiDesc ? lo.getDayPositionYangGuiDesc() : (lo.getPositionYangGuiDesc ? lo.getPositionYangGuiDesc() : '');
+        yinGui = lo.getDayPositionYinGuiDesc ? lo.getDayPositionYinGuiDesc() : (lo.getPositionYinGuiDesc ? lo.getPositionYinGuiDesc() : '');
+        taiShen = lo.getDayPositionTai ? lo.getDayPositionTai() : '';
+        jieQi = lo.getJieQi ? lo.getJieQi() : '';
         dayGz = lo.getDayInGanZhi();
         yearGz = lo.getYearInGanZhi();
         monthGz = lo.getMonthInGanZhi();
@@ -225,6 +233,7 @@
       zheng: zheng,
       xiuAnimal: xiuAnimal,
       pengZu: pengZu,
+      xiShen: xiShen, caiShen: caiShen, fuShen: fuShen, yangGui: yangGui, yinGui: yinGui, taiShen: taiShen, jieQi: jieQi,
       libOK: libOK,
       jianchu: {
         name: jc.name,
@@ -262,28 +271,35 @@
 
   /* ---------- 事由 → 宜忌匹配 ---------- */
   var EVENTS = [
-    { k: 'cai',   n: '求财 · 生意 · 投资', keys: ['开市', '交易', '求财', '纳财', '进人口'] },
-    { k: 'guan',  n: '事业 · 职位 · 名声', keys: ['赴任', '入学', '开市', '求财'] },
-    { k: 'wen',   n: '文书 · 考试 · 房产', keys: ['入学', '订盟', '修造', '入宅', '立券'] },
-    { k: 'zi',    n: '子女 · 下属 · 宠物', keys: ['进人口', '纳畜', '祈福', '求嗣'] },
-    { k: 'xiong', n: '兄弟 · 朋友 · 合伙', keys: ['结亲', '订盟', '会友'] },
-    { k: 'hun',   n: '婚姻 · 感情',        keys: ['嫁娶', '结亲', '订盟'] },
-    { k: 'bing',  n: '疾病 · 健康',        keys: ['疗病', '解除', '服药'] },
-    { k: 'chu',   n: '出行 · 日常出门',    keys: ['出行'] },
-    { k: 'yuan',  n: '远行 · 差旅迁移',    keys: ['远行', '赴任', '搬迁', '移徙'] }
+    { k: 'cai',   n: '求财 · 生意 · 投资', keys: ['开市', '交易', '纳财', '立券', '求财', '出货财', '进人口'] },
+    { k: 'guan',  n: '事业 · 职位 · 名声', keys: ['赴任', '入学', '开市', '求财', '立券', '会亲友'] },
+    { k: 'wen',   n: '文书 · 考试 · 房产', keys: ['入学', '立券', '修造', '入宅', '动土', '开光'] },
+    { k: 'zi',    n: '子女 · 下属 · 宠物', keys: ['进人口', '纳畜', '祈福', '求嗣', '安床'] },
+    { k: 'xiong', n: '兄弟 · 朋友 · 合伙', keys: ['会亲友', '结网', '纳采', '订盟'] },
+    { k: 'hun',   n: '婚姻 · 感情',        keys: ['嫁娶', '纳采', '订盟', '会亲友'] },
+    { k: 'bing',  n: '疾病 · 健康',        keys: ['疗病', '求医', '解除', '服药'] },
+    { k: 'chu',   n: '出行 · 日常出门',    keys: ['出行', '会亲友'] },
+    { k: 'yuan',  n: '远行 · 差旅 · 迁居', keys: ['出行', '远行', '赴任', '移徙', '入宅', '安床'] },
+    { k: 'move',  n: '乔迁 · 入宅 · 移徙', keys: ['入宅', '移徙', '安床', '修造', '动土', '起基', '竖柱', '安香', '出火', '平治道涂'] },
+    { k: 'zang',  n: '安葬 · 破土 · 立碑', keys: ['安葬', '破土', '立碑', '入殓', '除服', '成服'] },
+    { k: 'qi',    n: '祭祀 · 祈福 · 开光', keys: ['祭祀', '祈福', '开光', '斋醮', '酬神'] },
+    { k: 'song',  n: '诉讼 · 词讼',        keys: ['词讼', '诉讼'] }
   ];
-  /** 某日是否适合某事 */
+  /** 某日是否适合某事：以通书宜忌为准，黄道/黑道只作参考，不再作为硬门槛 */
   function fits(day, eventKey) {
     var ev = null;
     EVENTS.forEach(function (e) { if (e.k === eventKey) ev = e; });
     if (!ev) return false;
 
-    var yiHit = ev.keys.some(function (k) { return day.jianchu.yi.indexOf(k) >= 0; });
-    var jiHit = ev.keys.some(function (k) { return day.jianchu.ji.indexOf(k) >= 0; });
+    var yi = day.yi || (day.jianchu.yi || '').split('、');
+    var ji = day.ji || (day.jianchu.ji || '').split('、');
+    var yiHit = ev.keys.filter(function (k) { return yi.indexOf(k) >= 0; });
+    var jiHit = ev.keys.filter(function (k) { return ji.indexOf(k) >= 0; });
 
-    if (jiHit) return false;
-    if (day.jianchu.name === '破') return false;   // 破日诸事不宜
-    return yiHit && day.huangdao.lucky;
+    if (jiHit.length) return false;
+    if (ji.some(function (x) { return /诸事不宜/.test(x); })) return false;
+    if (day.jianchu.name === '破' && !yiHit.length) return false;
+    return yiHit.length > 0;
   }
 
   /** 择日：从 start 起扫 days 天 */
@@ -411,7 +427,11 @@
       (a.jiShen && a.jiShen.length ? '<div class="kv"><span>吉神宜趋</span><b>' + a.jiShen.join('、') + '</b></div>' : '') +
       (a.xiongSha && a.xiongSha.length ? '<div class="kv"><span>凶煞宜忌</span><b>' + a.xiongSha.join('、') + '</b></div>' : '') +
       (a.xiu ? '<div class="kv"><span>星宿</span><b>' + a.xiu + '宿 · ' + a.zheng + ' · ' + a.xiuAnimal + '</b></div>' : '') +
-      (a.pengZu ? '<div class="kv"><span>彭祖百忌</span><b>' + a.pengZu + '</b></div>' : '');
+      (a.pengZu ? '<div class="kv"><span>彭祖百忌</span><b>' + a.pengZu + '</b></div>' : '') +
+      (a.xiShen || a.caiShen || a.fuShen ? '<div class="kv"><span>吉神方位</span><b>喜神 ' + a.xiShen + ' · 财神 ' + a.caiShen + ' · 福神 ' + a.fuShen + '</b></div>' : '') +
+      (a.yangGui || a.yinGui ? '<div class="kv"><span>贵神方位</span><b>阳贵 ' + a.yangGui + ' · 阴贵 ' + a.yinGui + '</b></div>' : '') +
+      (a.taiShen ? '<div class="kv"><span>胎神</span><b>' + a.taiShen + '</b></div>' : '') +
+      (a.jieQi ? '<div class="kv"><span>节气</span><b>' + a.jieQi + '</b></div>' : '');
 
     /* 结果级经典依据：按今日建除吉凶选句 */
     if (window.Diting && window.Diting.canon) {
@@ -505,7 +525,7 @@
     var jc = a.jianchu;
     var hd = a.huangdao;
     var allBad = (a.ji || []).some(function (x) { return /诸事不宜/.test(x); });
-    var isGoodDay = hd.lucky && jc.lucky !== '凶' && !allBad;
+    var isGoodDay = !allBad && jc.lucky !== '凶' && (hd.lucky || ((a.yi || []).length >= 8 && (a.ji || []).length <= 5));
 
     /* ===== 1. 综合：今天到底怎么样 ===== */
     var pts = [];
@@ -515,6 +535,8 @@
     if (a.jiShen && a.jiShen.length) pts.push({ text: '吉神宜趋：' + a.jiShen.join('、') + '，这些是今天可借的助力。' });
     if (a.xiongSha && a.xiongSha.length) pts.push({ text: '凶煞宜忌：' + a.xiongSha.join('、') + '，这些是今天要避开的阻力。' });
     if (a.xiu) pts.push({ text: '二十八宿值「' + a.xiu + '宿」，为' + a.zheng + '、' + a.xiuAnimal + '。' });
+    if (a.jieQi) pts.push({ text: '节气：' + a.jieQi + '。' });
+    if (a.xiShen || a.caiShen || a.fuShen) pts.push({ text: '吉神方位：喜神 ' + a.xiShen + '、财神 ' + a.caiShen + '、福神 ' + a.fuShen + '。' });
     if (picks && picks.length) {
       pts.push({ text: '你要办的事，未来 ' + st.range + ' 天里有 ' + picks.length + ' 个合适的日子，可以往后挑。' });
     }
