@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build a7696fa73fd8d45e | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
+<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build bf6d8a6375d35db1 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0C0A08">
@@ -17,8 +17,8 @@
 <meta name="rights" content="Licensed under GNU AGPL-3.0-or-later. Retain copyright, attribution and license notices; modified versions must be marked and licensed under AGPL.">
 <meta name="license" content="GNU AGPL-3.0-or-later">
 <meta name="commercial-license" content="Closed-source commercial use requires a license from Seaportcy Studios: https://seaportcy.com/studios">
-<meta name="generator" content="Luojing v1.29.100 (2026-12-06T16:59:11.423Z)">
-<meta name="spc-build-id" content="a7696fa73fd8d45e">
+<meta name="generator" content="Luojing v1.29.102 (2026-12-06T17:04:12.897Z)">
+<meta name="spc-build-id" content="bf6d8a6375d35db1">
 <style>
 /* ============================================================
    罗经 · 全量版
@@ -632,6 +632,7 @@ details.card .body{padding:0 18px 20px;font-size:12.5px;color:var(--ink-2);line-
 .pick-week{font-size:11px;color:var(--ink-3);min-width:32px}
 .pick-lunar{color:var(--ink-2);flex:1;font-size:12.5px}
 .pick-tag{font-size:11px;color:var(--gold)}
+.pick-reason{font-size:11px;color:var(--ink-3);margin-left:auto;padding-left:8px}
 
 .mh-hero{text-align:center;padding:4px 0 20px}
 .mh-name{font-family:var(--serif);font-size:32px;color:var(--ink);line-height:1.2}
@@ -4607,9 +4608,9 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
 </style>
 </head>
 <body class="splashing">
-<div id="spc-rights-static" hidden aria-hidden="true" data-build="a7696fa73fd8d45e"
+<div id="spc-rights-static" hidden aria-hidden="true" data-build="bf6d8a6375d35db1"
      style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none">
-© 2026 Seaportcy Studios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build a7696fa73fd8d45e/ / v1.29.100 / 2026-12-06T16:59:11.423Z
+© 2026 Seaportcy Studios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build bf6d8a6375d35db1/ / v1.29.102 / 2026-12-06T17:04:12.897Z
 </div>
 <div class="glow"></div>
 <div class="ridge"></div>
@@ -4673,7 +4674,7 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
   <p class="foot-credit">
     © 2026
     <a class="credit-link" href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a>
-    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-06T16:59:11.423Z）">v1.29.100</button>
+    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-06T17:04:12.897Z）">v1.29.102</button>
   </p>
 </footer>
 </div><!-- /.viewport -->
@@ -23427,6 +23428,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     var zheng = '';
     var xiuAnimal = '';
     var pengZu = '';
+    var festivals = [];
     var xiShen = '', caiShen = '', fuShen = '', yangGui = '', yinGui = '', taiShen = '', jieQi = '';
     var hdType = hdLucky ? '黄道' : '黑道';
     var libOK = false;
@@ -23456,6 +23458,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         yinGui = lo.getDayPositionYinGuiDesc ? lo.getDayPositionYinGuiDesc() : (lo.getPositionYinGuiDesc ? lo.getPositionYinGuiDesc() : '');
         taiShen = lo.getDayPositionTai ? lo.getDayPositionTai() : '';
         jieQi = lo.getJieQi ? lo.getJieQi() : '';
+        festivals = (lo.getFestivals ? lo.getFestivals() : []).concat(lo.getOtherFestivals ? lo.getOtherFestivals() : []);
         dayGz = lo.getDayInGanZhi();
         yearGz = lo.getYearInGanZhi();
         monthGz = lo.getMonthInGanZhi();
@@ -23495,7 +23498,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       xiu: xiu,
       zheng: zheng,
       xiuAnimal: xiuAnimal,
-      pengZu: pengZu,
+      pengZu: pengZu, festivals: festivals,
       xiShen: xiShen, caiShen: caiShen, fuShen: fuShen, yangGui: yangGui, yinGui: yinGui, taiShen: taiShen, jieQi: jieQi,
       libOK: libOK,
       jianchu: {
@@ -23523,8 +23526,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       citations: [
         { id: 'LUNAR', text: '农历用天文算法定朔定气排定，已验证春节与闰月', source: '本引擎 core/lunar.js' },
         { id: 'GANZHI', text: '日柱以 1900-01-01 甲戌日为基准六十甲子顺推', source: '万年历通行基准' },
-        { id: 'JIANCHU', text: '建除十二神：以月建之日为「建」，按日支顺排', source: '建除家通行起法' },
-        { id: 'HUANGDAO', text: '黄道黑道：青龙起日口诀（寅申起子、卯酉起寅等）', source: '通行口诀，待校对' },
+        { id: 'JIANCHU', text: '建除十二神：以月建之日为「建」，按日支顺排', source: '通书建除（lunar-javascript）' },
+        { id: 'HUANGDAO', text: '黄道黑道：值日十二神，黄/黑道只作参考，不单独决定吉凶', source: '通书十二神（lunar-javascript）' },
         { id: 'TONG_SHU', text: '每日宜忌、吉神宜趋、凶煞宜忌、二十八宿、彭祖百忌、冲煞', source: 'lunar-javascript v1.7.8（MIT，6tail）' }
       ]
     };
@@ -23694,7 +23697,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       (a.xiShen || a.caiShen || a.fuShen ? '<div class="kv"><span>吉神方位</span><b>喜神 ' + a.xiShen + ' · 财神 ' + a.caiShen + ' · 福神 ' + a.fuShen + '</b></div>' : '') +
       (a.yangGui || a.yinGui ? '<div class="kv"><span>贵神方位</span><b>阳贵 ' + a.yangGui + ' · 阴贵 ' + a.yinGui + '</b></div>' : '') +
       (a.taiShen ? '<div class="kv"><span>胎神</span><b>' + a.taiShen + '</b></div>' : '') +
-      (a.jieQi ? '<div class="kv"><span>节气</span><b>' + a.jieQi + '</b></div>' : '');
+      (a.jieQi ? '<div class="kv"><span>节气</span><b>' + a.jieQi + '</b></div>' : '') +
+      (a.festivals && a.festivals.length ? '<div class="kv"><span>节日</span><b>' + a.festivals.join('、') + '</b></div>' : '');
 
     /* 宜忌 */
     el.querySelector('.al-yiji').innerHTML =
@@ -23781,6 +23785,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     if (a.xiongSha && a.xiongSha.length) pts.push({ text: '凶煞宜忌：' + a.xiongSha.join('、') + '，这些是今天要避开的阻力。' });
     if (a.xiu) pts.push({ text: '二十八宿值「' + a.xiu + '宿」，为' + a.zheng + '、' + a.xiuAnimal + '。' });
     if (a.jieQi) pts.push({ text: '节气：' + a.jieQi + '。' });
+    if (a.festivals && a.festivals.length) pts.push({ text: '节日：' + a.festivals.join('、') + '。' });
     if (a.xiShen || a.caiShen || a.fuShen) pts.push({ text: '吉神方位：喜神 ' + a.xiShen + '、财神 ' + a.caiShen + '、福神 ' + a.fuShen + '。' });
     if (picks && picks.length) {
       pts.push({ text: '你要办的事，未来 ' + st.range + ' 天里有 ' + picks.length + ' 个合适的日子，可以往后挑。' });
@@ -23805,8 +23810,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       EVENTS.forEach(function (e) { if (e.k === st.event) ev = e; });
       if (!ev) return;
       var fit = fits(a, st.event);
-      var yiHit = ev.keys.filter(function (k) { return a.jianchu.yi.indexOf(k) >= 0; });
-      var jiHit = ev.keys.filter(function (k) { return a.jianchu.ji.indexOf(k) >= 0; });
+      var yiHit = ev.keys.filter(function (k) { return (a.yi || []).indexOf(k) >= 0; });
+      var jiHit = ev.keys.filter(function (k) { return (a.ji || []).indexOf(k) >= 0; });
       var lvl = allBad ? 'bad' : ((fit && a.huangdao.lucky) ? 'good' : (jiHit.length ? 'bad' : 'flat'));
       var next = (picks || []).slice(0, 3);
       var nextTxt = next.length
@@ -30225,7 +30230,7 @@ if (window.Diting && window.Diting.back) {
       <div><span>开发</span><b><a href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">Seaportcy Studios</a></b></div>
       <div><span>许可</span><b>AGPL-3.0</b></div>
       <div><span>技术栈</span><b>零依赖 · 纯前端</b></div>
-      <div><span>版本</span><b>v1.29.100</b></div>
+      <div><span>版本</span><b>v1.29.102</b></div>
     </div>
   </section>
 

@@ -164,6 +164,7 @@
     var zheng = '';
     var xiuAnimal = '';
     var pengZu = '';
+    var festivals = [];
     var xiShen = '', caiShen = '', fuShen = '', yangGui = '', yinGui = '', taiShen = '', jieQi = '';
     var hdType = hdLucky ? '黄道' : '黑道';
     var libOK = false;
@@ -193,6 +194,7 @@
         yinGui = lo.getDayPositionYinGuiDesc ? lo.getDayPositionYinGuiDesc() : (lo.getPositionYinGuiDesc ? lo.getPositionYinGuiDesc() : '');
         taiShen = lo.getDayPositionTai ? lo.getDayPositionTai() : '';
         jieQi = lo.getJieQi ? lo.getJieQi() : '';
+        festivals = (lo.getFestivals ? lo.getFestivals() : []).concat(lo.getOtherFestivals ? lo.getOtherFestivals() : []);
         dayGz = lo.getDayInGanZhi();
         yearGz = lo.getYearInGanZhi();
         monthGz = lo.getMonthInGanZhi();
@@ -232,7 +234,7 @@
       xiu: xiu,
       zheng: zheng,
       xiuAnimal: xiuAnimal,
-      pengZu: pengZu,
+      pengZu: pengZu, festivals: festivals,
       xiShen: xiShen, caiShen: caiShen, fuShen: fuShen, yangGui: yangGui, yinGui: yinGui, taiShen: taiShen, jieQi: jieQi,
       libOK: libOK,
       jianchu: {
@@ -260,8 +262,8 @@
       citations: [
         { id: 'LUNAR', text: '农历用天文算法定朔定气排定，已验证春节与闰月', source: '本引擎 core/lunar.js' },
         { id: 'GANZHI', text: '日柱以 1900-01-01 甲戌日为基准六十甲子顺推', source: '万年历通行基准' },
-        { id: 'JIANCHU', text: '建除十二神：以月建之日为「建」，按日支顺排', source: '建除家通行起法' },
-        { id: 'HUANGDAO', text: '黄道黑道：青龙起日口诀（寅申起子、卯酉起寅等）', source: '通行口诀，待校对' },
+        { id: 'JIANCHU', text: '建除十二神：以月建之日为「建」，按日支顺排', source: '通书建除（lunar-javascript）' },
+        { id: 'HUANGDAO', text: '黄道黑道：值日十二神，黄/黑道只作参考，不单独决定吉凶', source: '通书十二神（lunar-javascript）' },
         { id: 'TONG_SHU', text: '每日宜忌、吉神宜趋、凶煞宜忌、二十八宿、彭祖百忌、冲煞', source: 'lunar-javascript v1.7.8（MIT，6tail）' }
       ]
     };
@@ -431,7 +433,8 @@
       (a.xiShen || a.caiShen || a.fuShen ? '<div class="kv"><span>吉神方位</span><b>喜神 ' + a.xiShen + ' · 财神 ' + a.caiShen + ' · 福神 ' + a.fuShen + '</b></div>' : '') +
       (a.yangGui || a.yinGui ? '<div class="kv"><span>贵神方位</span><b>阳贵 ' + a.yangGui + ' · 阴贵 ' + a.yinGui + '</b></div>' : '') +
       (a.taiShen ? '<div class="kv"><span>胎神</span><b>' + a.taiShen + '</b></div>' : '') +
-      (a.jieQi ? '<div class="kv"><span>节气</span><b>' + a.jieQi + '</b></div>' : '');
+      (a.jieQi ? '<div class="kv"><span>节气</span><b>' + a.jieQi + '</b></div>' : '') +
+      (a.festivals && a.festivals.length ? '<div class="kv"><span>节日</span><b>' + a.festivals.join('、') + '</b></div>' : '');
 
     /* 宜忌 */
     el.querySelector('.al-yiji').innerHTML =
@@ -518,6 +521,7 @@
     if (a.xiongSha && a.xiongSha.length) pts.push({ text: '凶煞宜忌：' + a.xiongSha.join('、') + '，这些是今天要避开的阻力。' });
     if (a.xiu) pts.push({ text: '二十八宿值「' + a.xiu + '宿」，为' + a.zheng + '、' + a.xiuAnimal + '。' });
     if (a.jieQi) pts.push({ text: '节气：' + a.jieQi + '。' });
+    if (a.festivals && a.festivals.length) pts.push({ text: '节日：' + a.festivals.join('、') + '。' });
     if (a.xiShen || a.caiShen || a.fuShen) pts.push({ text: '吉神方位：喜神 ' + a.xiShen + '、财神 ' + a.caiShen + '、福神 ' + a.fuShen + '。' });
     if (picks && picks.length) {
       pts.push({ text: '你要办的事，未来 ' + st.range + ' 天里有 ' + picks.length + ' 个合适的日子，可以往后挑。' });
@@ -542,8 +546,8 @@
       EVENTS.forEach(function (e) { if (e.k === st.event) ev = e; });
       if (!ev) return;
       var fit = fits(a, st.event);
-      var yiHit = ev.keys.filter(function (k) { return a.jianchu.yi.indexOf(k) >= 0; });
-      var jiHit = ev.keys.filter(function (k) { return a.jianchu.ji.indexOf(k) >= 0; });
+      var yiHit = ev.keys.filter(function (k) { return (a.yi || []).indexOf(k) >= 0; });
+      var jiHit = ev.keys.filter(function (k) { return (a.ji || []).indexOf(k) >= 0; });
       var lvl = allBad ? 'bad' : ((fit && a.huangdao.lucky) ? 'good' : (jiHit.length ? 'bad' : 'flat'));
       var next = (picks || []).slice(0, 3);
       var nextTxt = next.length
