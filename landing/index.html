@@ -1216,7 +1216,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     padding:0;
     display:block;
     overflow:visible !important;
-    background:linear-gradient(180deg,rgba(4,4,4,.22),rgba(4,4,4,.92) 38%,#040404 78%);
+    background:none;
   }
   #s2 .stage,#mobileDial{display:none !important}
   .m-carousel{
@@ -2488,14 +2488,10 @@ dialSlides[0].classList.add('on');
     var mobile = getComputedStyle(stage).display === 'none';
     var r = s2.getBoundingClientRect();
     var visible = r.top < window.innerHeight && r.bottom > 0;
-    var gl = document.getElementById('gl');
-    if (gl) {
-      var want = (mobile && visible) ? '0.18' : '';
-      if (gl.style.opacity !== want) gl.style.opacity = want;
-    }
 
     if (mobile) {
-      stopDialAuto();
+      /* 移动端轮播和背景指针盘同时存在：轮播负责卡片，指针盘负责背景动作 */
+      if (visible && !window.__luojingDialActive) startDialAuto();
       if (window.__luojingCarousel && !window.__luojingCarouselActive) {
         window.__luojingCarousel.start();
       }
@@ -2594,6 +2590,7 @@ function showDial(i) {
   dialCur = i;
   dialSlides.forEach(function (s, k) { s.classList.toggle('on', k === i); });
   aimNeedle(i);
+  aimNeedle3D(i);
 }
 
 function startDialAuto() {
@@ -2622,13 +2619,9 @@ function mobileDialIndex() {
 }
 
 function updateDialFromScroll() {
-  /* 移动端已改为普通模块列表，不再驱动滚动盘；只把盘面压暗当氛围 */
+  /* 背景盘保持原样：由指针盘自动切换驱动，不再做压暗遮罩 */
   var gl = document.getElementById('gl');
-  if (!gl) return;
-  var r = document.getElementById('s2').getBoundingClientRect();
-  var inside = r.top < window.innerHeight && r.bottom > 0;
-  gl.style.opacity = inside ? '0.18' : '';
-  gl.style.transform = '';
+  if (gl) gl.style.opacity = '';
 }
 window.__luojingUpdateDial = updateDialFromScroll;
 window.__luojingIsMobile = isMobileView;
@@ -2652,9 +2645,6 @@ window.__luojingIsMobile = isMobileView;
   };
 
 function onChapterChange(idx, el) {
-  /* 移动端进入模块轮播时压暗背景盘，避免和卡片抢视觉 */
-  var gl = document.getElementById('gl');
-  if (gl) gl.style.opacity = (isMobileView() && el === s2) ? '0.18' : '';
   window.updateTouchActions();
 
   if (el === s2) {
@@ -2664,7 +2654,7 @@ function onChapterChange(idx, el) {
     // 手机：相机抬高拉远，盘缩到上半屏
     camTarget.set(0, innerWidth < 769 ? 11.0 : 11.4, innerWidth < 769 ? 4.8 : 5.2);
     mode = 'dial';
-    if (isMobileView()) { stopDialAuto(); updateDialFromScroll(); } else { startDialAuto(); }
+    startDialAuto();
     return;
   }
   stopDialAuto();
