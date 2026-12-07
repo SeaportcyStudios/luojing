@@ -64,6 +64,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
   transition:opacity .5s var(--ease),transform .5s var(--ease)}
 .nav.hide{opacity:0;transform:translateX(-50%) translateY(-140%);pointer-events:none}
+
+/* 平板/窄桌面：fixed + left:50% 的收缩宽度会被限制在 50vw，导致导航文字换行 */
+.nav{width:max-content;max-width:calc(100vw - 24px);white-space:nowrap}
+.nav a{white-space:nowrap}
 .nav-mark{display:flex;align-items:center;gap:8px;font-family:"Poppins",sans-serif;font-weight:600;font-size:13.5px;padding:7px 3px}
 .nav-mark svg{width:18px;height:18px;flex:none}
 .nav-links{display:flex;gap:1px;margin-left:8px}
