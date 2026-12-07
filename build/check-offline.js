@@ -67,6 +67,8 @@ for (const t of TARGETS) {
       const line = src.slice(0, m.index).split('\n').length;
       const ctx = src.slice(Math.max(0, m.index - 40), m.index + 60).replace(/\s+/g, ' ');
       if (t.allow.some(a => a.test(ctx))) continue;   // 已声明的例外
+      /* canonical / hreflang 只是 SEO 元数据，不会在运行时发请求 */
+      if (rule.name === '<link href="http' && /rel=["'](canonical|alternate)["']|hreflang=/i.test(ctx)) continue;
       hits.push({ rule: rule.name, line, ctx });
     }
   }
