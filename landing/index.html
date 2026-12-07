@@ -737,6 +737,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 .foot-sign-name:hover{filter:brightness(1.16)}
 
+@media (min-width:769px) and (max-height:820px){
+  #q4.chapter.quiet-ch{padding-top:18px;padding-bottom:12px}
+  #q4 .about-main p{font-size:13px;line-height:1.72;margin-bottom:9px}
+  #q4 .about-quote{font-size:13.5px;margin-top:14px;padding-top:10px}
+  #q4 .about-meta{margin-top:18px;padding-top:14px}
+}
 @media (max-width:768px){
   /* 手机上页脚改成居中对齐，靠左会显得被推出画面 */
   .foot-main{
@@ -1761,12 +1767,9 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
       <div class="about-main">
         <div class="eyebrow"><i></i>关于</div>
         <h2>为什么做这个。</h2>
-        <p>我们做罗经，不只是做一个「算得准」的工具。传统术数流传千年，真正让它活下来的，不是神秘感，而是一代代人能看见、能质疑、能修正。可今天的多数产品把它重新做成了黑箱：一句断语，没有过程，用户只能选择信或不信。</p>
-        <p>所以我们把算法、数据表、构建脚本全部放在 <em>AGPL-3.0</em> 下。开源不是把代码送人，而是把判断权还给使用者：你可以审计它、复现它、改进它，也可以带着它去做自己的版本。<em>传统不是供起来，是让它继续被使用、被检验、被传下去。</em></p>
-        
-        <p>市面上大多数术数应用，给出的是一句断语：<em>吉、凶、宜、忌</em>，没有过程，也没有依据。用久了会形成一种奇怪的习惯——<em>把判断权交出去，自己不再想</em>。</p>
-        <p>罗经想换个方向。它不替你做决定，而是把<em>传统术数的推演过程摊开</em>：用了哪条规则，依据哪本典籍，哪个环节存在分歧，把握有多大。你可以顺着看，也可以反驳它。</p>
-        <p>所有运算在本机完成。<em>没有账号，没有云端，没有埋点</em>。这不是技术限制，是设计选择——问卦、生辰、住址这些事，本来就不该离开你的设备。</p>
+        <p>我们做罗经，不只是做一个「算得准」的工具。传统术数流传千年，真正让它活下来的，不是神秘感，而是一代代人能看见、能质疑、能修正。今天的多数产品却把它重新做成了黑箱：一句断语，没有过程，用户只能选择信或不信。</p>
+        <p>所以罗经把算法、数据表、构建脚本全部放在 <em>AGPL-3.0</em> 下。开源不是把代码送人，而是把判断权还给使用者：你可以审计、复现、改进，也可以带它去做自己的版本。<em>传统不是供起来，是让它继续被使用、被检验、被传下去。</em></p>
+        <p>罗经不替你做决定，而是把推演过程摊开：用了哪条规则、依据哪本典籍、哪里存在分歧、把握有多大。所有运算在本机完成，没有账号、云端和埋点。</p>
         
         <p class="about-quote">不把判断权交给黑箱，也不把传统供上神坛。</p>
         <div class="about-meta">
@@ -2913,19 +2916,41 @@ addEventListener('resize', function () {
     return best;
   }
 
+  function pageBezier(t) {
+    var p1 = .32, p2 = 0;
+    function sample(a1, a2, x) { return 3 * (1 - x) * (1 - x) * x * a1 + 3 * (1 - x) * x * x * a2 + x * x * x; }
+    var lo = 0, hi = 1, x = t;
+    for (var i = 0; i < 10; i++) {
+      var cx = sample(p1, p2, x);
+      if (Math.abs(cx - t) < 1e-4) break;
+      if (cx < t) lo = x; else hi = x;
+      x = (lo + hi) / 2;
+    }
+    return sample(.72, 1, x);
+  }
+  function animatePageTo(top, duration) {
+    var from = window.scrollY;
+    var start = performance.now();
+    var html = document.documentElement;
+    var prev = html.style.scrollBehavior;
+    html.style.scrollBehavior = 'auto';
+    function step(now) {
+      var p = Math.min(1, (now - start) / duration);
+      window.scrollTo(0, from + (top - from) * pageBezier(p));
+      if (p < 1) requestAnimationFrame(step);
+      else { html.style.scrollBehavior = prev || ''; locked = false; }
+    }
+    requestAnimationFrame(step);
+  }
+
   function goTo(i) {
     var list = getChs();
     if (i < 0 || i >= list.length) return;
     var top = list[i].offsetTop;
     targetIdx = i;
+    if (locked) return;
     locked = true;
-    /* 不依赖浏览器 smooth，避免锁定和动画时长错位 */
-    var html = document.documentElement;
-    var prev = html.style.scrollBehavior;
-    html.style.scrollBehavior = 'auto';
-    window.scrollTo(0, top);
-    html.style.scrollBehavior = prev || '';
-    setTimeout(function () { locked = false; }, 180);
+    animatePageTo(top, 620);
   }
 
   function footerH() {
@@ -2944,8 +2969,9 @@ addEventListener('resize', function () {
 
     // 最后一屏往下、第一屏往上：放行原生滚动，否则页脚永远滚不到
     var list = getChs();
-    var atLast = targetIdx >= list.length - 1;
-    var atFirst = targetIdx <= 0;
+    var cur = currentIndex();
+    var atLast = cur >= list.length - 1;
+    var atFirst = cur <= 0;
     var pageBottom = document.documentElement.scrollHeight - window.innerHeight;
 
     if (atLast && e.deltaY > 0 && window.scrollY < pageBottom - 2) return;
@@ -2965,7 +2991,8 @@ addEventListener('resize', function () {
     var k = e.key;
 
     var list = getChs();
-    var atLast = targetIdx >= list.length - 1;
+    var cur = currentIndex();
+    var atLast = cur >= list.length - 1;
     var pageBottom = document.documentElement.scrollHeight - window.innerHeight;
 
     if (k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Spacebar') {
