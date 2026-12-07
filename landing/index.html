@@ -737,16 +737,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 .foot-sign-name:hover{filter:brightness(1.16)}
 
-@media (min-width:769px){
-  /* 关于段落变长后不再强行锁一屏，内容完整优先 */
-  #q4.chapter.quiet-ch{
-    height:auto !important;
-    min-height:100svh;
-    max-height:none !important;
-    overflow:visible !important;
-    align-content:start;
-    padding:clamp(56px,8vh,92px) 0 clamp(40px,6vh,72px);
-  }
+@media (min-width:769px) and (max-height:820px){
+  #q4.chapter.quiet-ch{padding-top:50px;padding-bottom:12px}
+  #q4 .about-main h2{margin:10px 0 14px}
+  #q4 .about-main p{font-size:13px;line-height:1.68;margin-bottom:10px}
+  #q4 .about-quote{font-size:13px;line-height:1.62;margin-top:14px;padding-top:10px}
+  #q4 .about-meta{margin-top:16px;padding-top:12px;gap:12px 20px}
+  #q4 .about-meta div b{font-size:12.5px}
 }
 @media (max-width:768px){
   /* 手机上页脚改成居中对齐，靠左会显得被推出画面 */
@@ -1772,13 +1769,9 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
       <div class="about-main">
         <div class="eyebrow"><i></i>关于</div>
         <h2>为什么做这个。</h2>
-        <p>罗经想做的，不是一门「预测生意」，而是对传统术数的一次认真整理。</p>
-        <p>历法、节气、堪舆、命理，这些知识在民间流传千年，却长期以口诀、手抄、师徒相授的方式存在：能用的部分被神秘化，能讲清的部分又散落在不同流派里。</p>
-        <p>我们把这些规则、数据、出处和分歧尽量摊开，做成可查、可复现的推演。不是为了替传统找一个统一答案，而是让后来的人有路可循——愿意学的，能看懂；愿意用的，能上手；愿意改的，有地方下手。</p>
-        <p>开源不是技术姿态，也不是免费噱头。把算法、数据表、构建脚本放到 <em>AGPL-3.0</em> 下，是让这套传统知识不必靠某一家、某一版、某一个黑箱才能活下去。它不要求所有人都接受，只希望那些<em>能且愿意继续使用它的人</em>，拿得到、改得动、传得下去。</p>
-        <p>文化不是供在博物馆里的展品，它需要在真实使用中活下去。</p>
-        <p>所以罗经不替人下结论，只把依据、分歧和把握摆出来。你可以同意，也可以反驳；可以自己编译，也可以带着它去做自己的版本。</p>
-        <p>我们希望的是，让传统术数从「信不信」变成「看得见、讲得清、传得下去」。</p>
+        <p>罗经想做的，不是一门「预测生意」，而是对传统术数的一次认真整理。历法、节气、堪舆、命理，这些知识在民间流传千年，却长期以口诀、手抄、师徒相授的方式存在：能用的部分被神秘化，能讲清的部分又散落在不同流派里。</p>
+        <p>我们把这些规则、数据、出处和分歧摊开，做成可查、可复现的推演；把算法、数据表、构建脚本放到 <em>AGPL-3.0</em> 下，让这套传统知识不必靠某一家、某一版、某一个黑箱才能活下去。它不要求所有人接受，只希望那些<em>能且愿意继续使用它的人</em>，拿得到、改得动、传得下去。</p>
+        <p>所以罗经不替人下结论，只把依据、分歧和把握摆出来。文化不是供在博物馆里的展品，它需要在真实使用中活下去，也需要愿意学、愿意用、愿意改的人继续把它传下去。</p>
         <p class="about-quote">开源不是把代码送人，是把一门传统交还给能且愿意继续使用它的人。</p>
         <div class="about-meta">
           <div><span>开发</span><b><a href="https://seaportcy.com/studios" target="_blank" rel="noopener" title="Seaportcy Studios 官网">Seaportcy Studios</a></b></div>
@@ -2872,7 +2865,7 @@ addEventListener('resize', function () {
    与 landing/VERSION.md 的清单对应。 */
 (function () {
   var BUILD = {
-    version: 'v1.29.116',
+    version: 'v1.29.117',
     apkSize: '4.51 MB',
     hapSize: '3.01 MB'
   };

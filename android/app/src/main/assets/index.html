@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build 2097def63e1bddc8 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
+<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build 6132d4769f51610f | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0C0A08">
@@ -17,8 +17,8 @@
 <meta name="rights" content="Licensed under GNU AGPL-3.0-or-later. Retain copyright, attribution and license notices; modified versions must be marked and licensed under AGPL.">
 <meta name="license" content="GNU AGPL-3.0-or-later">
 <meta name="commercial-license" content="Closed-source commercial use requires a license from Seaportcy Studios: https://seaportcy.com/studios">
-<meta name="generator" content="Luojing v1.29.116 (2026-12-07T08:09:48.841Z)">
-<meta name="spc-build-id" content="2097def63e1bddc8">
+<meta name="generator" content="Luojing v1.29.117 (2026-12-07T08:16:23.176Z)">
+<meta name="spc-build-id" content="6132d4769f51610f">
 <style>
 /* ============================================================
    罗经 · 全量版
@@ -4332,10 +4332,15 @@ html.hx-reading .hx-layer{opacity:0;visibility:hidden;pointer-events:none;transi
   -webkit-tap-highlight-color:transparent;
 }
 .hx-item.hx-in{opacity:1;transform:none}
-.hx-item:active .hx-mini-wrap{transform:scale(.97)}
+.hx-item:active .hx-mini-wrap{
+  transform:scale(.985);
+  transition-duration:.16s;
+  transition-timing-function:cubic-bezier(.32,.72,0,1);
+}
 .hx-mini-wrap{
   position:relative;width:156px;height:243px;border-radius:16px;overflow:hidden;
-  transition:transform .18s var(--ease);
+  will-change:transform;
+  transition:transform .46s cubic-bezier(.22,1,.36,1),box-shadow .46s cubic-bezier(.22,1,.36,1);
   box-shadow:0 18px 42px -26px rgba(0,0,0,.92);
   background:rgba(14,12,9,.9);
 }
@@ -4574,10 +4579,14 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
   .hx-mini{transform:scale(.5278)}
   .hx-meta{font-size:11px;padding:5px 9px}
   .hx-item:hover .hx-mini-wrap{
-    transform:translateY(-4px);
-    box-shadow:0 26px 56px -26px rgba(0,0,0,.96),0 0 0 1px rgba(var(--gold-rgb),.18);
+    transform:translateY(-6px);
+    box-shadow:0 28px 60px -26px rgba(0,0,0,.96),0 0 0 1px rgba(var(--gold-rgb),.2);
   }
-  .hx-item:active .hx-mini-wrap{transform:translateY(-1px) scale(.99)}
+  .hx-item:active .hx-mini-wrap{
+    transform:translateY(-2px) scale(.988);
+    transition-duration:.16s;
+    transition-timing-function:cubic-bezier(.32,.72,0,1);
+  }
   .hx-foot-hint{font-size:11px;padding:10px 20px 18px}
   .hx-empty{padding-top:min(16vh,120px)}
   .hx-empty-card{width:170px;height:264px}
@@ -4608,9 +4617,9 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
 </style>
 </head>
 <body class="splashing">
-<div id="spc-rights-static" hidden aria-hidden="true" data-build="2097def63e1bddc8"
+<div id="spc-rights-static" hidden aria-hidden="true" data-build="6132d4769f51610f"
      style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none">
-© 2026 Seaportcy Studios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build 2097def63e1bddc8/ / v1.29.116 / 2026-12-07T08:09:48.841Z
+© 2026 Seaportcy Studios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build 6132d4769f51610f/ / v1.29.117 / 2026-12-07T08:16:23.176Z
 </div>
 <div class="glow"></div>
 <div class="ridge"></div>
@@ -4674,7 +4683,7 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
   <p class="foot-credit">
     © 2026
     <a class="credit-link" href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a>
-    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-07T08:09:48.841Z）">v1.29.116</button>
+    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-07T08:16:23.176Z）">v1.29.117</button>
   </p>
 </footer>
 </div><!-- /.viewport -->
@@ -30424,7 +30433,7 @@ if (window.Diting && window.Diting.back) {
       <div><span>开发</span><b><a href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">Seaportcy Studios</a></b></div>
       <div><span>许可</span><b>AGPL-3.0</b></div>
       <div><span>技术栈</span><b>零依赖 · 纯前端</b></div>
-      <div><span>版本</span><b>v1.29.116</b></div>
+      <div><span>版本</span><b>v1.29.117</b></div>
     </div>
   </section>
 
