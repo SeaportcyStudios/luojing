@@ -2434,10 +2434,8 @@ dialSlides[0].classList.add('on');
     setActive(0);
   }
   requestAnimationFrame(function () { requestAnimationFrame(initPosition); });
-
   window.__luojingCarousel = {
     stop: function () {
-      window.__luojingCarouselActive = false;
       stopAuto();
       clearTimeout(resumeTimer);
       clearTimeout(lockTimer);
@@ -2446,12 +2444,13 @@ dialSlides[0].classList.add('on');
       pendingWrap = null;
       userPaused = true;
       track.style.scrollSnapType = '';
+      window.__luojingCarouselActive = false;
     },
     start: function () {
       if (!isMobile()) return;
-      window.__luojingCarouselActive = true;
       userPaused = false;
       inView = true;
+      window.__luojingCarouselActive = true;
       updateActive();
       scheduleAuto(1000);
     },
@@ -2460,6 +2459,41 @@ dialSlides[0].classList.add('on');
       updateActive();
     }
   };
+
+})();
+
+/* ---------- 单一断点切换：只启停两套轮播，不重建页面 ---------- */
+(function () {
+  var last = window.innerWidth <= 768;
+  function syncMode() {
+    var mobile = window.innerWidth <= 768;
+    if (mobile === last) return;
+    last = mobile;
+    if (mobile) {
+      stopDialAuto();
+      var gl = document.getElementById('gl');
+      if (gl) gl.style.opacity = '';
+      if (typeof updateDialFromScroll === 'function') updateDialFromScroll();
+      var r = s2.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0 && window.__luojingCarousel) {
+        window.__luojingCarousel.refresh();
+        window.__luojingCarousel.start();
+      }
+    } else {
+      if (window.__luojingCarousel) window.__luojingCarousel.stop();
+      var gl2 = document.getElementById('gl');
+      if (gl2) gl2.style.opacity = '';
+      var r2 = s2.getBoundingClientRect();
+      if (r2.top < window.innerHeight && r2.bottom > 0) startDialAuto();
+    }
+  }
+  window.addEventListener('resize', syncMode);
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(max-width: 768px)');
+    if (mq.addEventListener) mq.addEventListener('change', syncMode);
+    else if (mq.addListener) mq.addListener(syncMode);
+  }
+  setInterval(syncMode, 500);
 })();
 
 /* ---------- 章节进入：给 .in 类，触发 CSS 过渡 ---------- */
@@ -2516,24 +2550,19 @@ function chapterIndex(el) {
 }
 
 /* 观察当前在哪一屏 */
-let ioCur = null;
-function setupChapterObserver() {
-  if (ioCur) ioCur.disconnect();
-  ioCur = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (e.isIntersecting) {
-        const idx = chapterIndex(e.target);
-        if (idx >= 0 && idx !== curCh) {
-          curCh = idx;
-          onChapterChange(idx, e.target);
-        }
+const ioCur = new IntersectionObserver(function (entries) {
+  entries.forEach(function (e) {
+    if (e.isIntersecting && e.intersectionRatio > 0.5) {
+      const idx = chapterIndex(e.target);
+      if (idx >= 0 && idx !== curCh) {
+        curCh = idx;
+        onChapterChange(idx, e.target);
       }
-    });
-  }, { threshold: (window.innerWidth <= 768) ? [0.05, 0.15] : [0.5, 0.75] });
-  allCh.forEach(function (el) { if (el) ioCur.observe(el); });
-  curCh = -1;
-}
-setupChapterObserver();
+    }
+  });
+}, { threshold: (window.innerWidth <= 768) ? [0.05, 0.15] : [0.5, 0.75] });
+
+allCh.forEach(function (el) { if (el) ioCur.observe(el); });
 
 /* ---- 八模块自动轮播 ---- */
 let dialTimer = null;
@@ -2548,16 +2577,13 @@ function showDial(i) {
 
 function startDialAuto() {
   stopDialAuto();
-  window.__luojingDialActive = true;
   showDial(0);
   dialTimer = setInterval(function () {
     showDial((dialCur + 1) % MODULES.length);
   }, DIAL_STEP_MS);
 }
 
-
 function stopDialAuto() {
-  window.__luojingDialActive = false;
   if (dialTimer) { clearInterval(dialTimer); dialTimer = null; }
 }
 
@@ -2628,85 +2654,6 @@ function onChapterChange(idx, el) {
     camTarget.set(innerWidth < 769 ? 0 : -2.4, 10.2, 6.0);
   }
 }
-
-/* 响应式切换：单一状态机。先停旧模式，再初始化新模式。 */
-var lastMobileMode = window.innerWidth <= 768;
-function applyResponsiveMode(nextMobile, force) {
-  var mobile = (typeof nextMobile === 'boolean') ? nextMobile : (window.innerWidth <= 768);
-  if (!force && mobile === lastMobileMode) return;
-
-  var wasInS2 = (function () {
-    var r = s2.getBoundingClientRect();
-    return r.top < window.innerHeight && r.bottom > 0;
-  })();
-
-  /* 1. 先完整停掉旧模式 */
-  stopDialAuto();
-  if (window.__luojingCarousel) window.__luojingCarousel.stop();
-  var gl = document.getElementById('gl');
-  if (gl) { gl.style.opacity = ''; gl.style.transform = ''; }
-
-  lastMobileMode = mobile;
-  window.updateTouchActions();
-  setupChapterObserver();
-
-  /* 2. 等媒体查询和布局落定，再初始化新模式 */
-  setTimeout(function () {
-    if (wasInS2) {
-      var h = document.documentElement;
-      var old = h.style.scrollBehavior;
-      h.style.scrollBehavior = 'auto';
-      window.scrollTo(0, s2.offsetTop);
-      h.style.scrollBehavior = old || '';
-    }
-    var list = [].slice.call(document.querySelectorAll('.chapter'));
-    var mid = window.innerHeight / 2;
-    var active = list[0];
-    list.forEach(function (ch) {
-      var b = ch.getBoundingClientRect();
-      if (b.top <= mid && b.bottom >= mid) active = ch;
-    });
-    var idx = chapterIndex(active);
-    if (idx >= 0) onChapterChange(idx, active);
-
-    if (active === s2) {
-      if (mobile) {
-        if (window.__luojingCarousel) {
-          window.__luojingCarousel.refresh();
-          window.__luojingCarousel.start();
-        }
-      } else {
-        startDialAuto();
-      }
-    }
-  }, 160);
-}
-if (window.matchMedia) {
-  var modeMq = window.matchMedia('(max-width: 768px)');
-  if (modeMq.addEventListener) modeMq.addEventListener('change', function (e) { applyResponsiveMode(e.matches); });
-  else if (modeMq.addListener) modeMq.addListener(function (e) { applyResponsiveMode(e.matches); });
-}
-window.addEventListener('resize', function () {
-  var m = window.innerWidth <= 768;
-  if (m !== lastMobileMode) applyResponsiveMode(m);
-});
-window.__luojingSyncMode = applyResponsiveMode;
-
-/* 单一兜底：以 CSS 实际模式为准，只在模式不一致时纠正，不做轮询重初始化 */
-setInterval(function () {
-  var stage = document.querySelector('#s2 .stage');
-  if (!stage) return;
-  var cssMobile = getComputedStyle(stage).display === 'none';
-  var r = s2.getBoundingClientRect();
-  var visible = r.top < window.innerHeight && r.bottom > 0;
-  var active = cssMobile ? window.__luojingCarouselActive : window.__luojingDialActive;
-  var gl = document.getElementById('gl');
-  if (gl) {
-    var want = (cssMobile && visible) ? '0.18' : '';
-    if (gl.style.opacity !== want) gl.style.opacity = want;
-  }
-  if (cssMobile !== lastMobileMode || (visible && !active)) applyResponsiveMode(cssMobile, true);
-}, 500);
 
 /* ---------- 相机缓动 ---------- */
 const camTarget = new THREE.Vector3(0, 5.2, 9.2);
@@ -2962,7 +2909,7 @@ addEventListener('resize', function () {
     var top = list[i].offsetTop;
     targetIdx = i;
     locked = true;
-    /* 桌面滚轮翻屏不再依赖浏览器 smooth，避免锁定窗口与动画时长错位 */
+    /* 不依赖浏览器 smooth，避免锁定和动画时长错位 */
     var html = document.documentElement;
     var prev = html.style.scrollBehavior;
     html.style.scrollBehavior = 'auto';
@@ -2990,9 +2937,8 @@ addEventListener('resize', function () {
     var atFirst = targetIdx <= 0;
     var pageBottom = document.documentElement.scrollHeight - window.innerHeight;
 
-    var cur = currentIndex();
-    if (cur >= list.length - 1 && e.deltaY > 0 && window.scrollY < pageBottom - 2) return;
-    if (cur <= 0 && e.deltaY < 0) return;
+    if (atLast && e.deltaY > 0 && window.scrollY < pageBottom - 2) return;
+    if (atFirst && e.deltaY < 0) return;
 
     e.preventDefault();
     if (Math.abs(e.deltaY) < 6) return;
