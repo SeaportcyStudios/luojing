@@ -1647,6 +1647,19 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
 }
 .glow-panel.glow-on::after{opacity:1}
 @media (hover:none){.glow-panel::after{display:none}}
+
+@media (min-width:769px){
+  html[lang="en"] #q4.chapter.quiet-ch,
+  html[lang="ja"] #q4.chapter.quiet-ch{
+    height:auto !important;
+    min-height:100svh;
+    max-height:none !important;
+    overflow:visible !important;
+    align-content:start;
+    padding-top:clamp(56px,8vh,92px);
+    padding-bottom:clamp(40px,6vh,72px);
+  }
+}
 </style>
 </head>
 <body>
