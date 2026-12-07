@@ -2350,10 +2350,10 @@ dialSlides[0].classList.add('on');
 
   function scheduleAuto(delay) {
     stopAuto();
-    if (!inView || document.hidden || userPaused || !isMobile()) return;
+    if (document.hidden || userPaused || !isMobile()) return;
     autoTimer = setTimeout(function () {
       autoTimer = null;
-      if (!inView || document.hidden || userPaused || animating) return;
+      if (document.hidden || userPaused || animating) return;
       var next = (current + 1) % originals.length;
       pendingWrap = next === 0 ? 'first' : null;
       var target = next === 0 ? cards[cards.length - 1] : originals[next];
@@ -2418,16 +2418,6 @@ dialSlides[0].classList.add('on');
     });
   });
 
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        inView = e.isIntersecting;
-        if (inView) scheduleAuto(1200); else stopAuto();
-      });
-    }, { threshold: 0.18 });
-    io.observe(track);
-  }
-
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) stopAuto();
     else scheduleAuto(1500);
@@ -2444,7 +2434,10 @@ dialSlides[0].classList.add('on');
     track.scrollLeft = scrollLeftFor(originals[0]);
     setActive(0);
   }
-  requestAnimationFrame(function () { requestAnimationFrame(initPosition); });
+  requestAnimationFrame(function () {
+    requestAnimationFrame(initPosition);
+    if (isMobile()) { window.__luojingCarouselActive = true; scheduleAuto(1000); }
+  });
   window.__luojingCarousel = {
     stop: function () {
       stopAuto();
@@ -2466,7 +2459,6 @@ dialSlides[0].classList.add('on');
       scheduleAuto(1000);
     },
     refresh: function () {
-      initPosition();
       updateActive();
     }
   };
@@ -2489,13 +2481,8 @@ dialSlides[0].classList.add('on');
 
     if (mobile) {
       stopDialAuto();
-      if (visible) {
-        if (window.__luojingCarousel && !window.__luojingCarouselActive) {
-          window.__luojingCarousel.refresh();
-          window.__luojingCarousel.start();
-        }
-      } else if (window.__luojingCarousel && window.__luojingCarouselActive) {
-        window.__luojingCarousel.stop();
+      if (window.__luojingCarousel && !window.__luojingCarouselActive) {
+        window.__luojingCarousel.start();
       }
     } else {
       if (window.__luojingCarousel && window.__luojingCarouselActive) window.__luojingCarousel.stop();
