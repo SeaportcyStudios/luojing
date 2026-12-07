@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build a76a5bfd74ae3585 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
+<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build a9fc82a5f8c06590 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0C0A08">
@@ -17,8 +17,8 @@
 <meta name="rights" content="Licensed under GNU AGPL-3.0-or-later. Retain copyright, attribution and license notices; modified versions must be marked and licensed under AGPL.">
 <meta name="license" content="GNU AGPL-3.0-or-later">
 <meta name="commercial-license" content="Closed-source commercial use requires a license from Seaportcy Studios: https://seaportcy.com/studios">
-<meta name="generator" content="Luojing v1.29.118 (2026-12-07T08:19:17.312Z)">
-<meta name="spc-build-id" content="a76a5bfd74ae3585">
+<meta name="generator" content="Luojing v1.29.119 (2026-12-07T10:34:03.932Z)">
+<meta name="spc-build-id" content="a9fc82a5f8c06590">
 <style>
 /* ============================================================
    罗经 · 全量版
@@ -4617,9 +4617,9 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
 </style>
 </head>
 <body class="splashing">
-<div id="spc-rights-static" hidden aria-hidden="true" data-build="a76a5bfd74ae3585"
+<div id="spc-rights-static" hidden aria-hidden="true" data-build="a9fc82a5f8c06590"
      style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none">
-© 2026 Seaportcy Studios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build a76a5bfd74ae3585/ / v1.29.118 / 2026-12-07T08:19:17.312Z
+© 2026 Seaportcy Studios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build a9fc82a5f8c06590/ / v1.29.119 / 2026-12-07T10:34:03.932Z
 </div>
 <div class="glow"></div>
 <div class="ridge"></div>
@@ -4683,7 +4683,7 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
   <p class="foot-credit">
     © 2026
     <a class="credit-link" href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a>
-    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-07T08:19:17.312Z）">v1.29.118</button>
+    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-07T10:34:03.932Z）">v1.29.119</button>
   </p>
 </footer>
 </div><!-- /.viewport -->
@@ -18758,6 +18758,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   var impulses = [];
   var lastMotion = 0;
   var swipe = null;
+  var edgeSwipe = null;   /* 全局捕获阶段的边缘返回手势，独立于 layer 子节点 */
 
   function haptic(kind) { if (D.haptic) D.haptic(kind); }
 
@@ -19190,6 +19191,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     var dc = dragCard;
     dragCard = null;
     swipe = null;
+    edgeSwipe = null;
     if (!dc || !dc.active || !dc.down || phase !== 'result') return;
     var dist = -dc.dy;                       /* 上滑距离（正数） */
     dc.vyWindow = windowVelocity(dc.samples);
@@ -19270,7 +19272,54 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   function onGlobalUp() {
     if (!open) return;
     if (dragCard || swipe) endDrag();
+    edgeSwipe = null;
   }
+
+  /* ---------------- 边缘返回：文档捕获阶段统一识别 ----------------
+     只挂在 layer 冒泡阶段时，子节点/滚动层一旦处理或 stopPropagation，
+     边缘手势就会「没反应」。这里在 document capture 阶段先识别，命中即走统一返回栈。 */
+  function releaseEdgeCard() {
+    dragCard = null;
+    swipe = null;
+    edgeSwipe = null;
+    if (cardEl) {
+      cardEl.style.transition = "";
+      cardEl.style.transform = "";
+      cardEl.style.opacity = "";
+    }
+  }
+  function onEdgeStart(e) {
+    if (!open || !e.touches || e.touches.length !== 1) { edgeSwipe = null; return; }
+    var t = e.touches[0];
+    var w = global.innerWidth;
+    var ez = Math.max(56, edgeZone(true));
+    var edge = t.clientX < ez ? "left" : (t.clientX > w - ez ? "right" : null);
+    edgeSwipe = edge ? { id: t.identifier, x0: t.clientX, y0: t.clientY, edge: edge } : null;
+  }
+  function onEdgeMove(e) {
+    if (!edgeSwipe || !open || !e.touches) return;
+    var t = null;
+    for (var i = 0; i < e.touches.length; i++) {
+      if (e.touches[i].identifier === edgeSwipe.id) { t = e.touches[i]; break; }
+    }
+    if (!t) return;
+    var dx = t.clientX - edgeSwipe.x0;
+    var dy = t.clientY - edgeSwipe.y0;
+    if (Math.abs(dx) < 36 || Math.abs(dx) <= Math.abs(dy) * 1.2) return;
+    var toward = (edgeSwipe.edge === "left" && dx > 0) || (edgeSwipe.edge === "right" && dx < 0);
+    if (!toward) return;
+    edgeSwipe = null;
+    releaseEdgeCard();
+    if (e.cancelable) { try { e.preventDefault(); } catch (err) {} }
+    try { e.stopPropagation(); } catch (err) {}
+    if (D.back) D.back.dispatch(); else close();
+  }
+  function onEdgeEnd() { edgeSwipe = null; }
+
+  document.addEventListener("touchstart", onEdgeStart, { capture: true, passive: true });
+  document.addEventListener("touchmove", onEdgeMove, { capture: true, passive: false });
+  document.addEventListener("touchend", onEdgeEnd, { capture: true, passive: true });
+  document.addEventListener("touchcancel", onEdgeEnd, { capture: true, passive: true });
 
   /* 没到阈值：弹回原位（可继续操作） */
   function springBackCard() {
@@ -19309,6 +19358,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     build();
     dragCard = null;
     swipe = null;
+    edgeSwipe = null;
     impulses = [];
     phase = 'guide';
     open = true;
@@ -19335,6 +19385,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     if (!open || phase !== 'guide') return;
     dragCard = null;
     swipe = null;
+    edgeSwipe = null;
     phase = 'cast';
     /* 真正"摇"出来的才用"短两下+持续"，点击/空格保持原来的三连点 */
     haptic(source === 'shake' ? 'castLong' : 'cast');
@@ -19543,6 +19594,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     phase = 'idle';
     dragCard = null;
     swipe = null;
+    edgeSwipe = null;
     clearTilt();
     resetCard();
     layer.classList.remove('sc-on');
@@ -19579,7 +19631,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     _shake: function () { if (phase === 'guide') castNow('test'); },
     _reject: function () { rejectCard(); },
     _pose: function (pitch, roll) { applyPose(pitch, roll); },
-    _lastEnd: function () { return lastEnd; }
+    _lastEnd: function () { return lastEnd; },
+    _edge: function () { return edgeSwipe; }
   };
 })(window);
 
@@ -30433,7 +30486,7 @@ if (window.Diting && window.Diting.back) {
       <div><span>开发</span><b><a href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">Seaportcy Studios</a></b></div>
       <div><span>许可</span><b>AGPL-3.0</b></div>
       <div><span>技术栈</span><b>零依赖 · 纯前端</b></div>
-      <div><span>版本</span><b>v1.29.118</b></div>
+      <div><span>版本</span><b>v1.29.119</b></div>
     </div>
   </section>
 

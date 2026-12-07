@@ -55,6 +55,7 @@
   var impulses = [];
   var lastMotion = 0;
   var swipe = null;
+  var edgeSwipe = null;   /* 全局捕获阶段的边缘返回手势，独立于 layer 子节点 */
 
   function haptic(kind) { if (D.haptic) D.haptic(kind); }
 
@@ -487,6 +488,7 @@
     var dc = dragCard;
     dragCard = null;
     swipe = null;
+    edgeSwipe = null;
     if (!dc || !dc.active || !dc.down || phase !== 'result') return;
     var dist = -dc.dy;                       /* 上滑距离（正数） */
     dc.vyWindow = windowVelocity(dc.samples);
@@ -567,7 +569,54 @@
   function onGlobalUp() {
     if (!open) return;
     if (dragCard || swipe) endDrag();
+    edgeSwipe = null;
   }
+
+  /* ---------------- 边缘返回：文档捕获阶段统一识别 ----------------
+     只挂在 layer 冒泡阶段时，子节点/滚动层一旦处理或 stopPropagation，
+     边缘手势就会「没反应」。这里在 document capture 阶段先识别，命中即走统一返回栈。 */
+  function releaseEdgeCard() {
+    dragCard = null;
+    swipe = null;
+    edgeSwipe = null;
+    if (cardEl) {
+      cardEl.style.transition = "";
+      cardEl.style.transform = "";
+      cardEl.style.opacity = "";
+    }
+  }
+  function onEdgeStart(e) {
+    if (!open || !e.touches || e.touches.length !== 1) { edgeSwipe = null; return; }
+    var t = e.touches[0];
+    var w = global.innerWidth;
+    var ez = Math.max(56, edgeZone(true));
+    var edge = t.clientX < ez ? "left" : (t.clientX > w - ez ? "right" : null);
+    edgeSwipe = edge ? { id: t.identifier, x0: t.clientX, y0: t.clientY, edge: edge } : null;
+  }
+  function onEdgeMove(e) {
+    if (!edgeSwipe || !open || !e.touches) return;
+    var t = null;
+    for (var i = 0; i < e.touches.length; i++) {
+      if (e.touches[i].identifier === edgeSwipe.id) { t = e.touches[i]; break; }
+    }
+    if (!t) return;
+    var dx = t.clientX - edgeSwipe.x0;
+    var dy = t.clientY - edgeSwipe.y0;
+    if (Math.abs(dx) < 36 || Math.abs(dx) <= Math.abs(dy) * 1.2) return;
+    var toward = (edgeSwipe.edge === "left" && dx > 0) || (edgeSwipe.edge === "right" && dx < 0);
+    if (!toward) return;
+    edgeSwipe = null;
+    releaseEdgeCard();
+    if (e.cancelable) { try { e.preventDefault(); } catch (err) {} }
+    try { e.stopPropagation(); } catch (err) {}
+    if (D.back) D.back.dispatch(); else close();
+  }
+  function onEdgeEnd() { edgeSwipe = null; }
+
+  document.addEventListener("touchstart", onEdgeStart, { capture: true, passive: true });
+  document.addEventListener("touchmove", onEdgeMove, { capture: true, passive: false });
+  document.addEventListener("touchend", onEdgeEnd, { capture: true, passive: true });
+  document.addEventListener("touchcancel", onEdgeEnd, { capture: true, passive: true });
 
   /* 没到阈值：弹回原位（可继续操作） */
   function springBackCard() {
@@ -606,6 +655,7 @@
     build();
     dragCard = null;
     swipe = null;
+    edgeSwipe = null;
     impulses = [];
     phase = 'guide';
     open = true;
@@ -632,6 +682,7 @@
     if (!open || phase !== 'guide') return;
     dragCard = null;
     swipe = null;
+    edgeSwipe = null;
     phase = 'cast';
     /* 真正"摇"出来的才用"短两下+持续"，点击/空格保持原来的三连点 */
     haptic(source === 'shake' ? 'castLong' : 'cast');
@@ -840,6 +891,7 @@
     phase = 'idle';
     dragCard = null;
     swipe = null;
+    edgeSwipe = null;
     clearTilt();
     resetCard();
     layer.classList.remove('sc-on');
@@ -876,6 +928,7 @@
     _shake: function () { if (phase === 'guide') castNow('test'); },
     _reject: function () { rejectCard(); },
     _pose: function (pitch, roll) { applyPose(pitch, roll); },
-    _lastEnd: function () { return lastEnd; }
+    _lastEnd: function () { return lastEnd; },
+    _edge: function () { return edgeSwipe; }
   };
 })(window);
