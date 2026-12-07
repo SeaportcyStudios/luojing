@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build 033e3e48d86705c0 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
+<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build 2097def63e1bddc8 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0C0A08">
@@ -17,8 +17,8 @@
 <meta name="rights" content="Licensed under GNU AGPL-3.0-or-later. Retain copyright, attribution and license notices; modified versions must be marked and licensed under AGPL.">
 <meta name="license" content="GNU AGPL-3.0-or-later">
 <meta name="commercial-license" content="Closed-source commercial use requires a license from Seaportcy Studios: https://seaportcy.com/studios">
-<meta name="generator" content="Luojing v1.29.114 (2026-12-06T17:50:29.379Z)">
-<meta name="spc-build-id" content="033e3e48d86705c0">
+<meta name="generator" content="Luojing v1.29.116 (2026-12-07T08:09:48.841Z)">
+<meta name="spc-build-id" content="2097def63e1bddc8">
 <style>
 /* ============================================================
    罗经 · 全量版
@@ -4608,9 +4608,9 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
 </style>
 </head>
 <body class="splashing">
-<div id="spc-rights-static" hidden aria-hidden="true" data-build="033e3e48d86705c0"
+<div id="spc-rights-static" hidden aria-hidden="true" data-build="2097def63e1bddc8"
      style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none">
-© 2026 Seaportcy Studios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build 033e3e48d86705c0/ / v1.29.114 / 2026-12-06T17:50:29.379Z
+© 2026 Seaportcy Studios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build 2097def63e1bddc8/ / v1.29.116 / 2026-12-07T08:09:48.841Z
 </div>
 <div class="glow"></div>
 <div class="ridge"></div>
@@ -4674,7 +4674,7 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
   <p class="foot-credit">
     © 2026
     <a class="credit-link" href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a>
-    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-06T17:50:29.379Z）">v1.29.114</button>
+    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-07T08:09:48.841Z）">v1.29.116</button>
   </p>
 </footer>
 </div><!-- /.viewport -->
@@ -27451,6 +27451,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   /* 迷你前卡：同一套 .sc-card/.sc-front 结构，靠 CSS 缩放成合集卡 */
   function arcMiniHtml(rec) {
     return '<div class="hx-mini-wrap">' +
+      '<span class="hx-dot s-' + (rec.status || 'pending') + '" title="' + arcStatusText(rec.status) + '"></span>' +
       '<div class="hx-mini">' +
         '<div class="sc-card hx-mini-card">' +
           '<div class="sc-face">' +
@@ -27595,7 +27596,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   function arcItemHtml(rec, seq) {
     return '<button class="hx-item" type="button" data-id="' + rec.id + '" data-act="focus"' +
       ' aria-label="' + (rec.r.ben.name || '') + ' ' + (rec.question || '') + ' ' + arcStatusText(rec.status) + '">' +
-      '<span class="hx-dot s-' + (rec.status || 'pending') + '" title="' + arcStatusText(rec.status) + '"></span>' +
       arcMiniHtml(rec) +
       '<span class="hx-meta"><b>' + arcTime(rec.ts) + '</b><i>第 ' + seq + ' 卦</i></span>' +
       '</button>';
@@ -30379,14 +30379,16 @@ if (window.Diting && window.Diting.back) {
 
   <div class="summary">
     <b>一句话</b>
-    <p>市面上的术数应用多给一句断语。罗经把推演过程摊开：用了哪条规则、依据哪本书、哪里存在分歧、把握有多大。你可以顺着看，也可以反驳它。</p>
+    <p>罗经想做的，不是一门「预测生意」，而是把传统术数整理成可查、可复现、可继续使用的东西。开源不是把代码送人，是把一门传统交还给能且愿意继续使用它的人。</p>
   </div>
 
   <section>
     <h2 id="about-why"><span class="n">01</span>为什么做这个</h2>
-    <p>市面上大多数术数应用，给出的是一句断语：<em>吉、凶、宜、忌</em>，没有过程，也没有依据。用久了会形成一种奇怪的习惯——<em>把判断权交出去，自己不再想</em>。</p>
-    <p>罗经想换个方向。它不替你做决定，而是把<em>传统术数的推演过程摊开</em>：用了哪条规则，依据哪本典籍，哪个环节存在分歧，把握有多大。你可以顺着看，也可以反驳它。</p>
-    <p>所有运算在本机完成。<em>没有账号，没有云端，没有埋点</em>。这不是技术限制，是设计选择——问卦、生辰、住址这些事，本来就不该离开你的设备。</p>
+    <p>罗经想做的，不是一门「预测生意」，而是对传统术数的一次认真整理。历法、节气、堪舆、命理，这些知识在民间流传千年，却长期以口诀、手抄、师徒相授的方式存在：能用的部分被神秘化，能讲清的部分又散落在不同流派里。</p>
+    <p>我们把这些规则、数据、出处和分歧尽量摊开，做成可查、可复现的推演。不是为了替传统找一个统一答案，而是让后来的人有路可循——愿意学的，能看懂；愿意用的，能上手；愿意改的，有地方下手。</p>
+    <p>开源不是技术姿态，也不是免费噱头。把算法、数据表、构建脚本放到 <em>AGPL-3.0</em> 下，是让这套传统知识不必靠某一家、某一版、某一个黑箱才能活下去。它不要求所有人都接受，只希望那些<em>能且愿意继续使用它的人</em>，拿得到、改得动、传得下去。</p>
+    <p>文化不是供在博物馆里的展品，它需要在真实使用中活下去。所以罗经不替人下结论，只把依据、分歧和把握摆出来。你可以同意，也可以反驳；可以自己编译，也可以带着它去做自己的版本。</p>
+    <p><em>开源不是把代码送人，是把一门传统交还给能且愿意继续使用它的人。</em></p>
   </section>
 
   <section>
@@ -30422,7 +30424,7 @@ if (window.Diting && window.Diting.back) {
       <div><span>开发</span><b><a href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">Seaportcy Studios</a></b></div>
       <div><span>许可</span><b>AGPL-3.0</b></div>
       <div><span>技术栈</span><b>零依赖 · 纯前端</b></div>
-      <div><span>版本</span><b>v1.29.114</b></div>
+      <div><span>版本</span><b>v1.29.116</b></div>
     </div>
   </section>
 

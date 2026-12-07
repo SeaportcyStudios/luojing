@@ -1481,6 +1481,7 @@
   /* 迷你前卡：同一套 .sc-card/.sc-front 结构，靠 CSS 缩放成合集卡 */
   function arcMiniHtml(rec) {
     return '<div class="hx-mini-wrap">' +
+      '<span class="hx-dot s-' + (rec.status || 'pending') + '" title="' + arcStatusText(rec.status) + '"></span>' +
       '<div class="hx-mini">' +
         '<div class="sc-card hx-mini-card">' +
           '<div class="sc-face">' +
@@ -1625,7 +1626,6 @@
   function arcItemHtml(rec, seq) {
     return '<button class="hx-item" type="button" data-id="' + rec.id + '" data-act="focus"' +
       ' aria-label="' + (rec.r.ben.name || '') + ' ' + (rec.question || '') + ' ' + arcStatusText(rec.status) + '">' +
-      '<span class="hx-dot s-' + (rec.status || 'pending') + '" title="' + arcStatusText(rec.status) + '"></span>' +
       arcMiniHtml(rec) +
       '<span class="hx-meta"><b>' + arcTime(rec.ts) + '</b><i>第 ' + seq + ' 卦</i></span>' +
       '</button>';
