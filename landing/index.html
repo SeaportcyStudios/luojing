@@ -2462,38 +2462,46 @@ dialSlides[0].classList.add('on');
 
 })();
 
-/* ---------- 单一断点切换：只启停两套轮播，不重建页面 ---------- */
+/* ---------- 单一模式守卫：只启停当前模式，不改布局、不重扫章节 ---------- */
 (function () {
-  var last = window.innerWidth <= 768;
-  function syncMode() {
-    var mobile = window.innerWidth <= 768;
-    if (mobile === last) return;
-    last = mobile;
+  function ensureMode() {
+    var stage = document.querySelector('#s2 .stage');
+    if (!stage) return;
+    var mobile = getComputedStyle(stage).display === 'none';
+    var r = s2.getBoundingClientRect();
+    var visible = r.top < window.innerHeight && r.bottom > 0;
+    var gl = document.getElementById('gl');
+    if (gl) {
+      var want = (mobile && visible) ? '0.18' : '';
+      if (gl.style.opacity !== want) gl.style.opacity = want;
+    }
+
     if (mobile) {
       stopDialAuto();
-      var gl = document.getElementById('gl');
-      if (gl) gl.style.opacity = '';
-      if (typeof updateDialFromScroll === 'function') updateDialFromScroll();
-      var r = s2.getBoundingClientRect();
-      if (r.top < window.innerHeight && r.bottom > 0 && window.__luojingCarousel) {
-        window.__luojingCarousel.refresh();
-        window.__luojingCarousel.start();
+      if (visible) {
+        if (window.__luojingCarousel && !window.__luojingCarouselActive) {
+          window.__luojingCarousel.refresh();
+          window.__luojingCarousel.start();
+        }
+      } else if (window.__luojingCarousel && window.__luojingCarouselActive) {
+        window.__luojingCarousel.stop();
       }
     } else {
-      if (window.__luojingCarousel) window.__luojingCarousel.stop();
-      var gl2 = document.getElementById('gl');
-      if (gl2) gl2.style.opacity = '';
-      var r2 = s2.getBoundingClientRect();
-      if (r2.top < window.innerHeight && r2.bottom > 0) startDialAuto();
+      if (window.__luojingCarousel && window.__luojingCarouselActive) window.__luojingCarousel.stop();
+      if (visible) {
+        if (!window.__luojingDialActive) startDialAuto();
+      } else if (window.__luojingDialActive) {
+        stopDialAuto();
+      }
     }
   }
-  window.addEventListener('resize', syncMode);
+  window.addEventListener('resize', ensureMode);
   if (window.matchMedia) {
     var mq = window.matchMedia('(max-width: 768px)');
-    if (mq.addEventListener) mq.addEventListener('change', syncMode);
-    else if (mq.addListener) mq.addListener(syncMode);
+    if (mq.addEventListener) mq.addEventListener('change', ensureMode);
+    else if (mq.addListener) mq.addListener(ensureMode);
   }
-  setInterval(syncMode, 500);
+  setInterval(ensureMode, 500);
 })();
 
 /* ---------- 章节进入：给 .in 类，触发 CSS 过渡 ---------- */
@@ -2577,6 +2585,7 @@ function showDial(i) {
 
 function startDialAuto() {
   stopDialAuto();
+  window.__luojingDialActive = true;
   showDial(0);
   dialTimer = setInterval(function () {
     showDial((dialCur + 1) % MODULES.length);
@@ -2584,6 +2593,7 @@ function startDialAuto() {
 }
 
 function stopDialAuto() {
+  window.__luojingDialActive = false;
   if (dialTimer) { clearInterval(dialTimer); dialTimer = null; }
 }
 
@@ -2925,7 +2935,8 @@ addEventListener('resize', function () {
 
   function step(dir) {
     if (locked) return;
-    goTo(targetIdx + dir);
+    /* 以实际最近章节为基准，避免旧 targetIdx 造成回跳或多屏堆积 */
+    goTo(currentIndex() + dir);
   }
 
   window.addEventListener('wheel', function (e) {
