@@ -147,6 +147,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   /* 提亮一档，避免粗体笔画中段发暗 */
   filter:brightness(1.08) saturate(1.05);
 }
+.rulebox h2 em,.faq-head h2 em,.about-main h2 em,.dl-title em{
+  font-style:normal;
+  background:linear-gradient(100deg,#f0c96a 0%,#e74483 92%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:brightness(1.08) saturate(1.05);
+}
 .traits{display:grid;grid-template-columns:1fr;gap:11px}
 .trait{
   padding:2px;border-radius:24px;
@@ -1702,7 +1708,7 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
   <div class="wrap">
     <div class="rulebox enter"><div class="rulebox-in">
       <div class="eyebrow"><i></i>透明性</div>
-      <h2>每条结论，都标了来源和把握。</h2>
+      <h2>每条结论，都标了<em>来源</em>和<em>把握</em>。</h2>
       <p class="lead">术数各家说法不一，硬凑成统一答案只会失真。罗经的做法是：按流派分开算，把依据和置信度一并给出。</p>
       <div class="ruler" id="ruler">
         <div class="rrow"><div class="k">六爻</div><div class="v">《增删卜易》世应体系，月建日辰定旺衰</div><span class="conf high"><i></i>较高 · 规则明确</span></div>
@@ -1722,7 +1728,7 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
     <div class="faq">
       <div class="faq-head">
         <div class="eyebrow"><i></i>常见问题</div>
-        <h2>你可能想问的。</h2>
+        <h2><em>你可能想问</em>的。</h2>
       </div>
       <div class="faq-list">
 
@@ -1768,7 +1774,7 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
     <div class="about">
       <div class="about-main">
         <div class="eyebrow"><i></i>关于</div>
-        <h2>为什么做这个。</h2>
+        <h2><em>为什么</em>做这个。</h2>
         <p>罗经想做的，不是一门「预测生意」，而是对传统术数的一次认真整理。历法、节气、堪舆、命理，这些知识在民间流传千年，却长期以口诀、手抄、师徒相授的方式存在：能用的部分被神秘化，能讲清的部分又散落在不同流派里。</p>
         <p>我们把这些规则、数据、出处和分歧摊开，做成可查、可复现的推演；把算法、数据表、构建脚本放到 <em>AGPL-3.0</em> 下，让这套传统知识不必靠某一家、某一版、某一个黑箱才能活下去。它不要求所有人接受，只希望那些<em>能且愿意继续使用它的人</em>，拿得到、改得动、传得下去。</p>
         <p>所以罗经不替人下结论，只把依据、分歧和把握摆出来。文化不是供在博物馆里的展品，它需要在真实使用中活下去，也需要愿意学、愿意用、愿意改的人继续把它传下去。</p>
@@ -1816,7 +1822,7 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
 
       <div class="dl-head">
         <div class="eyebrow"><i></i>下载</div>
-        <h2 class="dl-title">两个包，别装错。</h2>
+        <h2 class="dl-title">两个包，<em>别装错</em>。</h2>
         <p class="dl-sub">Android 与 HarmonyOS 是两套安装包。拿不准就点下面自己的系统。</p>
       </div>
 
