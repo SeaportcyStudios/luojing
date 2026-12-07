@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build a9fc82a5f8c06590 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
+<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build 6f96c7919e1153c6 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0C0A08">
@@ -17,8 +17,8 @@
 <meta name="rights" content="Licensed under GNU AGPL-3.0-or-later. Retain copyright, attribution and license notices; modified versions must be marked and licensed under AGPL.">
 <meta name="license" content="GNU AGPL-3.0-or-later">
 <meta name="commercial-license" content="Closed-source commercial use requires a license from Seaportcy Studios: https://seaportcy.com/studios">
-<meta name="generator" content="Luojing v1.29.119 (2026-12-07T10:34:03.932Z)">
-<meta name="spc-build-id" content="a9fc82a5f8c06590">
+<meta name="generator" content="Luojing v1.29.120 (2026-12-07T11:04:42.372Z)">
+<meta name="spc-build-id" content="6f96c7919e1153c6">
 <style>
 /* ============================================================
    罗经 · 全量版
@@ -4617,9 +4617,9 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
 </style>
 </head>
 <body class="splashing">
-<div id="spc-rights-static" hidden aria-hidden="true" data-build="a9fc82a5f8c06590"
+<div id="spc-rights-static" hidden aria-hidden="true" data-build="6f96c7919e1153c6"
      style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none">
-© 2026 Seaportcy Studios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build a9fc82a5f8c06590/ / v1.29.119 / 2026-12-07T10:34:03.932Z
+© 2026 Seaportcy Studios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build 6f96c7919e1153c6/ / v1.29.120 / 2026-12-07T11:04:42.372Z
 </div>
 <div class="glow"></div>
 <div class="ridge"></div>
@@ -4683,7 +4683,7 @@ html.hx-open .insight, html.hx-open .insight-mask{visibility:hidden}
   <p class="foot-credit">
     © 2026
     <a class="credit-link" href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a>
-    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-07T10:34:03.932Z）">v1.29.119</button>
+    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-07T11:04:42.372Z）">v1.29.120</button>
   </p>
 </footer>
 </div><!-- /.viewport -->
@@ -18776,10 +18776,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   /* 保留按钮状态：前卡/阅读卡共用（castNow 在 build 外，必须模块级） */
   function syncSaveLabels() {
     if (!layer) return;
+    var canSave = typeof opts.save === 'function';
     var saved = false;
-    try { saved = typeof opts.isSaved === 'function' && !!opts.isSaved(); } catch (e) {}
+    try { saved = canSave && typeof opts.isSaved === 'function' && !!opts.isSaved(); } catch (e) {}
     var list = layer.querySelectorAll('.sc-save, .sc-back-save');
     for (var i = 0; i < list.length; i++) {
+      list[i].hidden = !canSave;
+      list[i].style.display = canSave ? '' : 'none';
+      if (!canSave) continue;
       list[i].textContent = saved ? '已保留' : '保留';
       list[i].classList.toggle('saved', saved);
     }
@@ -18812,9 +18816,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
             '</div>',
             '<div class="sc-face sc-back">',
               '<div class="sc-back-head"><span class="sc-back-title">解读</span>',
-                (typeof opts.save === 'function'
-                  ? '<button class="sc-back-save" type="button">保留</button>'
-                  : '') +
+                '<button class="sc-back-save" type="button">保留</button>' +
                 '<button class="sc-back-share" type="button" aria-label="分享这张卡">' +
                   '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M8 7l4-4 4 4"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>' +
                 '</button>',
@@ -18826,9 +18828,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         '<div class="sc-actions">',
           '<div class="sc-action-row">',
             '<button class="sc-read" type="button">看解读</button>',
-            (typeof opts.save === 'function'
-              ? '<button class="sc-save" type="button">保留</button>'
-              : '') +
+            '<button class="sc-save" type="button">保留</button>' +
           '</div>',
           '<p class="sc-hint">不想要这卦？向上滑动卡片，散掉重摇</p>',
         '</div>',
@@ -27613,6 +27613,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     if (!el) { setTimeout(startInsightWatch, 90); return; }
     mountInsightSaveBtn();
     syncInsightSave();
+    document.addEventListener('diting:module', syncInsightSave);
     if (window.MutationObserver) {
       new MutationObserver(function () { syncInsightSave(); })
         .observe(el, { attributes: true, attributeFilter: ['class'] });
@@ -29706,6 +29707,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
   function mount(id) {
     window.__MODULE_ID = id;   /* 供分享卡等模块读取当前模块 */
+    try { document.dispatchEvent(new CustomEvent('diting:module', { detail: { id: id } })); } catch (e) {}
     var m = R.get(id);
     if (!m) return;
 
@@ -30486,7 +30488,7 @@ if (window.Diting && window.Diting.back) {
       <div><span>开发</span><b><a href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">Seaportcy Studios</a></b></div>
       <div><span>许可</span><b>AGPL-3.0</b></div>
       <div><span>技术栈</span><b>零依赖 · 纯前端</b></div>
-      <div><span>版本</span><b>v1.29.119</b></div>
+      <div><span>版本</span><b>v1.29.120</b></div>
     </div>
   </section>
 

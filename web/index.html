@@ -5063,6 +5063,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
   function mount(id) {
     window.__MODULE_ID = id;   /* 供分享卡等模块读取当前模块 */
+    try { document.dispatchEvent(new CustomEvent('diting:module', { detail: { id: id } })); } catch (e) {}
     var m = R.get(id);
     if (!m) return;
 

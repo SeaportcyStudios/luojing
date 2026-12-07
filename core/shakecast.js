@@ -73,10 +73,14 @@
   /* 保留按钮状态：前卡/阅读卡共用（castNow 在 build 外，必须模块级） */
   function syncSaveLabels() {
     if (!layer) return;
+    var canSave = typeof opts.save === 'function';
     var saved = false;
-    try { saved = typeof opts.isSaved === 'function' && !!opts.isSaved(); } catch (e) {}
+    try { saved = canSave && typeof opts.isSaved === 'function' && !!opts.isSaved(); } catch (e) {}
     var list = layer.querySelectorAll('.sc-save, .sc-back-save');
     for (var i = 0; i < list.length; i++) {
+      list[i].hidden = !canSave;
+      list[i].style.display = canSave ? '' : 'none';
+      if (!canSave) continue;
       list[i].textContent = saved ? '已保留' : '保留';
       list[i].classList.toggle('saved', saved);
     }
@@ -109,9 +113,7 @@
             '</div>',
             '<div class="sc-face sc-back">',
               '<div class="sc-back-head"><span class="sc-back-title">解读</span>',
-                (typeof opts.save === 'function'
-                  ? '<button class="sc-back-save" type="button">保留</button>'
-                  : '') +
+                '<button class="sc-back-save" type="button">保留</button>' +
                 '<button class="sc-back-share" type="button" aria-label="分享这张卡">' +
                   '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M8 7l4-4 4 4"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>' +
                 '</button>',
@@ -123,9 +125,7 @@
         '<div class="sc-actions">',
           '<div class="sc-action-row">',
             '<button class="sc-read" type="button">看解读</button>',
-            (typeof opts.save === 'function'
-              ? '<button class="sc-save" type="button">保留</button>'
-              : '') +
+            '<button class="sc-save" type="button">保留</button>' +
           '</div>',
           '<p class="sc-hint">不想要这卦？向上滑动卡片，散掉重摇</p>',
         '</div>',

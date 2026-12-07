@@ -1581,6 +1581,7 @@
     if (!el) { setTimeout(startInsightWatch, 90); return; }
     mountInsightSaveBtn();
     syncInsightSave();
+    document.addEventListener('diting:module', syncInsightSave);
     if (window.MutationObserver) {
       new MutationObserver(function () { syncInsightSave(); })
         .observe(el, { attributes: true, attributeFilter: ['class'] });
