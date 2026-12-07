@@ -2790,7 +2790,7 @@ addEventListener('resize', function () {
 /* ---------- 板块内的鼠标跟随光晕 ----------
    只改 --gx/--gy 两个 CSS 变量（走 rAF 节流），不触发重排。 */
 (function () {
-  var panels = [].slice.call(document.querySelectorAll('.rulebox-in, .panelbox-in, .about, .dl'));
+  var panels = [].slice.call(document.querySelectorAll('.rulebox-in, .panelbox-in, .about, .dl-pkg, .gh-card'));
   if (!panels.length) return;
   panels.forEach(function (el) { el.classList.add('glow-panel'); });
   var active = null, raf = 0, lastEvt = null;
