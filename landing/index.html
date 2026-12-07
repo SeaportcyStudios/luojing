@@ -763,6 +763,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   #q4 .about-meta{margin-top:16px;padding-top:12px;gap:12px 20px}
   #q4 .about-meta div b{font-size:12.5px}
 }
+html[lang="en"] .s1-type h1{font-size:clamp(62px,11.6vw,152px);line-height:1.12;letter-spacing:-.055em;padding:.08em .08em .12em;max-width:100%;white-space:nowrap;overflow:visible}
 @media (max-width:768px){
   /* 手机上页脚改成居中对齐，靠左会显得被推出画面 */
   .foot-main{
@@ -1873,7 +1874,7 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
                 <span>APK · <em data-apk-size>2.61 MB</em> · 8.0 及以上</span>
               </div>
             </div>
-            <a class="dl-main" id="apkDirect" href="downloads/luojing.apk" download>
+            <a class="dl-main" id="apkDirect" href="downloads/luojing-1.29.118.apk" download>
               直接下载
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6"/></svg>
             </a>
@@ -1901,14 +1902,15 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
                 <span>HAP · <em data-hap-size>0.62 MB</em> · 5.0 及以上</span>
               </div>
             </div>
-            <a class="dl-main soon" id="hapDirect" href="#" aria-disabled="true">
-              即将上架
+            <a class="dl-main" id="hapDirect" href="downloads/luojing-1.29.118.hap" download>
+              直接下载
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6"/></svg>
             </a>
           </div>
           <div class="dl-stores">
             <div class="store soon"><b>华为应用市场</b><span>审核中</span></div>
           </div>
-          <p class="dl-note">HarmonyOS 版仅通过华为应用市场分发，不提供侧载。</p>
+          <p class="dl-note">HAP 仅适用于 HarmonyOS NEXT 及以上；安装前需在系统中允许侧载。</p>
         </div>
 
       </div>
@@ -2340,6 +2342,8 @@ dialSlides[0].classList.add('on');
 
   function setActive(i) {
     current = i;
+    window.__luojingCarouselIndex = i;
+    if (window.__luojingBgSetIndex) window.__luojingBgSetIndex(i);
     cards.forEach(function (c) { c.classList.toggle('is-active', parseInt(c.getAttribute('data-i'), 10) === i); });
     dots.forEach(function (d, k) { d.classList.toggle('on', k === i); });
     if (idxEl) idxEl.textContent = String(i + 1).padStart(2, '0');
@@ -2504,7 +2508,6 @@ dialSlides[0].classList.add('on');
 
     if (mobile) {
       /* 移动端轮播和背景指针盘同时存在：轮播负责卡片，指针盘负责背景动作 */
-      if (visible && !window.__luojingDialActive) startDialAuto();
       if (window.__luojingCarousel && !window.__luojingCarouselActive) {
         window.__luojingCarousel.start();
       }
@@ -2606,6 +2609,11 @@ function showDial(i) {
   aimNeedle3D(i);
 }
 
+/* 移动端：卡片轮播的当前项直接驱动背景指针盘，保证同步和过渡 */
+window.__luojingBgSetIndex = function (i) {
+  if (isMobileView()) showDial(i);
+};
+
 function startDialAuto() {
   stopDialAuto();
   window.__luojingDialActive = true;
@@ -2667,7 +2675,13 @@ function onChapterChange(idx, el) {
     // 手机：相机抬高拉远，盘缩到上半屏
     camTarget.set(0, innerWidth < 769 ? 11.0 : 11.4, innerWidth < 769 ? 4.8 : 5.2);
     mode = 'dial';
-    startDialAuto();
+    if (isMobileView()) {
+      stopDialAuto();
+      showDial(window.__luojingCarouselIndex || 0);
+      updateMobileCamera();
+    } else {
+      startDialAuto();
+    }
     return;
   }
   stopDialAuto();
@@ -2679,12 +2693,46 @@ function onChapterChange(idx, el) {
     // 盘心偏左，右侧留给卡片
     camTarget.set(innerWidth < 769 ? 0 : -2.4, 10.2, 6.0);
   }
+  if (isMobileView()) updateMobileCamera();
 }
 
 /* ---------- 相机缓动 ---------- */
 const camTarget = new THREE.Vector3(0, 5.2, 9.2);
 const camNow = new THREE.Vector3(0, 5.2, 9.2);
+window.__luojingCam = function () { return { x: camera.position.x, y: camera.position.y, z: camera.position.z, tx: camTarget.x, ty: camTarget.y, tz: camTarget.z }; };
 let mode = 'assemble';
+
+/* 移动端：按滚动高度在板块之间连续插值罗盘姿态，避免板块切换硬切 */
+function mobileCamFor(el) {
+  if (!el) return new THREE.Vector3(0, 9.8, 6.0);
+  if (el.id === 's1') return new THREE.Vector3(0, 5.2, 9.2);
+  if (el.id === 's2') return new THREE.Vector3(0, 11.0, 4.8);
+  if (el.id === 's3') return new THREE.Vector3(0, 4.2, 9.6);
+  if (el.id === 'q1') return new THREE.Vector3(0, 9.6, 6.2);
+  if (el.id === 'q2') return new THREE.Vector3(-1.6, 9.8, 6.0);
+  if (el.id === 'q3') return new THREE.Vector3(1.6, 9.4, 6.4);
+  return new THREE.Vector3(0, 8.8, 6.8);
+}
+function updateMobileCamera() {
+  if (!isMobileView()) return;
+  var mid = window.scrollY + window.innerHeight / 2;
+  var pts = allCh.map(function (el) {
+    return { c: el.offsetTop + el.offsetHeight / 2, v: mobileCamFor(el) };
+  });
+  if (!pts.length) return;
+  if (mid <= pts[0].c) { camTarget.copy(pts[0].v); return; }
+  if (mid >= pts[pts.length - 1].c) { camTarget.copy(pts[pts.length - 1].v); return; }
+  for (var i = 0; i < pts.length - 1; i++) {
+    if (mid >= pts[i].c && mid <= pts[i + 1].c) {
+      var t = (mid - pts[i].c) / Math.max(1, pts[i + 1].c - pts[i].c);
+      /* 平滑起止，板块中心之间不再硬切 */
+      t = t * t * (3 - 2 * t);
+      camTarget.copy(pts[i].v).lerp(pts[i + 1].v, t);
+      return;
+    }
+  }
+}
+window.__luojingUpdateCamera = updateMobileCamera;
 
 /* ---------- 首屏盘面组装：只播一次 ---------- */
 let assembleStart = 0;
@@ -2703,7 +2751,7 @@ function tick() {
   const t = clock.getElapsedTime();
 
   /* 相机缓动接近目标 */
-  camNow.lerp(camTarget, 0.045);
+  camNow.lerp(camTarget, isMobileView() ? 0.09 : 0.045);
   camera.position.copy(camNow);
   // 视线跟随相机横向偏移，让盘面保持正圆不歪
   camera.lookAt(camNow.x, 0, 0);
@@ -2716,39 +2764,40 @@ function tick() {
   }
   const ae = ap < 0.5 ? 2*ap*ap : 1 - Math.pow(-2*ap+2,2)/2;
 
+  var tgTick, tgShan, tgGua, tgNeedle, tgGlow, tgStar, tgScale;
   if (mode === 'assemble') {
-    discTick.material.opacity = Math.min(ap * 3.4, 1) * 0.55;
-    discShan.material.opacity = Math.min(Math.max((ap - 0.12) * 2.6, 0), 1) * 0.9;
-    discGua.material.opacity  = Math.min(Math.max((ap - 0.30) * 2.6, 0), 1) * 0.9;
-    needleMat.opacity = Math.min(Math.max((ap - 0.42) * 3.0, 0), 1);
-    glowMat.opacity = Math.min(Math.max((ap - 0.36) * 2.2, 0), 1) * 0.5;
-    starMat.opacity = 0.25 + ae * 0.3;
-    discs.scale.setScalar(0.92 + ae * 0.08);
+    tgTick = Math.min(ap * 3.4, 1) * 0.55;
+    tgShan = Math.min(Math.max((ap - 0.12) * 2.6, 0), 1) * 0.9;
+    tgGua = Math.min(Math.max((ap - 0.30) * 2.6, 0), 1) * 0.9;
+    tgNeedle = Math.min(Math.max((ap - 0.42) * 3.0, 0), 1);
+    tgGlow = Math.min(Math.max((ap - 0.36) * 2.2, 0), 1) * 0.5;
+    tgStar = 0.25 + ae * 0.3;
+    tgScale = 0.92 + ae * 0.08;
   } else if (mode === 'dial') {
-    discTick.material.opacity = 0.55;
-    discShan.material.opacity = 0.9;
-    discGua.material.opacity = 0.9;
-    needleMat.opacity = 1;
-    glowMat.opacity = 0.45;
-    starMat.opacity = 0.4;
-    discs.scale.setScalar(1);
+    tgTick = 0.55; tgShan = 0.9; tgGua = 0.9; tgNeedle = 1; tgGlow = 0.45; tgStar = 0.4; tgScale = 1;
   } else if (mode === 'collapse') {
-    discTick.material.opacity = 0.22;
-    discShan.material.opacity = 0.35;
-    discGua.material.opacity = 0.3;
-    needleMat.opacity = 0.5;
-    glowMat.opacity = 0.2;
-    starMat.opacity = 0.65;
-    discs.scale.setScalar(0.62);
+    tgTick = 0.22; tgShan = 0.35; tgGua = 0.3; tgNeedle = 0.5; tgGlow = 0.2; tgStar = 0.65; tgScale = 0.62;
   } else {
-    // 文字屏：盘铺满背景，亮度压低但看得见
-    discTick.material.opacity = 0.40;
-    discShan.material.opacity = 0.52;
-    discGua.material.opacity = 0.46;
-    needleMat.opacity = 0.55;
-    glowMat.opacity = 0.26;
-    starMat.opacity = 0.28;
-    discs.scale.setScalar(1.42);
+    tgTick = 0.40; tgShan = 0.52; tgGua = 0.46; tgNeedle = 0.55; tgGlow = 0.26; tgStar = 0.28; tgScale = 1.42;
+  }
+  if (isMobileView()) {
+    /* 移动端材质/缩放缓动，避免板块切换时明暗硬切 */
+    function easeOpacity(mat, target) { var m = mat.material || mat; m.opacity += (target - m.opacity) * 0.09; }
+    easeOpacity(discTick, tgTick);
+    easeOpacity(discShan, tgShan);
+    easeOpacity(discGua, tgGua);
+    easeOpacity(needleMat, tgNeedle);
+    easeOpacity(glowMat, tgGlow);
+    easeOpacity(starMat, tgStar);
+    discs.scale.setScalar(discs.scale.x + (tgScale - discs.scale.x) * 0.09);
+  } else {
+    discTick.material.opacity = tgTick;
+    discShan.material.opacity = tgShan;
+    discGua.material.opacity = tgGua;
+    needleMat.opacity = tgNeedle;
+    glowMat.opacity = tgGlow;
+    starMat.opacity = tgStar;
+    discs.scale.setScalar(tgScale);
   }
 
   /* 指针离散转动 */
@@ -3109,7 +3158,7 @@ e.preventDefault(); step(1);
   var dialRaf = null;
   window.addEventListener('scroll', function () {
     if (!isMobileView() || dialRaf) return;
-    dialRaf = requestAnimationFrame(function () { dialRaf = null; updateDialFromScroll(); });
+    dialRaf = requestAnimationFrame(function () { dialRaf = null; updateDialFromScroll(); updateMobileCamera(); });
   }, { passive: true });
   window.addEventListener('resize', function () {
     if (isMobileView()) updateDialFromScroll();
