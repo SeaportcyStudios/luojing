@@ -2962,8 +2962,13 @@ addEventListener('resize', function () {
     var top = list[i].offsetTop;
     targetIdx = i;
     locked = true;
+    /* 桌面滚轮翻屏不再依赖浏览器 smooth，避免锁定窗口与动画时长错位 */
+    var html = document.documentElement;
+    var prev = html.style.scrollBehavior;
+    html.style.scrollBehavior = 'auto';
     window.scrollTo(0, top);
-    setTimeout(function () { locked = false; }, 760);
+    html.style.scrollBehavior = prev || '';
+    setTimeout(function () { locked = false; }, 180);
   }
 
   function footerH() {
@@ -2985,8 +2990,9 @@ addEventListener('resize', function () {
     var atFirst = targetIdx <= 0;
     var pageBottom = document.documentElement.scrollHeight - window.innerHeight;
 
-    if (atLast && e.deltaY > 0 && window.scrollY < pageBottom - 2) return;
-    if (atFirst && e.deltaY < 0) return;
+    var cur = currentIndex();
+    if (cur >= list.length - 1 && e.deltaY > 0 && window.scrollY < pageBottom - 2) return;
+    if (cur <= 0 && e.deltaY < 0) return;
 
     e.preventDefault();
     if (Math.abs(e.deltaY) < 6) return;
