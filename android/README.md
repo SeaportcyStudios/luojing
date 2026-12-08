@@ -8,10 +8,10 @@
 ## 一、先把网页打进去
 
 ```
-node build/sync-android.js
+node build/sync-mobile.js
 ```
 
-它会做两件事：重建 `dist/罗经.html`，复制成 `android/app/src/main/assets/index.html`。
+它会重建 `dist/罗经.html`，并同步到 `android/app/src/main/assets/index.html` 与 HarmonyOS 资源目录。
 
 **每次改了网页代码，都要重跑这一条**，否则装进 APK 的还是旧版。
 
@@ -140,7 +140,7 @@ Kotlin: SensorManager → 方位角 → webView.evaluateJavascript("__onCompass(
 
 ```
 1. 改 web/ 或 core/ 或 modules/ 下的文件
-2. node build/sync-android.js
+2. node build/sync-mobile.js
 3. Android Studio → Build → Build APK(s)
 ```
 
