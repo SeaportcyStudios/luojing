@@ -6,8 +6,8 @@
 **最新版本：v1.29.120**
 
 - 产品页：https://seaportcy.com/luojing
-- English：https://seaportcy.com/luojing-en
-- 日本語：https://seaportcy.com/luojing-ja
+- 产品页-English：https://seaportcy.com/luojing-en
+- 产品页-日本語：https://seaportcy.com/luojing-ja
 - Releases：https://github.com/SeaportcyStudios/luojing/releases
 
 ---
