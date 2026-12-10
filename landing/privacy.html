@@ -438,7 +438,7 @@ body,
 
   <div class="summary">
     <b>一句话版本</b>
-    <p>罗经没有服务器，不发起任何网络请求，不收集任何个人信息。你输入的生日、住址、问卦内容只存在于你自己的设备上，卸载应用即全部删除。我们没有能力获取，也没有途径获取。</p>
+    <p>罗经没有服务器，不发起任何网络请求，不收集、不上传可识别身份的个人信息。你输入的生日、住址、问卦内容只存在于你自己的设备上，卸载应用即全部删除。加速度与方向传感器数据只在本机实时计算，不存储、不上传。</p>
   </div>
 
   <section>
@@ -495,9 +495,11 @@ body,
       <thead><tr><th>权限</th><th>用途</th><th>是否必需</th></tr></thead>
       <tbody>
         <tr><td>方向传感器</td><td>「空间」模块读取真实方位角，用于罗盘对准</td><td>可拒绝，拒绝后该模块改用手动输入度数</td></tr>
+        <tr><td>加速度 / 陀螺仪传感器</td><td>仅在主动使用「摇一摇」或读取方位时使用，在本机识别摇动手势与姿态，不上传</td><td>可拒绝，拒绝后改用点击起卦或手动输入</td></tr>
         <tr><td>振动</td><td>卦象成立、指针到位时的触觉反馈</td><td>可拒绝，不影响功能</td></tr>
       </tbody>
     </table>
+    <p>加速度与方向传感器数据仅在本机实时处理，不存储、不共享、不上传；应用不会在你同意隐私说明前读取传感器。</p>
     <p>除此之外不申请任何权限：不申请存储权限（使用应用私有目录）、不申请通讯录、不申请相机、不申请麦克风、不申请后台定位。</p>
   </section>
 
@@ -527,7 +529,8 @@ body,
 
   <section>
     <h2><span class="n">09</span>本页与主站条款的关系</h2>
-    <p>罗经是 <a href="https://seaportcy.com/studios" target="_blank" rel="noopener" title="Seaportcy Studios 官网">Seaportcy Studios</a>（以下称「本工作室」）的独立产品。本工作室是本应用的著作权人（组织）与运营主体。本页仅适用于罗经应用及其下载页。</p>
+    <p>罗经是 <a href="https://seaportcy.com/studios" target="_blank" rel="noopener" title="SeaportcyStudios 官网">SeaportcyStudios</a> 的独立产品。SeaportcyStudios 是 Seaportcy 下属工作室；本应用的运营与责任主体为 Seaportcy（世舶司（东莞）科技有限公司）。本页仅适用于罗经应用及其下载页。</p>
+    
     <p>若你要了解 Seaportcy 官方网站（seaportcy.com）的信息处理方式，请参阅该站的<a href="https://seaportcy.com/privacy-policy" target="_blank" rel="noopener">隐私条款</a>——两者的适用范围不同，请勿混用。</p>
   </section>
 
@@ -540,7 +543,7 @@ body,
   <section>
     <h2><span class="n">11</span>联系我们</h2>
     <p>隐私相关问题请发至：<a href="mailto:seaportcystudios@qq.com">seaportcystudios@qq.com</a></p>
-    <p>开发与运营主体：<a href="https://seaportcy.com/studios" target="_blank" rel="noopener" title="Seaportcy Studios 官网">Seaportcy Studios</a>（本工作室）<br>我们将在 15 个工作日内回复。</p>
+    <p>开发与运营主体：<a href="https://seaportcy.com/studios" target="_blank" rel="noopener" title="SeaportcyStudios 官网">SeaportcyStudios</a>（Seaportcy 下属工作室）<br>责任主体：世舶司（东莞）科技有限公司<br>我们将在 15 个工作日内回复。</p>
   </section>
 
 </main>
@@ -561,7 +564,7 @@ body,
           <div class="foot-tagline">把传统术数，做成可复现的推演</div>
         </div>
       </div>
-      <div class="foot-copy">© 2026 Seaportcy Studios</div>
+      <div class="foot-copy">© 2026 SeaportcyStudios</div>
     </div>
   </div>
   <div class="foot-sign">

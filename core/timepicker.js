@@ -1,4 +1,4 @@
-/*! © 2026 Seaportcy Studios.
+/*! © 2026 SeaportcyStudios.
  *  罗经 (Luojing) — Licensed under GNU AGPL-3.0-or-later.
  *  可自由使用、修改、分发（含商用），但必须保留版权、作者署名与许可证声明；
  *  修改版须显著标注修改并同样以 AGPL 开源。
@@ -8,7 +8,7 @@
 
 /*!
  * 罗经全量版 · 时间选择器
- * © 2026 Seaportcy Studios. All rights reserved.
+ * © 2026 SeaportcyStudios. All rights reserved.
  * ============================================================
  * 与日期选择器同构：触发器 + 双模式弹层（打字 / 滚轮）。
  * 复用 .dp-* 样式，只多两列滚轮（时 / 分）。

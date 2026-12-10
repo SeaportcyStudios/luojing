@@ -1,4 +1,4 @@
-/*! © 2026 Seaportcy Studios.
+/*! © 2026 SeaportcyStudios.
  *  罗经 (Luojing) — Licensed under GNU AGPL-3.0-or-later.
  *  可自由使用、修改、分发（含商用），但必须保留版权、作者署名与许可证声明；
  *  修改版须显著标注修改并同样以 AGPL 开源。
@@ -7,7 +7,7 @@
  */
 
 /*!
- * © 2026 Seaportcy Studios. All rights reserved.
+ * © 2026 SeaportcyStudios. All rights reserved.
  * 罗经全量版 · 手机罗盘
  * ============================================================
  * 两条路径：
@@ -174,20 +174,25 @@
   }
 
   function start(cb, onFail) {
+    /* 隐私说明未同意前绝不启动任何传感器 */
+    if (window.__luojingPrivacyConsent === false) {
+      if (onFail) onFail('请先阅读并同意隐私说明');
+      return false;
+    }
     // 优先走 APK 原生桥
     if (nativeAvailable()) {
       listeners.push(cb);
       kickRetry();
       if (!startNative()) {
         listeners.pop();
-        if (onFail) onFail('原生罗盘启动失败');
+        if (onFail) onFail('当前设备没有可用的方向传感器，请手动输入方位');
         return false;
       }
       return true;
     }
 
     if (!available) {
-      if (onFail) onFail('此浏览器不支持方向传感器');
+      if (onFail) onFail('当前设备没有可用的方向传感器，请手动输入方位');
       return false;
     }
     /* 首点即有值：最近 8 秒内的读数直接回放一次 */
@@ -233,21 +238,7 @@
 
   /* 开机预热：原生壳下先静默跑 6 秒，把首帧读数缓存下来。
      这样用户第一次点「用手机读向」能立刻回放一个值，不再"点了没反应"。 */
-  function autoWarmup() {
-    if (!nativeAvailable()) return;
-    var noop = function () {};
-    try {
-      start(noop);
-      setTimeout(function () {
-        try { stop(noop); } catch (e) {}
-      }, 6000);
-    } catch (e) {}
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', autoWarmup);
-  } else {
-    setTimeout(autoWarmup, 800);
-  }
+  /* 不再在启动时预热传感器：必须在用户同意隐私说明并主动使用读向功能后才启动 */
 
   window.Diting = window.Diting || {};
   window.Diting.compass = {

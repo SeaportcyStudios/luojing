@@ -1710,7 +1710,7 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
       <div class="m4"><span>运行</span><b>本地 · 离线</b></div>
     </div>
     <div class="s1-type" id="s1type">
-      <div class="kicker">Seaportcy Studios</div>
+      <div class="kicker">SeaportcyStudios</div>
       <h1>罗经</h1>
       <p class="lead">把传统术数，做成可复现的推演</p>
     </div>
@@ -1814,7 +1814,9 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
         <p>所以罗经不替人下结论，只把依据、分歧和把握摆出来。文化不是供在博物馆里的展品，它需要在真实使用中活下去，也需要愿意学、愿意用、愿意改的人继续把它传下去。</p>
         <p class="about-quote">开源不是把代码送人，是把一门传统交还给能且愿意继续使用它的人。</p>
         <div class="about-meta">
-          <div><span>开发</span><b><a href="https://seaportcy.com/studios" target="_blank" rel="noopener" title="Seaportcy Studios 官网">Seaportcy Studios</a></b></div>
+          <div><span>开发</span><b><a href="https://seaportcy.com/studios" target="_blank" rel="noopener" title="SeaportcyStudios 官网">SeaportcyStudios</a></b></div>
+      <div><span>主体</span><b>SeaportcyStudios · Seaportcy 旗下工作室</b></div>
+      <div><span>责任主体</span><b>世舶司（东莞）科技有限公司</b></div>
           <div><span>许可</span><b>AGPL-3.0</b></div>
           <div><span>技术栈</span><b>零依赖 · 纯前端</b></div>
           <div><span>数据</span><b>全本地 · 无网络</b></div>
@@ -1878,7 +1880,7 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
                 <span>APK · <em data-apk-size>2.61 MB</em> · 8.0 及以上</span>
               </div>
             </div>
-            <a class="dl-main" id="apkDirect" href="downloads/luojing-V1.29.120.apk" download>
+            <a class="dl-main" id="apkDirect" href="downloads/luojing-V1.29.131.apk" download>
               直接下载
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6"/></svg>
             </a>
@@ -1906,7 +1908,7 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
                 <span>HAP · <em data-hap-size>0.62 MB</em> · 5.0 及以上</span>
               </div>
             </div>
-            <a class="dl-main" id="hapDirect" href="downloads/luojing-V1.29.120.hap" download>
+            <a class="dl-main" id="hapDirect" href="downloads/luojing-V1.29.131.hap" download>
               直接下载
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6"/></svg>
             </a>
@@ -1982,7 +1984,7 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
           <div class="foot-tagline">把传统术数，做成可复现的推演</div>
         </div>
       </div>
-      <div class="foot-copy">© 2026 Seaportcy Studios</div>
+      <div class="foot-copy">© 2026 SeaportcyStudios</div>
     </div>
 
     <nav class="foot-nav">
@@ -2551,6 +2553,8 @@ const clock = new THREE.Clock();
 /* 鼠标视差：整个盘随光标轻微倾斜，所有屏幕通用 */
 let tiltX = 0, tiltY = 0, tiltTX = 0, tiltTY = 0;
 window.addEventListener('pointermove', function (e) {
+  /* 移动端背景不跟随手指/触摸，纯自动运动；桌面保留鼠标视差 */
+  if (window.innerWidth <= 768) return;
   tiltTX = (e.clientX / innerWidth - 0.5) * 2;
   tiltTY = (e.clientY / innerHeight - 0.5) * 2;
 }, { passive: true });
@@ -2673,31 +2677,29 @@ function onChapterChange(idx, el) {
   window.updateTouchActions();
 
   if (el === s2) {
-    // 盘面推到左侧，右半边留给文字
-    var camShift = 0;
-    // 盘缩小居中，左右各留出文字位
-    // 手机：相机抬高拉远，盘缩到上半屏
-    camTarget.set(0, innerWidth < 769 ? 11.0 : 11.4, innerWidth < 769 ? 4.8 : 5.2);
     mode = 'dial';
     if (isMobileView()) {
+      /* 移动端背景位置只由滚动高度驱动，这里不写 camTarget，避免 IO 与滚动互相抢目标 */
       stopDialAuto();
       showDial(window.__luojingCarouselIndex || 0);
-      updateMobileCamera();
     } else {
+      camTarget.set(0, 11.4, 5.2);
       startDialAuto();
     }
     return;
   }
-  stopDialAuto();
 
-  if (el === s1) { mode = 'assemble'; camTarget.set(0, 5.2, 9.2); }
-  else if (el === s3) { mode = 'collapse'; camTarget.set(0, 4.2, 9.6); }
-  else {
-    mode = 'quiet';
-    // 盘心偏左，右侧留给卡片
-    camTarget.set(innerWidth < 769 ? 0 : -2.4, 10.2, 6.0);
+  stopDialAuto();
+  if (el === s1) mode = 'assemble';
+  else if (el === s3) mode = 'collapse';
+  else mode = 'quiet';
+
+  /* 桌面仍按章节切换机位；移动端由 updateMobileCamera 连续插值 */
+  if (!isMobileView()) {
+    if (el === s1) camTarget.set(0, 5.2, 9.2);
+    else if (el === s3) camTarget.set(0, 4.2, 9.6);
+    else camTarget.set(-2.4, 10.2, 6.0);
   }
-  if (isMobileView()) updateMobileCamera();
 }
 
 /* ---------- 相机缓动 ---------- */
@@ -2706,37 +2708,57 @@ const camNow = new THREE.Vector3(0, 5.2, 9.2);
 window.__luojingCam = function () { return { x: camera.position.x, y: camera.position.y, z: camera.position.z, tx: camTarget.x, ty: camTarget.y, tz: camTarget.z }; };
 let mode = 'assemble';
 
-/* 移动端：按滚动高度在板块之间连续插值罗盘姿态，避免板块切换硬切 */
+/* 移动端：只由滚动高度连续驱动背景；预计算章节中心，滚动时不做 DOM 测量 */
+var MOBILE_CAM = {
+  s1: new THREE.Vector3(0, 5.2, 9.2),
+  s2: new THREE.Vector3(0, 11.0, 4.8),
+  s3: new THREE.Vector3(0, 4.2, 9.6),
+  q1: new THREE.Vector3(0, 9.6, 6.2),
+  q2: new THREE.Vector3(-1.6, 9.8, 6.0),
+  q3: new THREE.Vector3(1.6, 9.4, 6.4),
+  q4: new THREE.Vector3(0, 8.8, 6.8)
+};
 function mobileCamFor(el) {
-  if (!el) return new THREE.Vector3(0, 9.8, 6.0);
-  if (el.id === 's1') return new THREE.Vector3(0, 5.2, 9.2);
-  if (el.id === 's2') return new THREE.Vector3(0, 11.0, 4.8);
-  if (el.id === 's3') return new THREE.Vector3(0, 4.2, 9.6);
-  if (el.id === 'q1') return new THREE.Vector3(0, 9.6, 6.2);
-  if (el.id === 'q2') return new THREE.Vector3(-1.6, 9.8, 6.0);
-  if (el.id === 'q3') return new THREE.Vector3(1.6, 9.4, 6.4);
-  return new THREE.Vector3(0, 8.8, 6.8);
+  return (el && MOBILE_CAM[el.id]) || new THREE.Vector3(0, 9.8, 6.0);
+}
+var mobilePts = [];
+function measureMobileSections() {
+  if (!isMobileView()) { mobilePts = []; return; }
+  mobilePts = allCh.map(function (el) {
+    return { c: el.offsetTop + el.offsetHeight / 2, v: mobileCamFor(el) };
+  });
 }
 function updateMobileCamera() {
   if (!isMobileView()) return;
+  if (!mobilePts.length || mobilePts.length !== allCh.length) measureMobileSections();
+  if (!mobilePts.length) return;
   var mid = window.scrollY + window.innerHeight / 2;
-  var pts = allCh.map(function (el) {
-    return { c: el.offsetTop + el.offsetHeight / 2, v: mobileCamFor(el) };
-  });
-  if (!pts.length) return;
-  if (mid <= pts[0].c) { camTarget.copy(pts[0].v); return; }
-  if (mid >= pts[pts.length - 1].c) { camTarget.copy(pts[pts.length - 1].v); return; }
-  for (var i = 0; i < pts.length - 1; i++) {
-    if (mid >= pts[i].c && mid <= pts[i + 1].c) {
-      var t = (mid - pts[i].c) / Math.max(1, pts[i + 1].c - pts[i].c);
-      /* 平滑起止，板块中心之间不再硬切 */
+  if (mid <= mobilePts[0].c) { camTarget.copy(mobilePts[0].v); return; }
+  if (mid >= mobilePts[mobilePts.length - 1].c) { camTarget.copy(mobilePts[mobilePts.length - 1].v); return; }
+  for (var i = 0; i < mobilePts.length - 1; i++) {
+    if (mid >= mobilePts[i].c && mid <= mobilePts[i + 1].c) {
+      var t = (mid - mobilePts[i].c) / Math.max(1, mobilePts[i + 1].c - mobilePts[i].c);
       t = t * t * (3 - 2 * t);
-      camTarget.copy(pts[i].v).lerp(pts[i + 1].v, t);
+      camTarget.copy(mobilePts[i].v).lerp(mobilePts[i + 1].v, t);
       return;
     }
   }
 }
 window.__luojingUpdateCamera = updateMobileCamera;
+measureMobileSections();
+updateMobileCamera();
+window.addEventListener('load', function () {
+  if (!isMobileView()) return;
+  measureMobileSections();
+  updateMobileCamera();
+});
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(function () {
+    if (!isMobileView()) return;
+    measureMobileSections();
+    updateMobileCamera();
+  });
+}
 
 /* ---------- 首屏盘面组装：只播一次 ---------- */
 let assembleStart = 0;
@@ -2755,7 +2777,7 @@ function tick() {
   const t = clock.getElapsedTime();
 
   /* 相机缓动接近目标 */
-  camNow.lerp(camTarget, isMobileView() ? 0.09 : 0.045);
+  camNow.lerp(camTarget, isMobileView() ? 0.12 : 0.045);
   camera.position.copy(camNow);
   // 视线跟随相机横向偏移，让盘面保持正圆不歪
   camera.lookAt(camNow.x, 0, 0);
@@ -2824,12 +2846,19 @@ function tick() {
   /* 画布常驻：罗盘就是整页的底 */
 
 
-  /* 鼠标倾斜：缓动逼近光标，作用在整组盘上 */
-  tiltX += (tiltTX - tiltX) * 0.055;
-  tiltY += (tiltTY - tiltY) * 0.055;
-  discs.rotation.x = tiltY * 0.16;
-  discs.rotation.z = -tiltX * 0.10;
-  needle.rotation.x = tiltY * 0.16;
+  /* 桌面鼠标倾斜；移动端取消交互，只保留自转/自动动作 */
+  if (!isMobileView()) {
+    tiltX += (tiltTX - tiltX) * 0.055;
+    tiltY += (tiltTY - tiltY) * 0.055;
+    discs.rotation.x = tiltY * 0.16;
+    discs.rotation.z = -tiltX * 0.10;
+    needle.rotation.x = tiltY * 0.16;
+  } else {
+    tiltX = 0; tiltY = 0;
+    discs.rotation.x = 0;
+    discs.rotation.z = 0;
+    needle.rotation.x = 0;
+  }
 
   /* 盘面自转 */
   discTick.rotation.z = t * 0.05;
@@ -2848,6 +2877,10 @@ addEventListener('resize', function () {
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight, false);
+    if (isMobileView()) {
+      measureMobileSections();
+      updateMobileCamera();
+    }
   }, 180);
 });
 </script>
@@ -2868,6 +2901,8 @@ addEventListener('resize', function () {
     active.style.setProperty('--gy', (((lastEvt.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
   }
   document.addEventListener('pointermove', function (e) {
+    /* 移动端不做卡片光晕跟随，减少触摸滚动时的无用布局读取 */
+    if (window.innerWidth <= 768) return;
     var hit = null;
     for (var i = 0; i < panels.length; i++) {
       var r = panels[i].getBoundingClientRect();
@@ -2943,9 +2978,9 @@ addEventListener('resize', function () {
    与 landing/VERSION.md 的清单对应。 */
 (function () {
   var BUILD = {
-    version: 'v1.29.120',
-    apkSize: '3.72 MB',
-    hapSize: '2.22 MB'
+    version: 'v1.29.131',
+    apkSize: '3.73 MB',
+    hapSize: '2.29 MB'
   };
 
   document.querySelectorAll('[data-ver]').forEach(function (el) {
@@ -3162,7 +3197,7 @@ e.preventDefault(); step(1);
   var dialRaf = null;
   window.addEventListener('scroll', function () {
     if (!isMobileView() || dialRaf) return;
-    dialRaf = requestAnimationFrame(function () { dialRaf = null; updateDialFromScroll(); updateMobileCamera(); });
+    dialRaf = requestAnimationFrame(function () { dialRaf = null; updateDialFromScroll(); if (window.__luojingUpdateCamera) window.__luojingUpdateCamera(); });
   }, { passive: true });
   window.addEventListener('resize', function () {
     if (isMobileView()) updateDialFromScroll();

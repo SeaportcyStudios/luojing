@@ -6,7 +6,7 @@
  * 各模块把用到的规则 id 传给 Diting.prov.render()，结果卡底部
  * 会列出这次判断的完整来源链，分享/导出时一起带走。
  *
- * © 2026 Seaportcy Studios. All Rights Reserved.
+ * © 2026 SeaportcyStudios. All Rights Reserved.
  */
 (function () {
   'use strict';

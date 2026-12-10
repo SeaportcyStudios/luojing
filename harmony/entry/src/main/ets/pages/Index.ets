@@ -20,10 +20,19 @@ const TAG = 'Luojing';
 class SensorBridge {
   private onStart: () => void;
   private onStop: () => void;
+  private onStartMotion: () => void;
+  private onStopMotion: () => void;
 
-  constructor(onStart: () => void, onStop: () => void) {
+  constructor(
+    onStart: () => void,
+    onStop: () => void,
+    onStartMotion: () => void,
+    onStopMotion: () => void
+  ) {
     this.onStart = onStart;
     this.onStop = onStop;
+    this.onStartMotion = onStartMotion;
+    this.onStopMotion = onStopMotion;
   }
 
   start(): void {
@@ -32,6 +41,14 @@ class SensorBridge {
 
   stop(): void {
     this.onStop();
+  }
+
+  startMotion(): void {
+    this.onStartMotion();
+  }
+
+  stopMotion(): void {
+    this.onStopMotion();
   }
 }
 
@@ -84,13 +101,20 @@ class HapticsApi {
 struct Index {
   private controller: webview.WebviewController = new webview.WebviewController();
   private sensorOn: boolean = false;
+  private motionOn: boolean = false;
   private lastEmit: number = 0;
   private lastMotionEmit: number = 0;
   private bridge: SensorBridge = new SensorBridge(
     () => this.startCompass(),
-    () => this.stopCompass()
+    () => this.stopCompass(),
+    () => this.startMotion(),
+    () => this.stopMotion()
   );
   private abilityCtx: common.UIAbilityContext | null = null;
+  private bgHandler: () => void = () => {
+    this.stopCompass();
+    this.stopMotion();
+  };
   private shellApi: ShellApi = new ShellApi(
     () => this.finishApp(),
     (base64: string, name: string): boolean => this.shareImageBase64(base64, name)
@@ -114,6 +138,13 @@ struct Index {
       }
     }
     hilog.info(DOMAIN, TAG, 'aboutToAppear ctx=' + (this.abilityCtx ? 'ok' : 'null'));
+    if (this.abilityCtx) {
+      try {
+        this.abilityCtx.eventHub.on('luojing:background', this.bgHandler);
+      } catch (e) {
+        hilog.warn(DOMAIN, TAG, 'subscribe background failed');
+      }
+    }
     /* 键盘高度上报：网页侧 pandas/日期选择器据此平滑抬起，避免被键盘遮住。
        鸿蒙这里是"区域变化"回调（非逐帧），网页用 __imeSmooth 自己做补间。 */
     if (this.abilityCtx) {
@@ -230,7 +261,7 @@ struct Index {
   private registerBridges(): void {
     try {
       this.controller.registerJavaScriptProxy(
-        this.bridge, 'HarmonySensor', ['start', 'stop']
+        this.bridge, 'HarmonySensor', ['start', 'stop', 'startMotion', 'stopMotion']
       );
       this.controller.registerJavaScriptProxy(
         this.shellApi,
@@ -251,7 +282,7 @@ struct Index {
     }
   }
 
-  /** 开始读向：12Hz 节流后把角度推给网页 */
+  /** 开始读向：12Hz 节流后把角度推给网页。仅方向传感器，不启动加速度计。 */
   private startCompass(): void {
     if (this.sensorOn) {
       return;
@@ -288,29 +319,36 @@ struct Index {
           hilog.warn(DOMAIN, TAG, 'runJavaScript failed');
         }
       }, { interval: 50000000 });   // 50ms
-
-      // 加速度计：摇一摇检测用（m/s²）
-      try {
-        sensor.on(sensor.SensorId.ACCELEROMETER, (data: sensor.AccelerometerResponse) => {
-          const now = Date.now();
-          if (now - this.lastMotionEmit < 60) {
-            return;
-          }
-          this.lastMotionEmit = now;
-          try {
-            this.controller.runJavaScript(
-              `window.__onMotion && window.__onMotion(${data.x},${data.y},${data.z});`
-            );
-          } catch (e) {
-          }
-        }, { interval: 40000000 });   // 40ms
-      } catch (err) {
-        hilog.warn(DOMAIN, TAG, 'accelerometer unavailable');
-      }
     } catch (err) {
       const e = err as BusinessError;
-      hilog.error(DOMAIN, TAG, 'sensor.on failed: %{public}s', e.message);
+      hilog.error(DOMAIN, TAG, 'orientation sensor.on failed: %{public}s', e.message);
       this.sensorOn = false;
+    }
+  }
+
+  /** 摇一摇专用的加速度计；与罗盘方向传感器分开，避免后台占用 */
+  private startMotion(): void {
+    if (this.motionOn) {
+      return;
+    }
+    this.motionOn = true;
+    try {
+      sensor.on(sensor.SensorId.ACCELEROMETER, (data: sensor.AccelerometerResponse) => {
+        const now = Date.now();
+        if (now - this.lastMotionEmit < 60) {
+          return;
+        }
+        this.lastMotionEmit = now;
+        try {
+          this.controller.runJavaScript(
+            `window.__onMotion && window.__onMotion(${data.x},${data.y},${data.z});`
+          );
+        } catch (e) {
+        }
+      }, { interval: 40000000 });   // 40ms
+    } catch (err) {
+      hilog.warn(DOMAIN, TAG, 'accelerometer unavailable');
+      this.motionOn = false;
     }
   }
 
@@ -322,12 +360,35 @@ struct Index {
     try {
       sensor.off(sensor.SensorId.ORIENTATION);
     } catch (err) {
-      hilog.warn(DOMAIN, TAG, 'sensor.off failed');
+      hilog.warn(DOMAIN, TAG, 'orientation sensor.off failed');
+    }
+  }
+
+  private stopMotion(): void {
+    if (!this.motionOn) {
+      return;
+    }
+    this.motionOn = false;
+    try {
+      sensor.off(sensor.SensorId.ACCELEROMETER);
+    } catch (err) {
+      hilog.warn(DOMAIN, TAG, 'accelerometer sensor.off failed');
     }
   }
 
   aboutToDisappear(): void {
     this.stopCompass();
+    this.stopMotion();
+    try {
+      if (this.abilityCtx) {
+        this.abilityCtx.eventHub.off('luojing:background', this.bgHandler);
+      }
+    } catch (e) {}
+  }
+
+  onPageHide(): void {
+    this.stopCompass();
+    this.stopMotion();
   }
 
   /** 按毫秒数组播放震动（偶数位震动、奇数位间隔），与 Web Vibration API 一致 */

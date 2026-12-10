@@ -9,7 +9,7 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.luojing.app"
+        applicationId = "com.luojing.android"
         minSdk = 24
         targetSdk = 34
         // 版本号由 build/build.js 写入 .build-info.json，再经 build-apk.ps1 传入

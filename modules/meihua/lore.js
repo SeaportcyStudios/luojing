@@ -1,6 +1,6 @@
 /*!
  * 罗经全量版 · 梅花易数知识库
- * © 2026 Seaportcy Studios. All rights reserved.
+ * © 2026 SeaportcyStudios. All rights reserved.
  * ============================================================
  * 梅花的套用点在两处：
  *   1. 八卦只给一句卦德（乾=刚健），不管问什么事

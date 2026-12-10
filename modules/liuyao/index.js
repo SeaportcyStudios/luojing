@@ -1,4 +1,4 @@
-/*! © 2026 Seaportcy Studios.
+/*! © 2026 SeaportcyStudios.
  *  罗经 (Luojing) — Licensed under GNU AGPL-3.0-or-later.
  *  可自由使用、修改、分发（含商用），但必须保留版权、作者署名与许可证声明；
  *  修改版须显著标注修改并同样以 AGPL 开源。
@@ -7,7 +7,7 @@
  */
 
 /*!
- * © 2026 Seaportcy Studios. All rights reserved.
+ * © 2026 SeaportcyStudios. All rights reserved.
  * 模块 · 六爻（纳甲筮法）
  * ============================================================
  * 内容：摇卦 → 定卦宫 → 世应 → 纳甲 → 六亲 → 六神 → 动爻变卦

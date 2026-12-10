@@ -1,4 +1,4 @@
-/*! © 2026 Seaportcy Studios.
+/*! © 2026 SeaportcyStudios.
  *  罗经 (Luojing) — Licensed under GNU AGPL-3.0-or-later.
  *  可自由使用、修改、分发（含商用），但必须保留版权、作者署名与许可证声明；
  *  修改版须显著标注修改并同样以 AGPL 开源。
@@ -50,6 +50,27 @@
   var layer, guide, guideTilt, stageEl, wrapEl, cardEl, readBtn;
   var frontMain, frontFoot, backBody, exitBtn;
   var open = false;
+
+  /* 摇一摇需要加速度计；只在摇一摇开启时启动，关闭/后台立即停止 */
+  function startMotionSensor() {
+    if (window.__luojingPrivacyConsent === false) return;
+    try {
+      if (window.HarmonySensor && typeof window.HarmonySensor.startMotion === 'function') {
+        window.HarmonySensor.startMotion();
+      } else if (window.AndroidSensor && typeof window.AndroidSensor.start === 'function') {
+        window.AndroidSensor.start();
+      }
+    } catch (e) {}
+  }
+  function stopMotionSensor() {
+    try {
+      if (window.HarmonySensor && typeof window.HarmonySensor.stopMotion === 'function') {
+        window.HarmonySensor.stopMotion();
+      } else if (window.AndroidSensor && typeof window.AndroidSensor.stop === 'function') {
+        window.AndroidSensor.stop();
+      }
+    } catch (e) {}
+  }
   var phase = 'idle';
   var opts = null;
   var impulses = [];
@@ -659,6 +680,7 @@
     impulses = [];
     phase = 'guide';
     open = true;
+    startMotionSensor();
     clearTilt();
     frontMain.innerHTML = '';
     frontFoot.innerHTML = '';
@@ -888,6 +910,7 @@
   function close() {
     if (!open) return;
     open = false;
+    stopMotionSensor();
     phase = 'idle';
     dragCard = null;
     swipe = null;

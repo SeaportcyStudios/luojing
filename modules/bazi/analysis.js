@@ -1,5 +1,5 @@
 /*!
- * © 2026 Seaportcy Studios. All rights reserved.
+ * © 2026 SeaportcyStudios. All rights reserved.
  * 罗经 · 八字命局分析引擎
  * ============================================================
  * 这一层做的是 index.js 没做的事：判断。

@@ -1,4 +1,4 @@
-/*! © 2026 Seaportcy Studios.
+/*! © 2026 SeaportcyStudios.
  *  罗经 (Luojing) — Licensed under GNU AGPL-3.0-or-later.
  *  可自由使用、修改、分发（含商用），但必须保留版权、作者署名与许可证声明；
  *  修改版须显著标注修改并同样以 AGPL 开源。
@@ -8,7 +8,7 @@
 
 /*!
  * 罗经全量版 · 下拉选择器
- * © 2026 Seaportcy Studios. All rights reserved.
+ * © 2026 SeaportcyStudios. All rights reserved.
  * ============================================================
  * 替代原生 <select>：选项少时列表比系统滚轮更快。
  * 原生 select 隐藏，值写回并派发 change，模块代码不动。

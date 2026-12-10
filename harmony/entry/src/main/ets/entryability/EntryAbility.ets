@@ -22,6 +22,15 @@ export default class EntryAbility extends UIAbility {
       win.setWindowLayoutFullScreen(true).catch((err: Error) => {
         hilog.warn(DOMAIN, TAG, 'setWindowLayoutFullScreen failed: %{public}s', err.message);
       });
+      // 深色背景使用浅色状态栏/导航栏图标，保证状态栏信息对比度
+      win.setWindowSystemBarProperties({
+        statusBarColor: '#0C0A08',
+        statusBarContentColor: '#F5F1EA',
+        navigationBarColor: '#0C0A08',
+        navigationBarContentColor: '#F5F1EA'
+      }).catch((err: Error) => {
+        hilog.warn(DOMAIN, TAG, 'setWindowSystemBarProperties failed: %{public}s', err.message);
+      });
     });
 
     windowStage.loadContent('pages/Index', (err) => {
@@ -43,5 +52,10 @@ export default class EntryAbility extends UIAbility {
 
   onBackground(): void {
     hilog.info(DOMAIN, TAG, 'Ability onBackground');
+    try {
+      this.context.eventHub.emit('luojing:background');
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'emit background failed');
+    }
   }
 }

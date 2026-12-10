@@ -1,5 +1,5 @@
 /*!
- * © 2026 Seaportcy Studios. All rights reserved.
+ * © 2026 SeaportcyStudios. All rights reserved.
  * 罗经盘 · 规则引擎 v0.1.0
  * ============================================================
  * 设计原则

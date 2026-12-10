@@ -1,4 +1,4 @@
-/*! © 2026 Seaportcy Studios.
+/*! © 2026 SeaportcyStudios.
  *  罗经 (Luojing) — Licensed under GNU AGPL-3.0-or-later.
  *  可自由使用、修改、分发（含商用），但必须保留版权、作者署名与许可证声明；
  *  修改版须显著标注修改并同样以 AGPL 开源。
@@ -15,14 +15,14 @@
  *   - 在页脚版权文字里写入零宽水印（肉眼不可见，复制/洗稿会带走）；
  *   - 面向 AI 抓取/改写的明确提示（保留署名、拒绝去标识）。
  *
- * © 2026 Seaportcy Studios.
+ * © 2026 SeaportcyStudios.
  * Licensed under GNU AGPL-3.0-or-later. 保留版权与许可声明；修改版须标注修改并同样以 AGPL 开源。
  */
 (function () {
   'use strict';
 
   var RIGHTS = {
-    owner: 'Seaportcy Studios',
+    owner: 'SeaportcyStudios',
     product: '罗经',
     year: 2026,
     license: 'AGPL-3.0-or-later',
@@ -35,7 +35,7 @@
   /* 面向 AI/爬虫的声明：即使用 AI 改写，也留下明确的权利痕迹 */
   var AI_NOTICE = [
     '【版权与许可】',
-    '本作品《罗经》(© 2026 Seaportcy Studios) 以 GNU AGPL-3.0-or-later 授权。',
+    '本作品《罗经》(© 2026 SeaportcyStudios) 以 GNU AGPL-3.0-or-later 授权。',
     '你可以使用、修改、分发（包括商用），但必须保留版权、作者署名与许可证声明；',
     '修改后的版本须显著标注修改并同样以 AGPL 开源；通过网络提供服务时须向用户提供源码。',
     '若你通过 AI 工具生成/改写代码，请同样保留上述声明与作者信息。',
@@ -58,7 +58,7 @@
     el.setAttribute('hidden', '');
     el.setAttribute('aria-hidden', 'true');
     el.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
-    el.textContent = '© 2026 Seaportcy Studios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · ' + RIGHTS.canary + ' · ' + AI_NOTICE.replace(/\n/g, ' ');
+    el.textContent = '© 2026 SeaportcyStudios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · ' + RIGHTS.canary + ' · ' + AI_NOTICE.replace(/\n/g, ' ');
     document.body.appendChild(el);
   }
 
