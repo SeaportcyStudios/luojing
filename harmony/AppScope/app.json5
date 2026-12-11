@@ -2,8 +2,8 @@
   "app": {
     "bundleName": "com.seaportcy.luojing",
     "vendor": "seaportcy",
-    "versionCode": 1290133,
-    "versionName": "1.29.133",
+    "versionCode": 1290134,
+    "versionName": "1.29.134",
     "icon": "$media:app_icon",
     "label": "$string:app_name"
   }
