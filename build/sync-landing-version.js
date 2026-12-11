@@ -17,7 +17,11 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const LANDING = path.join(ROOT, 'landing', 'index.html');
+const LANDINGS = [
+  path.join(ROOT, 'landing', 'index.html'),
+  path.join(ROOT, 'landing', 'dist', 'luojing-en', 'index.html'),
+  path.join(ROOT, 'landing', 'dist', 'luojing-ja', 'index.html')
+];
 const INFO = path.join(ROOT, '.build-info.json');
 
 const mib = n => (n / 1024 / 1024).toFixed(2) + ' MB';
@@ -35,24 +39,36 @@ function syncLandingVersion() {
     }
   }
 
-  let html = fs.readFileSync(LANDING, 'utf8');
-  const blockRe = /var BUILD = \{\s*version: '([^']+)',\s*apkSize: '([^']+)',\s*hapSize: '([^']+)'\s*\};/;
-  const m = html.match(blockRe);
-  if (!m) throw new Error('landing/index.html 里找不到 BUILD 常量');
-
-  const next = {
-    version: info.version,
-    apkSize: apk ? mib(apk) : m[2],
-    hapSize: hap ? mib(hap) : m[3]
-  };
-
-  const replacement =
-    "var BUILD = {\n    version: '" + next.version + "',\n    apkSize: '" + next.apkSize + "',\n    hapSize: '" + next.hapSize + "'\n  };";
-
-  const changed = m[0] !== replacement;
-  if (changed) fs.writeFileSync(LANDING, html.replace(blockRe, replacement), 'utf8');
-
-  return { changed, from: m[1], to: next.version, apkSize: next.apkSize, hapSize: next.hapSize };
+  let result = { changed: false, from: '', to: info.version, apkSize: '', hapSize: '' };
+  for (const landing of LANDINGS) {
+    if (!fs.existsSync(landing)) continue;
+    let html = fs.readFileSync(landing, 'utf8');
+    const blockRe = /var BUILD = \{\s*version: '([^']+)',\s*apkSize: '([^']+)',\s*hapSize: '([^']+)'\s*\};/;
+    const m = html.match(blockRe);
+    if (!m) continue;
+    const next = {
+      version: info.version,
+      apkSize: apk ? mib(apk) : m[2],
+      hapSize: hap ? mib(hap) : m[3]
+    };
+    const replacement =
+      "var BUILD = {\n    version: '" + next.version + "',\n    apkSize: '" + next.apkSize + "',\n    hapSize: '" + next.hapSize + "'\n  };";
+    let out = html.replace(blockRe, replacement);
+    /* 静态首屏版本号也同步，避免脚本执行前短暂显示旧版本 */
+    out = out.replace(/(data-ver>)(v?\d+\.\d+\.\d+)(<\/)/g, '$1' + next.version + '$3');
+    /* 下载文件名跟随版本 */
+    const versionTag = next.version.replace(/^v/, '');
+    out = out.replace(/luojing-[vV]\d+\.\d+\.\d+\.apk/g, 'luojing-V' + versionTag + '.apk');
+    out = out.replace(/luojing-[vV]\d+\.\d+\.\d+\.hap/g, 'luojing-V' + versionTag + '.hap');
+    if (out !== html) {
+      fs.writeFileSync(landing, out, 'utf8');
+      result.changed = true;
+    }
+    if (!result.from) result.from = m[1];
+    result.apkSize = next.apkSize;
+    result.hapSize = next.hapSize;
+  }
+  return result;
 }
 
 module.exports = { syncLandingVersion };

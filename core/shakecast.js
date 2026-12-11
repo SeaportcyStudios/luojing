@@ -580,7 +580,7 @@
     if ((!dragCard && !swipe) || !e.touches || !e.touches.length) return;
     /* 只要手势在进行中就阻止默认行为：否则"往下拉"会触发页面回弹/下拉刷新，
        浏览器直接 touchcancel 掉手势，表现就是"拖回原位后再也滑不动" */
-    if (e.cancelable) { try { e.preventDefault(); } catch (err) {} }
+    if (e.cancelable && !(inNativeShell() && swipe && swipe.edge)) { try { e.preventDefault(); } catch (err) {} }
     var t0 = e.touches[0];
     moveDrag(t0.clientX, t0.clientY);
   }
@@ -606,7 +606,13 @@
       cardEl.style.opacity = "";
     }
   }
+  function inNativeShell() {
+    return !!(window.AndroidSensor || window.HarmonySensor);
+  }
   function onEdgeStart(e) {
+    /* 原生壳的屏幕边缘返回由系统手势/onBackPress 处理，Web 层不能再抢，
+       否则 preventDefault 会把系统手势取消，表现就是“边缘返回没反应”。 */
+    if (inNativeShell()) { edgeSwipe = null; return; }
     if (!open || !e.touches || e.touches.length !== 1) { edgeSwipe = null; return; }
     var t = e.touches[0];
     var w = global.innerWidth;
@@ -615,6 +621,7 @@
     edgeSwipe = edge ? { id: t.identifier, x0: t.clientX, y0: t.clientY, edge: edge } : null;
   }
   function onEdgeMove(e) {
+    if (inNativeShell()) return;
     if (!edgeSwipe || !open || !e.touches) return;
     var t = null;
     for (var i = 0; i < e.touches.length; i++) {

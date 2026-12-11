@@ -3363,6 +3363,7 @@ details:focus-visible{
 .lg-modal .nav-mark {display:flex;align-items:center;gap:9px;font-family:"Poppins","Noto Sans SC",sans-serif;font-weight:600;font-size:14px;border:0;flex:none;white-space:nowrap}
 
 .lg-modal .nav-mark svg {width:19px;height:19px;flex:none}
+.lg-modal .nav-mark img {width:19px;height:19px;flex:none;border-radius:5px;object-fit:cover}
 
 .lg-modal .nav-back {
     font-size: 12.5px;
@@ -5448,11 +5449,7 @@ if (window.Diting && window.Diting.back) {
 <div class="lg-modal" id="lgModal" hidden>
   <nav class="nav" id="lgNav">
     <span class="nav-mark">
-      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <circle cx="16" cy="16" r="13" stroke="var(--gold)" stroke-width="1.1" opacity=".45"/>
-        <circle cx="16" cy="16" r="8" stroke="var(--gold)" stroke-width="1.1" opacity=".75"/>
-        <path d="M16 9.5 L18 16 L16 22.5 L14 16 Z" fill="var(--gold)"/>
-      </svg>
+      <img class="nav-icon" src="data:image/png;base64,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" alt="" width="19" height="19">
       罗经
     </span>
     <div class="lg-tabs" id="lgTabs">
@@ -5887,8 +5884,6 @@ if (window.Diting && window.Diting.back) {
     <h2 id="about-info"><span class="n">05</span>信息</h2>
     <div class="about-meta">
       <div><span>开发</span><b><a href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a></b></div>
-      <div><span>主体</span><b>SeaportcyStudios · Seaportcy 旗下工作室</b></div>
-      <div><span>责任主体</span><b>Seaportcy（世舶司（东莞）科技有限公司）</b></div>
       <div><span>许可</span><b>AGPL-3.0</b></div>
       <div><span>技术栈</span><b>零依赖 · 纯前端</b></div>
       <div><span>版本</span><b>__VERSION__</b></div>
