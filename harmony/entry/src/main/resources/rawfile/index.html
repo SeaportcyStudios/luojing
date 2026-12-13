@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build feab9e366ee40294 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
+<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build 607f9e15912c72f8 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0C0A08">
@@ -17,8 +17,8 @@
 <meta name="rights" content="Licensed under GNU AGPL-3.0-or-later. Retain copyright, attribution and license notices; modified versions must be marked and licensed under AGPL.">
 <meta name="license" content="GNU AGPL-3.0-or-later">
 <meta name="commercial-license" content="Closed-source commercial use requires a license from SeaportcyStudios: https://seaportcy.com/studios">
-<meta name="generator" content="Luojing v1.29.141 (2026-12-13T08:36:49.702Z)">
-<meta name="spc-build-id" content="feab9e366ee40294">
+<meta name="generator" content="Luojing v1.29.142 (2026-12-13T08:52:41.688Z)">
+<meta name="spc-build-id" content="607f9e15912c72f8">
 <style>
 /* ============================================================
    罗经 · 全量版
@@ -2398,6 +2398,9 @@ body.shake-open .foot,
 body.shake-open .insight,
 body.shake-open .insight-fab{visibility:hidden}
 
+.sc-edge{position:absolute;top:0;bottom:0;width:22px;z-index:6;touch-action:none;background:transparent}
+.sc-edge-l{left:0}
+.sc-edge-r{right:0}
 .sc-layer{
   position:fixed;inset:0;z-index:80;
   perspective:1100px;perspective-origin:50% 48%;
@@ -4659,9 +4662,9 @@ body.privacy-await .viewport{visibility:hidden}
 </style>
 </head>
 <body class="splashing">
-<div id="spc-rights-static" hidden aria-hidden="true" data-build="feab9e366ee40294"
+<div id="spc-rights-static" hidden aria-hidden="true" data-build="607f9e15912c72f8"
      style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none">
-© 2026 SeaportcyStudios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build feab9e366ee40294/ / v1.29.141 / 2026-12-13T08:36:49.702Z
+© 2026 SeaportcyStudios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build 607f9e15912c72f8/ / v1.29.142 / 2026-12-13T08:52:41.688Z
 </div>
 <div class="glow"></div>
 <div class="ridge"></div>
@@ -4725,7 +4728,7 @@ body.privacy-await .viewport{visibility:hidden}
   <p class="foot-credit">
     © 2026
     <a class="credit-link" href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a>
-    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-13T08:36:49.702Z）">v1.29.141</button>
+    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-13T08:52:41.688Z）">v1.29.142</button>
   </p>
 </footer>
 </div><!-- /.viewport -->
@@ -18903,6 +18906,16 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
     document.body.appendChild(layer);
 
+    /* 阅读态正文可滚动时，滚动容器可能把边缘手势吃掉。
+       在左右边缘放独立触摸条，只负责边缘返回，确保滚动后仍能命中。 */
+    ['l', 'r'].forEach(function (side) {
+      var strip = document.createElement('div');
+      strip.className = 'sc-edge sc-edge-' + side;
+      strip.setAttribute('aria-hidden', 'true');
+      layer.appendChild(strip);
+      bindEdgeStrip(strip, side);
+    });
+
     /* 原生壳（APK/HAP）标记：全局按 App 惯例禁选中 */
     try {
       if (window.AndroidSensor || window.HarmonySensor) document.body.classList.add('is-app');
@@ -19362,6 +19375,32 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     if (phase === 'back') { flipToFront(); return; }
     if (phase === 'result') { dismissFromDrag(0); return; }
     close();
+  }
+  function bindEdgeStrip(strip, side) {
+    var start = null;
+    strip.addEventListener('touchstart', function (e) {
+      if (!open || !e.touches || e.touches.length !== 1) { start = null; return; }
+      var t = e.touches[0];
+      start = { x: t.clientX, y: t.clientY, id: t.identifier };
+    }, { passive: true });
+    strip.addEventListener('touchmove', function (e) {
+      if (!open || !start || !e.touches) return;
+      var t = null;
+      for (var i = 0; i < e.touches.length; i++) {
+        if (e.touches[i].identifier === start.id) { t = e.touches[i]; break; }
+      }
+      if (!t) return;
+      var dx = t.clientX - start.x;
+      var dy = t.clientY - start.y;
+      var toward = side === 'l' ? dx : -dx;
+      if (toward > 28 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        start = null;
+        if (e.cancelable) { try { e.preventDefault(); } catch (err) {} }
+        edgeBackAction();
+      }
+    }, { passive: false });
+    strip.addEventListener('touchend', function () { start = null; }, { passive: true });
+    strip.addEventListener('touchcancel', function () { start = null; }, { passive: true });
   }
   function onEdgeStart(e) {
     if (!open || !e.touches || e.touches.length !== 1) { edgeSwipe = null; return; }
@@ -30571,7 +30610,7 @@ if (window.Diting && window.Diting.back) {
       <div><span>开发</span><b><a href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a></b></div>
       <div><span>许可</span><b>AGPL-3.0</b></div>
       <div><span>技术栈</span><b>零依赖 · 纯前端</b></div>
-      <div><span>版本</span><b>v1.29.141</b></div>
+      <div><span>版本</span><b>v1.29.142</b></div>
     </div>
   </section>
 

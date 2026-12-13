@@ -155,6 +155,16 @@
 
     document.body.appendChild(layer);
 
+    /* 阅读态正文可滚动时，滚动容器可能把边缘手势吃掉。
+       在左右边缘放独立触摸条，只负责边缘返回，确保滚动后仍能命中。 */
+    ['l', 'r'].forEach(function (side) {
+      var strip = document.createElement('div');
+      strip.className = 'sc-edge sc-edge-' + side;
+      strip.setAttribute('aria-hidden', 'true');
+      layer.appendChild(strip);
+      bindEdgeStrip(strip, side);
+    });
+
     /* 原生壳（APK/HAP）标记：全局按 App 惯例禁选中 */
     try {
       if (window.AndroidSensor || window.HarmonySensor) document.body.classList.add('is-app');
@@ -614,6 +624,32 @@
     if (phase === 'back') { flipToFront(); return; }
     if (phase === 'result') { dismissFromDrag(0); return; }
     close();
+  }
+  function bindEdgeStrip(strip, side) {
+    var start = null;
+    strip.addEventListener('touchstart', function (e) {
+      if (!open || !e.touches || e.touches.length !== 1) { start = null; return; }
+      var t = e.touches[0];
+      start = { x: t.clientX, y: t.clientY, id: t.identifier };
+    }, { passive: true });
+    strip.addEventListener('touchmove', function (e) {
+      if (!open || !start || !e.touches) return;
+      var t = null;
+      for (var i = 0; i < e.touches.length; i++) {
+        if (e.touches[i].identifier === start.id) { t = e.touches[i]; break; }
+      }
+      if (!t) return;
+      var dx = t.clientX - start.x;
+      var dy = t.clientY - start.y;
+      var toward = side === 'l' ? dx : -dx;
+      if (toward > 28 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        start = null;
+        if (e.cancelable) { try { e.preventDefault(); } catch (err) {} }
+        edgeBackAction();
+      }
+    }, { passive: false });
+    strip.addEventListener('touchend', function () { start = null; }, { passive: true });
+    strip.addEventListener('touchcancel', function () { start = null; }, { passive: true });
   }
   function onEdgeStart(e) {
     if (!open || !e.touches || e.touches.length !== 1) { edgeSwipe = null; return; }
