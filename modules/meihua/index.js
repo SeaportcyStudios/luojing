@@ -212,6 +212,49 @@
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   }
 
+  function openImmersive(el) {
+    if (!window.Diting || !window.Diting.shakeCast) return;
+    window.Diting.shakeCast.open({
+      share: function () {
+        try {
+          if (window.Diting && window.Diting.share && st.result) window.Diting.share.setHex(st.result, 'meihua');
+        } catch (e) {}
+      },
+      cast: function () {
+        var d = new Date();
+        st.result = fromTime(d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours());
+        renderResult(el);
+      },
+      build: function () {
+        var r = st.result;
+        if (r && window.Diting && window.Diting.share) {
+          try { window.Diting.share.setHex(r, 'meihua'); } catch (e) {}
+        }
+        var back = document.getElementById('insightBody');
+        if (!r) return null;
+        var order = [];
+        for (var i = 5; i >= 0; i--) order.push(i);
+        var bars = order.map(function (idx) {
+          var yang = r.ben.yao[idx] === 1;
+          var moving = (idx + 1) === r.moving;
+          return '<div class="sc-yao' + (moving ? ' moving gold' : '') + '">' +
+            (yang ? '<i class="sc-line"></i>' : '<i class="sc-line half"></i><i class="sc-line half"></i>') +
+            (moving ? '<em class="sc-mark">' + (yang ? '○' : '×') + '</em>' : '') +
+            '</div>';
+        }).join('');
+        var front =
+          '<div class="sc-gua">' +
+            '<div class="sc-gua-name">' + r.ben.name + '</div>' +
+            '<div class="sc-gua-meta">' + r.ben.up + '上 · ' + r.ben.down + '下 · 动第 ' + r.moving + ' 爻</div>' +
+            '<div class="sc-gua-lines">' + bars + '</div>' +
+          '<div class="sc-gua-legend">' + (r.moving ? (r.ben.yao[r.moving-1] === 1 ? '○ 老阳动' : '× 老阴动') : '') + '</div>' +
+          '</div>';
+        var foot = '本卦 ' + r.ben.name + ' → 变卦 ' + (r.bian ? r.bian.name : '—') + ' · ' + (r.method || '时间起卦');
+        return { front: front, foot: foot, back: back ? back.innerHTML : '' };
+      }
+    });
+  }
+
   function create(el) {
     el.innerHTML =
       '<div class="mod">' +
@@ -258,55 +301,10 @@
     });
 
     renderInput(el);
-  var imBtn = el.querySelector('.mh-immersive');
-      if (imBtn) imBtn.addEventListener('click', function () {
-        if (!window.Diting || !window.Diting.shakeCast) return;
-        window.Diting.shakeCast.open({
-      share: function () {
-        try {
-          if (window.Diting && window.Diting.share && st.result) window.Diting.share.setHex(st.result, 'meihua');
-        } catch (e) {}
-      },
-          cast: function () {
-            var d = new Date();
-            st.result = fromTime(d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours());
-            renderResult(el);
-          },
-          build: function () {
-            var r = st.result;
-            /* 沉浸模式：build 时直接登记分享卡 */
-            if (r && window.Diting && window.Diting.share) {
-              try { window.Diting.share.setHex(r, 'meihua'); } catch (e) {}
-            }
-            var back = document.getElementById('insightBody');
-            if (!r) return null;
-            var order = [];
-            for (var i = 5; i >= 0; i--) order.push(i);
-            /* 梅花只有一个动爻：金色只标这一个动爻，符号按阴阳给 ○ / × */
-            var anyMoving = true;
-            var bars = order.map(function (idx) {
-              var yang = r.ben.yao[idx] === 1;
-              var moving = (idx + 1) === r.moving;
-              return '<div class="sc-yao' + (moving ? ' moving gold' : '') + '">' +
-                (yang
-                  ? '<i class="sc-line"></i>'
-                  : '<i class="sc-line half"></i><i class="sc-line half"></i>') +
-                (moving ? '<em class="sc-mark">' + (yang ? '○' : '×') + '</em>' : '') +
-                '</div>';
-            }).join('');
-            var front =
-              '<div class="sc-gua">' +
-                '<div class="sc-gua-name">' + r.ben.name + '</div>' +
-                '<div class="sc-gua-meta">' + r.ben.up + '上 · ' + r.ben.down + '下 · 动第 ' + r.moving + ' 爻</div>' +
-                '<div class="sc-gua-lines">' + bars + '</div>' +
-              '<div class="sc-gua-legend">' + (r.moving ? (r.ben.yao[r.moving-1] === 1 ? '○ 老阳动' : '× 老阴动') : '') + '</div>' +
-              '</div>';
-            var foot = '本卦 ' + r.ben.name + ' → 变卦 ' + (r.bian ? r.bian.name : '—') + ' · ' + (r.method || '时间起卦');
-            return { front: front, foot: foot, back: back ? back.innerHTML : '' };
-          }
-        });
-      });
-
+  /* 事件委托：mh-input 会被 renderInput 整块替换，不能把监听绑在旧按钮上。 */
+  el.addEventListener('click', function (e) {
+    if (e.target.closest('.mh-immersive')) openImmersive(el);
+  });
 
     if (!st.result) {
       el.querySelector('.mh-body').innerHTML =
