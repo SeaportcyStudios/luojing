@@ -609,6 +609,12 @@
   function inNativeShell() {
     return !!(window.AndroidSensor || window.HarmonySensor);
   }
+  function edgeBackAction() {
+    if (!open) return;
+    if (phase === 'back') { flipToFront(); return; }
+    if (phase === 'result') { dismissFromDrag(0); return; }
+    close();
+  }
   function onEdgeStart(e) {
     if (!open || !e.touches || e.touches.length !== 1) { edgeSwipe = null; return; }
     var t = e.touches[0];
@@ -636,14 +642,14 @@
     releaseEdgeCard();
     if (e.cancelable) { try { e.preventDefault(); } catch (err) {} }
     try { e.stopPropagation(); } catch (err) {}
-    if (D.back) D.back.dispatch(); else close();
+    edgeBackAction();
   }
   function onEdgeEnd() {
     var ready = !!(edgeSwipe && edgeSwipe.ready);
     edgeSwipe = null;
     if (!ready || !open) return;
     /* 原生壳兜底：只有系统返回没有把它关掉时才补一次，避免双触发。 */
-    if (D.back) D.back.dispatch(); else close();
+    edgeBackAction();
   }
 
   document.addEventListener("touchstart", onEdgeStart, { capture: true, passive: true });

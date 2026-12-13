@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build 1f03cf44e1b44000 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
+<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build f86ddd3b311f1f39 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0C0A08">
@@ -17,8 +17,8 @@
 <meta name="rights" content="Licensed under GNU AGPL-3.0-or-later. Retain copyright, attribution and license notices; modified versions must be marked and licensed under AGPL.">
 <meta name="license" content="GNU AGPL-3.0-or-later">
 <meta name="commercial-license" content="Closed-source commercial use requires a license from SeaportcyStudios: https://seaportcy.com/studios">
-<meta name="generator" content="Luojing v1.29.137 (2026-12-13T07:00:52.417Z)">
-<meta name="spc-build-id" content="1f03cf44e1b44000">
+<meta name="generator" content="Luojing v1.29.139 (2026-12-13T07:47:21.866Z)">
+<meta name="spc-build-id" content="f86ddd3b311f1f39">
 <style>
 /* ============================================================
    罗经 · 全量版
@@ -634,6 +634,10 @@ details.card .body{padding:0 18px 20px;font-size:12.5px;color:var(--ink-2);line-
 .pick-tag{font-size:11px;color:var(--gold)}
 .pick-reason{font-size:11px;color:var(--ink-3);margin-left:auto;padding-left:8px}
 
+.mh-input{transition:opacity .16s ease,transform .16s ease}
+.mh-input.mh-out{opacity:0;transform:translateY(6px)}
+.mh-input.mh-in{animation:mhInputIn .28s cubic-bezier(.16,1,.3,1)}
+@keyframes mhInputIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .mh-hero{text-align:center;padding:4px 0 20px}
 .mh-name{font-family:var(--serif);font-size:32px;color:var(--ink);line-height:1.2}
 .mh-sub{font-size:11.5px;color:var(--ink-3);margin-top:9px;letter-spacing:.14em}
@@ -4655,9 +4659,9 @@ body.privacy-await .viewport{visibility:hidden}
 </style>
 </head>
 <body class="splashing">
-<div id="spc-rights-static" hidden aria-hidden="true" data-build="1f03cf44e1b44000"
+<div id="spc-rights-static" hidden aria-hidden="true" data-build="f86ddd3b311f1f39"
      style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none">
-© 2026 SeaportcyStudios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build 1f03cf44e1b44000/ / v1.29.137 / 2026-12-13T07:00:52.417Z
+© 2026 SeaportcyStudios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build f86ddd3b311f1f39/ / v1.29.139 / 2026-12-13T07:47:21.866Z
 </div>
 <div class="glow"></div>
 <div class="ridge"></div>
@@ -4721,7 +4725,7 @@ body.privacy-await .viewport{visibility:hidden}
   <p class="foot-credit">
     © 2026
     <a class="credit-link" href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a>
-    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-13T07:00:52.417Z）">v1.29.137</button>
+    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-13T07:47:21.866Z）">v1.29.139</button>
   </p>
 </footer>
 </div><!-- /.viewport -->
@@ -19353,6 +19357,12 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   function inNativeShell() {
     return !!(window.AndroidSensor || window.HarmonySensor);
   }
+  function edgeBackAction() {
+    if (!open) return;
+    if (phase === 'back') { flipToFront(); return; }
+    if (phase === 'result') { dismissFromDrag(0); return; }
+    close();
+  }
   function onEdgeStart(e) {
     if (!open || !e.touches || e.touches.length !== 1) { edgeSwipe = null; return; }
     var t = e.touches[0];
@@ -19380,14 +19390,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     releaseEdgeCard();
     if (e.cancelable) { try { e.preventDefault(); } catch (err) {} }
     try { e.stopPropagation(); } catch (err) {}
-    if (D.back) D.back.dispatch(); else close();
+    edgeBackAction();
   }
   function onEdgeEnd() {
     var ready = !!(edgeSwipe && edgeSwipe.ready);
     edgeSwipe = null;
     if (!ready || !open) return;
     /* 原生壳兜底：只有系统返回没有把它关掉时才补一次，避免双触发。 */
-    if (D.back) D.back.dispatch(); else close();
+    edgeBackAction();
   }
 
   document.addEventListener("touchstart", onEdgeStart, { capture: true, passive: true });
@@ -24671,6 +24681,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
   /* ---------- 界面 ---------- */
   var st = { mode: 'time', n1: 8, n2: 15, result: null };
+  var mhSwitchTimer = 0;
   (function restore() {
     var S = window.Diting.store;
     if (!S) return;
@@ -24716,8 +24727,20 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       });
       var body = el.querySelector('.mh-body');
       if (body) body.innerHTML = '<p class="hint" style="margin:0">已切换起卦方式，请重新起卦。</p>';
-      /* 切换模式后重建输入区，日期/数字输入不能停留在旧模式。 */
-      renderInput(el);
+      /* 切换模式后重建输入区，日期/数字输入不能停留在旧模式。
+         先让旧输入区淡出，再替换内容并淡入，避免硬切。 */
+      var inputBox = el.querySelector('.mh-input');
+      if (inputBox) inputBox.classList.add('mh-out');
+      if (mhSwitchTimer) clearTimeout(mhSwitchTimer);
+      mhSwitchTimer = setTimeout(function () {
+        renderInput(el);
+        var nextBox = el.querySelector('.mh-input');
+        if (nextBox) {
+          nextBox.classList.remove('mh-out');
+          nextBox.classList.add('mh-in');
+          setTimeout(function () { nextBox.classList.remove('mh-in'); }, 280);
+        }
+      }, 150);
     });
 
     renderInput(el);
@@ -30599,7 +30622,7 @@ if (window.Diting && window.Diting.back) {
       <div><span>开发</span><b><a href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a></b></div>
       <div><span>许可</span><b>AGPL-3.0</b></div>
       <div><span>技术栈</span><b>零依赖 · 纯前端</b></div>
-      <div><span>版本</span><b>v1.29.137</b></div>
+      <div><span>版本</span><b>v1.29.139</b></div>
     </div>
   </section>
 

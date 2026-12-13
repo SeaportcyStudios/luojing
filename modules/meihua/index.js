@@ -195,6 +195,7 @@
 
   /* ---------- 界面 ---------- */
   var st = { mode: 'time', n1: 8, n2: 15, result: null };
+  var mhSwitchTimer = 0;
   (function restore() {
     var S = window.Diting.store;
     if (!S) return;
@@ -240,8 +241,20 @@
       });
       var body = el.querySelector('.mh-body');
       if (body) body.innerHTML = '<p class="hint" style="margin:0">已切换起卦方式，请重新起卦。</p>';
-      /* 切换模式后重建输入区，日期/数字输入不能停留在旧模式。 */
-      renderInput(el);
+      /* 切换模式后重建输入区，日期/数字输入不能停留在旧模式。
+         先让旧输入区淡出，再替换内容并淡入，避免硬切。 */
+      var inputBox = el.querySelector('.mh-input');
+      if (inputBox) inputBox.classList.add('mh-out');
+      if (mhSwitchTimer) clearTimeout(mhSwitchTimer);
+      mhSwitchTimer = setTimeout(function () {
+        renderInput(el);
+        var nextBox = el.querySelector('.mh-input');
+        if (nextBox) {
+          nextBox.classList.remove('mh-out');
+          nextBox.classList.add('mh-in');
+          setTimeout(function () { nextBox.classList.remove('mh-in'); }, 280);
+        }
+      }, 150);
     });
 
     renderInput(el);

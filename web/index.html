@@ -633,6 +633,10 @@ details.card .body{padding:0 18px 20px;font-size:12.5px;color:var(--ink-2);line-
 .pick-tag{font-size:11px;color:var(--gold)}
 .pick-reason{font-size:11px;color:var(--ink-3);margin-left:auto;padding-left:8px}
 
+.mh-input{transition:opacity .16s ease,transform .16s ease}
+.mh-input.mh-out{opacity:0;transform:translateY(6px)}
+.mh-input.mh-in{animation:mhInputIn .28s cubic-bezier(.16,1,.3,1)}
+@keyframes mhInputIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .mh-hero{text-align:center;padding:4px 0 20px}
 .mh-name{font-family:var(--serif);font-size:32px;color:var(--ink);line-height:1.2}
 .mh-sub{font-size:11.5px;color:var(--ink-3);margin-top:9px;letter-spacing:.14em}
