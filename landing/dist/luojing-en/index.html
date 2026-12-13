@@ -70,6 +70,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .nav a{white-space:nowrap}
 .nav-mark{display:flex;align-items:center;gap:8px;font-family:"Poppins",sans-serif;font-weight:600;font-size:13.5px;padding:7px 3px}
 .nav-mark svg{width:18px;height:18px;flex:none}
+.nav-mark img{width:18px;height:18px;flex:none;border-radius:4px;object-fit:cover}
 .nav-links{display:flex;gap:1px;margin-left:8px}
 .nav-links a{padding:7px 12px;border-radius:999px;font-size:12.5px;color:var(--muted);transition:color .4s var(--ease),background .4s var(--ease)}
 .nav-links a:hover{color:var(--paper);background:rgba(245,241,234,.05)}
@@ -1674,15 +1675,7 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
 
 <nav class="nav" id="nav">
   <a class="nav-mark" href="#s1">
-    <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-        <circle cx="20" cy="20" r="15.2" stroke="#ECBC56" stroke-width="1" opacity=".42"/>
-        <circle cx="20" cy="20" r="9.4" stroke="#ECBC56" stroke-width="1" opacity=".72"/>
-        <path d="M20 6.5 L20 9.5 M20 30.5 L20 33.5 M6.5 20 L9.5 20 M30.5 20 L33.5 20" stroke="#ECBC56" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>
-        <path d="M20 11 L22.8 20 L20 29 L17.2 20 Z" fill="#ECBC56"/>
-        <path d="M20 20 L22.8 20 L20 29 L17.2 20 Z" fill="#C9536F" opacity=".9"/>
-        <circle cx="20" cy="20" r="2.2" fill="#0C0A08"/>
-        <circle cx="20" cy="20" r="1" fill="#E74483"/>
-      </svg>
+    <img class="nav-icon" src="/luojing-assets/icons/icon-square-32.png" alt="" width="18" height="18">
     Luojing
   </a>
   <div class="nav-links">
@@ -1705,7 +1698,7 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
   <div class="stage">
     <div class="s1-marks" id="marks">
       <div class="m1"><span>Coordinates</span><b>39.9999°N &nbsp;116.2755°E</b></div>
-      <div class="m2"><span>Version</span><b data-ver>v1.29.134</b></div>
+      <div class="m2"><span>Version</span><b data-ver>v1.29.137</b></div>
       <div class="m3"><span>Dial</span><b>24 Mountains · Trigrams · Central pool</b></div>
       <div class="m4"><span>Runtime</span><b>Local · Offline</b></div>
     </div>
@@ -1830,7 +1823,7 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
         </div>
         <div class="side-block">
           <div class="side-label">Version</div>
-          <div class="side-value" data-ver>v1.29.134</div>
+          <div class="side-value" data-ver>v1.29.137</div>
         </div>
         <div class="side-block">
           <div class="side-label">Support</div>
@@ -1878,7 +1871,7 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
                 <span>APK · <em data-apk-size>2.61 MB</em> · Android 8.0+</span>
               </div>
             </div>
-            <a class="dl-main" id="apkDirect" href="/luojing/downloads/luojing-V1.29.134.apk" download>
+            <a class="dl-main" id="apkDirect" href="/luojing/downloads/luojing-V1.29.137.apk" download>
               Direct download
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6"/></svg>
             </a>
@@ -1906,7 +1899,7 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
                 <span>HAP · <em data-hap-size>0.62 MB</em> · HarmonyOS 5.0+</span>
               </div>
             </div>
-            <a class="dl-main" id="hapDirect" href="/luojing/downloads/luojing-V1.29.134.hap" download>
+            <a class="dl-main" id="hapDirect" href="/luojing/downloads/luojing-V1.29.137.hap" download>
               Direct download
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6"/></svg>
             </a>
@@ -2976,9 +2969,9 @@ addEventListener('resize', function () {
    与 landing/VERSION.md 的清单对应。 */
 (function () {
   var BUILD = {
-    version: 'v1.29.134',
-    apkSize: '3.75 MB',
-    hapSize: '2.27 MB'
+    version: 'v1.29.137',
+    apkSize: '4.00 MB',
+    hapSize: '2.31 MB'
   };
 
   document.querySelectorAll('[data-ver]').forEach(function (el) {

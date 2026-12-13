@@ -240,6 +240,8 @@
       });
       var body = el.querySelector('.mh-body');
       if (body) body.innerHTML = '<p class="hint" style="margin:0">已切换起卦方式，请重新起卦。</p>';
+      /* 切换模式后重建输入区，日期/数字输入不能停留在旧模式。 */
+      renderInput(el);
     });
 
     renderInput(el);

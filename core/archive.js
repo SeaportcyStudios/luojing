@@ -37,7 +37,10 @@
     var bian = (r.bian && r.bian.name) || '';
     var moving = ((r.ben && r.ben.lines) || []).filter(function (l) { return l.moving; })
       .map(function (l) { return l.pos; }).join(',');
-    return [rec.date || '', rec.question || '', ben, bian, moving].join('|');
+    /* 每次起卦唯一身份：同一卦、同一问事、不同时间也不能合并成一张卡。
+       旧记录没有 castId 时退回 ts / 时间，仍保持各自独立。 */
+    var cast = rec.castId || rec.castAt || rec.ts || ((rec.date || '') + '|' + (rec.timeStr || ''));
+    return [cast, rec.date || '', rec.question || '', ben, bian, moving].join('|');
   }
 
   var api = {

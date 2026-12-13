@@ -610,18 +610,14 @@
     return !!(window.AndroidSensor || window.HarmonySensor);
   }
   function onEdgeStart(e) {
-    /* 原生壳的屏幕边缘返回由系统手势/onBackPress 处理，Web 层不能再抢，
-       否则 preventDefault 会把系统手势取消，表现就是“边缘返回没反应”。 */
-    if (inNativeShell()) { edgeSwipe = null; return; }
     if (!open || !e.touches || e.touches.length !== 1) { edgeSwipe = null; return; }
     var t = e.touches[0];
     var w = global.innerWidth;
     var ez = Math.max(56, edgeZone(true));
-    var edge = t.clientX < ez ? "left" : (t.clientX > w - ez ? "right" : null);
-    edgeSwipe = edge ? { id: t.identifier, x0: t.clientX, y0: t.clientY, edge: edge } : null;
+    var edge = t.clientX < ez ? 'left' : (t.clientX > w - ez ? 'right' : null);
+    edgeSwipe = edge ? { id: t.identifier, x0: t.clientX, y0: t.clientY, edge: edge, ready: false } : null;
   }
   function onEdgeMove(e) {
-    if (inNativeShell()) return;
     if (!edgeSwipe || !open || !e.touches) return;
     var t = null;
     for (var i = 0; i < e.touches.length; i++) {
@@ -631,15 +627,24 @@
     var dx = t.clientX - edgeSwipe.x0;
     var dy = t.clientY - edgeSwipe.y0;
     if (Math.abs(dx) < 36 || Math.abs(dx) <= Math.abs(dy) * 1.2) return;
-    var toward = (edgeSwipe.edge === "left" && dx > 0) || (edgeSwipe.edge === "right" && dx < 0);
+    var toward = (edgeSwipe.edge === 'left' && dx > 0) || (edgeSwipe.edge === 'right' && dx < 0);
     if (!toward) return;
+    /* 原生壳：只标记候选，不 preventDefault，也不在这里抢返回。
+       系统手势能走 onBackPress 就走系统；系统没吃掉时由 touchend 兜底。 */
+    if (inNativeShell()) { edgeSwipe.ready = true; return; }
     edgeSwipe = null;
     releaseEdgeCard();
     if (e.cancelable) { try { e.preventDefault(); } catch (err) {} }
     try { e.stopPropagation(); } catch (err) {}
     if (D.back) D.back.dispatch(); else close();
   }
-  function onEdgeEnd() { edgeSwipe = null; }
+  function onEdgeEnd() {
+    var ready = !!(edgeSwipe && edgeSwipe.ready);
+    edgeSwipe = null;
+    if (!ready || !open) return;
+    /* 原生壳兜底：只有系统返回没有把它关掉时才补一次，避免双触发。 */
+    if (D.back) D.back.dispatch(); else close();
+  }
 
   document.addEventListener("touchstart", onEdgeStart, { capture: true, passive: true });
   document.addEventListener("touchmove", onEdgeMove, { capture: true, passive: false });

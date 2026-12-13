@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build ce4df8a0de88aa18 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
+<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build 1f03cf44e1b44000 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0C0A08">
@@ -17,8 +17,8 @@
 <meta name="rights" content="Licensed under GNU AGPL-3.0-or-later. Retain copyright, attribution and license notices; modified versions must be marked and licensed under AGPL.">
 <meta name="license" content="GNU AGPL-3.0-or-later">
 <meta name="commercial-license" content="Closed-source commercial use requires a license from SeaportcyStudios: https://seaportcy.com/studios">
-<meta name="generator" content="Luojing v1.29.133 (2026-12-11T08:23:19.519Z)">
-<meta name="spc-build-id" content="ce4df8a0de88aa18">
+<meta name="generator" content="Luojing v1.29.137 (2026-12-13T07:00:52.417Z)">
+<meta name="spc-build-id" content="1f03cf44e1b44000">
 <style>
 /* ============================================================
    罗经 · 全量版
@@ -4655,9 +4655,9 @@ body.privacy-await .viewport{visibility:hidden}
 </style>
 </head>
 <body class="splashing">
-<div id="spc-rights-static" hidden aria-hidden="true" data-build="ce4df8a0de88aa18"
+<div id="spc-rights-static" hidden aria-hidden="true" data-build="1f03cf44e1b44000"
      style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none">
-© 2026 SeaportcyStudios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build ce4df8a0de88aa18/ / v1.29.133 / 2026-12-11T08:23:19.519Z
+© 2026 SeaportcyStudios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build 1f03cf44e1b44000/ / v1.29.137 / 2026-12-13T07:00:52.417Z
 </div>
 <div class="glow"></div>
 <div class="ridge"></div>
@@ -4721,7 +4721,7 @@ body.privacy-await .viewport{visibility:hidden}
   <p class="foot-credit">
     © 2026
     <a class="credit-link" href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a>
-    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-11T08:23:19.519Z）">v1.29.133</button>
+    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-13T07:00:52.417Z）">v1.29.137</button>
   </p>
 </footer>
 </div><!-- /.viewport -->
@@ -17540,7 +17540,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     var bian = (r.bian && r.bian.name) || '';
     var moving = ((r.ben && r.ben.lines) || []).filter(function (l) { return l.moving; })
       .map(function (l) { return l.pos; }).join(',');
-    return [rec.date || '', rec.question || '', ben, bian, moving].join('|');
+    /* 每次起卦唯一身份：同一卦、同一问事、不同时间也不能合并成一张卡。
+       旧记录没有 castId 时退回 ts / 时间，仍保持各自独立。 */
+    var cast = rec.castId || rec.castAt || rec.ts || ((rec.date || '') + '|' + (rec.timeStr || ''));
+    return [cast, rec.date || '', rec.question || '', ben, bian, moving].join('|');
   }
 
   var api = {
@@ -19351,18 +19354,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     return !!(window.AndroidSensor || window.HarmonySensor);
   }
   function onEdgeStart(e) {
-    /* 原生壳的屏幕边缘返回由系统手势/onBackPress 处理，Web 层不能再抢，
-       否则 preventDefault 会把系统手势取消，表现就是“边缘返回没反应”。 */
-    if (inNativeShell()) { edgeSwipe = null; return; }
     if (!open || !e.touches || e.touches.length !== 1) { edgeSwipe = null; return; }
     var t = e.touches[0];
     var w = global.innerWidth;
     var ez = Math.max(56, edgeZone(true));
-    var edge = t.clientX < ez ? "left" : (t.clientX > w - ez ? "right" : null);
-    edgeSwipe = edge ? { id: t.identifier, x0: t.clientX, y0: t.clientY, edge: edge } : null;
+    var edge = t.clientX < ez ? 'left' : (t.clientX > w - ez ? 'right' : null);
+    edgeSwipe = edge ? { id: t.identifier, x0: t.clientX, y0: t.clientY, edge: edge, ready: false } : null;
   }
   function onEdgeMove(e) {
-    if (inNativeShell()) return;
     if (!edgeSwipe || !open || !e.touches) return;
     var t = null;
     for (var i = 0; i < e.touches.length; i++) {
@@ -19372,15 +19371,24 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     var dx = t.clientX - edgeSwipe.x0;
     var dy = t.clientY - edgeSwipe.y0;
     if (Math.abs(dx) < 36 || Math.abs(dx) <= Math.abs(dy) * 1.2) return;
-    var toward = (edgeSwipe.edge === "left" && dx > 0) || (edgeSwipe.edge === "right" && dx < 0);
+    var toward = (edgeSwipe.edge === 'left' && dx > 0) || (edgeSwipe.edge === 'right' && dx < 0);
     if (!toward) return;
+    /* 原生壳：只标记候选，不 preventDefault，也不在这里抢返回。
+       系统手势能走 onBackPress 就走系统；系统没吃掉时由 touchend 兜底。 */
+    if (inNativeShell()) { edgeSwipe.ready = true; return; }
     edgeSwipe = null;
     releaseEdgeCard();
     if (e.cancelable) { try { e.preventDefault(); } catch (err) {} }
     try { e.stopPropagation(); } catch (err) {}
     if (D.back) D.back.dispatch(); else close();
   }
-  function onEdgeEnd() { edgeSwipe = null; }
+  function onEdgeEnd() {
+    var ready = !!(edgeSwipe && edgeSwipe.ready);
+    edgeSwipe = null;
+    if (!ready || !open) return;
+    /* 原生壳兜底：只有系统返回没有把它关掉时才补一次，避免双触发。 */
+    if (D.back) D.back.dispatch(); else close();
+  }
 
   document.addEventListener("touchstart", onEdgeStart, { capture: true, passive: true });
   document.addEventListener("touchmove", onEdgeMove, { capture: true, passive: false });
@@ -24708,6 +24716,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       });
       var body = el.querySelector('.mh-body');
       if (body) body.innerHTML = '<p class="hint" style="margin:0">已切换起卦方式，请重新起卦。</p>';
+      /* 切换模式后重建输入区，日期/数字输入不能停留在旧模式。 */
+      renderInput(el);
     });
 
     renderInput(el);
@@ -26373,14 +26383,15 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    */
   function chooseYongShen(list, monthZhi, dayZhi) {
     if (!list || list.length <= 1) return list || [];
-    var mv = list.filter(function (l) { return l.moving; });
-    if (mv.length) return [mv[0]];
+    /* 取用神先看“持世/得时”，不能机械取第一个动爻。 */
     var shi = list.filter(function (l) { return l.shi; });
     if (shi.length) return [shi[0]];
-    var ying = list.filter(function (l) { return l.ying; });
-    if (ying.length) return [ying[0]];
     var strong = list.filter(function (l) { return l.zhi === monthZhi || l.zhi === dayZhi; });
     if (strong.length) return [strong[0]];
+    var mv = list.filter(function (l) { return l.moving; });
+    if (mv.length) return [mv[0]];
+    var ying = list.filter(function (l) { return l.ying; });
+    if (ying.length) return [ying[0]];
     return [list[0]];
   }
 
@@ -26411,8 +26422,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       else if (WX_SHENG2[mWx] === wx) r.push({ t: '月建生', v: 1, note: '得月令生扶' });
       else if (WX_KE2[mWx] === wx) r.push({ t: '月建克', v: -1, note: '受月令克制' });
       else if (WX_SHENG2[wx] === mWx) r.push({ t: '泄于月令', v: -1, note: '气泄于月建' });
-      else if (WX_KE2[wx] === mWx) r.push({ t: '耗于月令', v: -1, note: '克月建而耗' });
-
+      
       if (wx === dWx) r.push({ t: '临日辰', v: 2, note: '得日辰之力' });
       else if (WX_SHENG2[dWx] === wx) r.push({ t: '日辰生', v: 1, note: '得日辰扶助' });
       else if (WX_KE2[dWx] === wx) r.push({ t: '日辰克', v: -1, note: '受日辰克制' });
@@ -26514,7 +26524,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     var shiLine = z.ben.lines.filter(function (l) { return l.shi; })[0];
     var shiNote = '';
     if (shiLine) {
-      if (shiLine.liuqin === conf.shen) shiNote = '用神持世，事情落在自己身上，求之可得。';
+      if (shiLine.liuqin === conf.shen) { shiNote = '用神持世，事情落在自己身上，求之可得。'; score += 1; }
       else if (WX_SHENG2[shiLine.wx] === wx) shiNote = '世生用神，是我去求事，需主动付出。';
       else if (WX_KE2[shiLine.wx] === wx) shiNote = '世克用神，我制得住事，但需用力。';
       else if (WX_KE2[wx] === shiLine.wx) shiNote = '用克世爻，事来压我，宜守。';
@@ -26534,8 +26544,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       score -= 1;
     }
 
-    var level = score >= 2 ? 'good' : (score <= -2 ? 'bad' : 'flat');
-    var verdict = score >= 2 ? '旺相可用' : (score <= -2 ? '衰弱难成' : '平平，需看时机');
+    var level = score >= 1 ? 'good' : (score <= -2 ? 'bad' : 'flat');
+    var verdict = score >= 1 ? '旺相可用' : (score <= -2 ? '衰弱难成' : '平平，需看时机');
 
     /* ---------- 应期：旺衰之后最该回答的问题 ---------- */
 
@@ -26557,7 +26567,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       yingQi.how = '用神『' + main.gz + '』安静，静而逢值方应——' + yz + '日或' + yz + '月是应期。';
     }
     // 旺则近、衰则远
-    if (score >= 2) {
+    if (score >= 1) {
       yingQi.far = false;
       yingQi.how += '\n旺相之爻应期近——快则当日当时，慢则十日内见到回音。';
     } else if (score <= -2) {
@@ -26637,7 +26647,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     };
 
     var sxTable = SHIXIANG[conf.k] || SHIXIANG.cai;
-    var shiXiang = score >= 2 ? sxTable.good : (score <= -2 ? sxTable.bad : sxTable.flat);
+    var shiXiang = score >= 1 ? sxTable.good : (score <= -2 ? sxTable.bad : sxTable.flat);
 
     return {
       shiYou: conf,
@@ -26674,7 +26684,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   }
 
   /* ---------- 界面 ---------- */
-  var st = { result: null, dateStr: null, shiYou: 'cai', gender: 'm', duan: null };
+  var st = { result: null, dateStr: null, shiYou: 'cai', gender: 'm', duan: null, castId: null, castAt: 0 };
   (function restore() {
     var S = window.Diting.store;
     if (!S) return;
@@ -26690,6 +26700,11 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   }
 
+  function stampCast() {
+    st.castAt = Date.now();
+    st.castId = 'ly' + st.castAt.toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
   function doShake(el) {
     var p = (st.dateStr || todayStr()).split('-');
     var y = parseInt(p[0], 10), m = parseInt(p[1], 10), d = parseInt(p[2], 10);
@@ -26700,6 +26715,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     var fp = C.fourPillars({ year: y, month: m, day: d, hour: 12, minute: 0 });
 
     st.result = zhuangGua(shake(), dayGanIdx);
+    stampCast();
     st.result.date = y + '-' + m + '-' + d;
     st.result.dayGz = C.ganZhiOf(dayIdx);
     st.result.dayZhi = C.ZHI[dayIdx % 12];
@@ -26860,6 +26876,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         var fp = C.fourPillars({ year: y, month: m, day: dd, hour: 12, minute: 0 });
 
         st.result = zhuangGua(yao, dayIdx % 10);
+    stampCast();
         st.result.date = y + '-' + m + '-' + dd;
         st.result.dayGz = C.ganZhiOf(dayIdx);
         st.result.dayZhi = C.ZHI[dayIdx % 12];
@@ -27032,7 +27049,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     var shi = r.ben.lines.filter(function (l) { return l.shi; })[0];
     var ying = r.ben.lines.filter(function (l) { return l.ying; })[0];
     var ywx = d.wx;
-    var strength = d.score >= 2 ? '旺相' : (d.score <= -2 ? '休囚' : '平和');
+    var strength = d.score >= 1 ? '旺相' : (d.score <= -2 ? '休囚' : '平和');
 
     pts.push('你问的是「' + d.shiYou.n + '」，用神取「' + shen + '」——落在第 ' + d.yongShen.pos +
       ' 爻（' + d.yongShen.gz + '，' + ywx + '），' + strength + '，判为「' + d.verdict + '」。');
@@ -27054,7 +27071,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         pts.push('财源看子孙：' + zi.text + (zi.n && zi.moving ? '——财源在动，进项有变化。' : zi.n ? '——财源在，但不主动。' : '——财源不现，这钱多半不是新起的。'));
         pts.push('阻力看兄弟：' + xiong.text + (xiong.n && xiong.moving ? '——有分夺或额外开销，先算清成本。' : xiong.n ? '——有竞争但未发动，问题不大。' : '——无明显分夺。'));
         advice = '求财这卦：先看财爻旺不旺，再看财源（子孙）动不动，最后看有没有兄弟来分。' +
-          (d.score >= 2 ? '财爻旺、阻力小，可以推进，把回款节点谈清楚。'
+          (d.score >= 1 ? '财爻旺、阻力小，可以推进，把回款节点谈清楚。'
             : d.score <= -2 ? '财爻弱，别扩大投入；先收窄成本、等财源动起来。'
             : '财爻平，能成但不厚，别把预期拉太高。');
         break;
@@ -27063,7 +27080,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         var fu = qinState(r, '父母');
         pts.push('文书/任命看父母：' + fu.text + (fu.moving ? '——文书、流程可能有变动，注意批复。' : '——文书层面暂时稳定。'));
         advice = '事业这卦：看官鬼（职位/压力）与父母（文书/任命）的配合。' +
-          (d.score >= 2 ? '官鬼有力，机会在，主动争取任命或表态。'
+          (d.score >= 1 ? '官鬼有力，机会在，主动争取任命或表态。'
             : d.score <= -2 ? '官鬼无力或受制，先守住现有位置，别主动跳。'
             : '官鬼平，有机会但需要有人推，找能说上话的人。');
         break;
@@ -27073,7 +27090,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         pts.push('文书本体看父母：' + fu2.text);
         pts.push('名次/上级看官鬼：' + gui.text + (gui.moving ? '——上层态度在变，结果可能被外部因素影响。' : ''));
         advice = '文书考试这卦：父母主文书、考场，官鬼主名次与主管方。' +
-          (d.score >= 2 ? '父母旺，文书有把握，按流程走。' : d.score <= -2 ? '父母弱，准备不足或材料有问题，先补齐再交。' : '父母平，结果取决于临场发挥，别押在运气上。');
+          (d.score >= 1 ? '父母旺，文书有把握，按流程走。' : d.score <= -2 ? '父母弱，准备不足或材料有问题，先补齐再交。' : '父母平，结果取决于临场发挥，别押在运气上。');
         break;
       }
       case 'fang': {
@@ -27081,7 +27098,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         pts.push('房产本体看父母（契约/房屋）：' + fu5.text);
         pts.push('价格与资金看妻财：' + cai5.text);
         advice = '房产/置业这卦：父母看房屋与契约，妻财看价格与资金。' +
-          (d.score >= 2 ? '资金面有利，可以谈；签约前把产权、交期、付款节点写清。'
+          (d.score >= 1 ? '资金面有利，可以谈；签约前把产权、交期、付款节点写清。'
             : d.score <= -2 ? '资金面偏紧或价格不利，先别下定金，等条件转好。'
             : '可以谈，但要把预算和退出条件先算清。');
         break;
@@ -27091,7 +27108,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         pts.push('官讼/对方看官鬼：' + gs.text);
         pts.push('证据/文书看父母：' + fw.text);
         advice = '官讼这卦：官鬼看对方与官方，父母看证据与文书。' +
-          (d.score >= 2 ? '理据较足，先整理证据，再谈和解或推进。'
+          (d.score >= 1 ? '理据较足，先整理证据，再谈和解或推进。'
             : d.score <= -2 ? '证据或对方压力不利，优先和解，别硬打。'
             : '胜负不一边倒，先补证据，能和解就和解。');
         break;
@@ -27101,7 +27118,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         pts.push('款项看妻财：' + jc.text);
         pts.push('分夺/成本看兄弟：' + jx.text);
         advice = '借贷这卦：妻财看款项，兄弟看分夺与额外成本。' +
-          (d.score >= 2 ? '款项有回，写清期限与利息再放。'
+          (d.score >= 1 ? '款项有回，写清期限与利息再放。'
             : d.score <= -2 ? '回收偏难，别扩大借出。'
             : '能借能还，先把条款写清。');
         break;
@@ -27111,7 +27128,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         pts.push('胎气/子女看子孙：' + hz.text);
         pts.push('长辈/规则看父母：' + hf.text);
         advice = '怀孕/求子这卦：子孙看胎气与生育力，父母看长辈与规则压力。' +
-          (d.score >= 2 ? '子孙旺，状态较稳；仍以医学检查为准。'
+          (d.score >= 1 ? '子孙旺，状态较稳；仍以医学检查为准。'
             : d.score <= -2 ? '子孙弱，先做医学检查，别只靠卦象。'
             : '子孙平，顺其自然，配合医学。');
         break;
@@ -27121,7 +27138,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         pts.push('子女/下属看子孙：' + zi2.text);
         pts.push('压制看父母：' + fu3.text + (fu3.moving ? '——长辈或规则层面在压，需要沟通。' : ''));
         advice = '问子女/下属这卦：子孙代表对方，父母代表长辈或规则约束。' +
-          (d.score >= 2 ? '子孙旺，对方状态好或事情顺，可以放手。' : d.score <= -2 ? '子孙弱，对方吃力或事情不顺，多给支持少施压。' : '子孙平，顺着来，别急着定调。');
+          (d.score >= 1 ? '子孙旺，对方状态好或事情顺，可以放手。' : d.score <= -2 ? '子孙弱，对方吃力或事情不顺，多给支持少施压。' : '子孙平，顺着来，别急着定调。');
         break;
       }
       case 'xiong': {
@@ -27129,7 +27146,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         pts.push('朋友/合伙看兄弟：' + x2.text);
         pts.push('压力/官非看官鬼：' + g2.text + (g2.moving ? '——有外部压力或规则风险，合伙要把条款写死。' : ''));
         advice = '问朋友/合伙这卦：兄弟主同辈与分夺，官鬼主压力与规则风险。' +
-          (d.score >= 2 ? '兄弟旺而有情，能合作，但先把分工与分配讲清。' : d.score <= -2 ? '兄弟无力或受制，合伙容易一边倒，谨慎。' : '兄弟平，可合作但不宜深度绑定。');
+          (d.score >= 1 ? '兄弟旺而有情，能合作，但先把分工与分配讲清。' : d.score <= -2 ? '兄弟无力或受制，合伙容易一边倒，谨慎。' : '兄弟平，可合作但不宜深度绑定。');
         break;
       }
       case 'hun': {
@@ -27137,7 +27154,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         pts.push('对方（应爻）临 ' + (ys || '未知') + '，与用神关系看相处基调。');
         pts.push(qinState(r, '妻财').text + '；' + qinState(r, '官鬼').text);
         advice = '婚姻/感情这卦：男以妻财为对方，女以官鬼为对方，再看应爻态度。' +
-          (d.score >= 2 ? '用神有力，关系有基础，适合推进或把话说开。' : d.score <= -2 ? '用神弱，对方投入有限或时机不对，先别逼。' : '用神平，关系不冷不热，看谁先主动。');
+          (d.score >= 1 ? '用神有力，关系有基础，适合推进或把话说开。' : d.score <= -2 ? '用神弱，对方投入有限或时机不对，先别逼。' : '用神平，关系不冷不热，看谁先主动。');
         break;
       }
       case 'bing': {
@@ -27153,14 +27170,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         pts.push('出行看父母（车船/行程）：' + fu4.text);
         pts.push(shi ? '世爻在 ' + shi.pos + ' 爻' + (shi.moving ? '且发动——你自己就是变数，行程随时改。' : '安静——按计划走即可。') : '');
         advice = '出行这卦：看父母（车船）与世爻。' +
-          (d.score >= 2 ? '父母有力，行程顺，可按时出发。' : d.score <= -2 ? '父母弱，容易延误或改期，留足缓冲。' : '父母平，能走，但别把时间排太满。');
+          (d.score >= 1 ? '父母有力，行程顺，可按时出发。' : d.score <= -2 ? '父母弱，容易延误或改期，留足缓冲。' : '父母平，能走，但别把时间排太满。');
         break;
       }
       case 'yuan': {
         var fu5 = qinState(r, '父母'), mvCount = qinMoving(r, '父母').length;
         pts.push('远行看父母（舟车）+ 世应：' + fu5.text + (mvCount ? '——舟车有动象，行程会有调整。' : ''));
         advice = '远行/迁移这卦：父母主舟车与落地，世应看你和目的地/对方的配合。' +
-          (d.score >= 2 ? '父母旺，迁得动、落得稳，可定行程。' : d.score <= -2 ? '父母弱，迁移费周折，能缓则缓。' : '父母平，能迁但成本不低，先算账。');
+          (d.score >= 1 ? '父母旺，迁得动、落得稳，可定行程。' : d.score <= -2 ? '父母弱，迁移费周折，能缓则缓。' : '父母平，能迁但成本不低，先算账。');
         break;
       }
       default:
@@ -27214,6 +27231,37 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     return (r.bian ? '本卦 ' + r.ben.name + ' → 变卦 ' + r.bian.name : '静卦 · ' + r.ben.name) +
       ' · ' + (r.dayGz || '') + '日 · 动爻 ' +
       r.ben.lines.filter(function (l) { return l.moving; }).length + ' 个';
+  }
+
+  /* 主结论：保持原句式「得「卦名」——旺相/平平/衰弱，短术语」。
+     不把问事类别、行动建议塞进主结论，细解仍在下方。 */
+  function primaryConclusion(r, d, moving) {
+    if (!d || !d.yongShen) {
+      return moving.length ? '用神不上卦，动中看变' : '用神不上卦，静待其时';
+    }
+    var level = d.level === 'good' ? '旺相' : (d.level === 'bad' ? '衰弱' : '平平');
+    var y = d.yongShen;
+    var shi = r.ben.lines.filter(function (l) { return l.shi; })[0];
+    var ying = r.ben.lines.filter(function (l) { return l.ying; })[0];
+    var sig = (d.signals || []).map(function (x) { return x.t; }).join('|');
+    var tail;
+    if (y.fushen) tail = '伏神待透';
+    else if (shi && shi.liuqin === d.shiYou.shen) tail = '用神持世';
+    else if (y.zhi === r.monthZhi) tail = '临月建';
+    else if (y.zhi === r.dayZhi) tail = '临日辰';
+    else if (y.moving) tail = /合/.test(sig) ? '动而逢合' : '动而待变';
+    else if (/旬空/.test(sig)) tail = '旬空待填';
+    else if (/月破|日破/.test(sig)) tail = '破而待合';
+    else if (!moving.length) tail = '六爻安静';
+    else if (shi && ying) {
+      tail = shi.wx === ying.wx ? '世应比和'
+        : (WX_SHENG2[shi.wx] === ying.wx ? '世应相生'
+          : (WX_SHENG2[ying.wx] === shi.wx ? '应生世'
+            : (WX_KE2[shi.wx] === ying.wx ? '世克应' : '应克世')));
+    } else {
+      tail = level === '旺相' ? '得令可用' : (level === '衰弱' ? '受制难成' : '需看时机');
+    }
+    return level + '，' + tail;
   }
 
   function buildInsight(r, dIn) {
@@ -27271,9 +27319,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     }
 
     items.push(ex.summary({
-      headline: (d && d.yongShen ? '问「' + d.shiYou.n + '」：' : '') + '得「' + r.ben.name + '」——' + (d && d.yongShen
-        ? d.verdict + '。'
-        : (moving.length ? '事情在动，但还没到能下结论的时候。' : '六爻安静，局面暂时定格。')),
+      headline: '得「' + r.ben.name + '」——' + primaryConclusion(r, d, moving),
       points: pts,
       advice: d && d.yongShen
         ? (d.level === 'good' ? '可以推。卦给的是方向和阻力点，具体怎么做仍在你手上。'
@@ -27588,10 +27634,12 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
   function arcRecordFor(r, d) {
     if (!r || !r.ben || !d || !d.shiYou) return null;
-    var now = new Date();
+    var at = st.castAt ? new Date(st.castAt) : new Date();
     return {
+      castId: st.castId || ('legacy' + (st.castAt || Date.now())),
+      castAt: st.castAt || Date.now(),
       date: st.dateStr,
-      timeStr: pad(now.getHours()) + ':' + pad(now.getMinutes()),
+      timeStr: pad(at.getHours()) + ':' + pad(at.getMinutes()),
       dayGz: r.dayGz, monthZhi: r.monthZhi, dayZhi: r.dayZhi,
       shiYou: d.shiYou.k,
       question: d.shiYou.n,
@@ -30551,7 +30599,7 @@ if (window.Diting && window.Diting.back) {
       <div><span>开发</span><b><a href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a></b></div>
       <div><span>许可</span><b>AGPL-3.0</b></div>
       <div><span>技术栈</span><b>零依赖 · 纯前端</b></div>
-      <div><span>版本</span><b>v1.29.133</b></div>
+      <div><span>版本</span><b>v1.29.137</b></div>
     </div>
   </section>
 
