@@ -446,7 +446,7 @@
           swipe = null;
           dragCard = null;
           if (cardEl) { cardEl.style.transition = ''; cardEl.style.transform = ''; cardEl.style.opacity = ''; }
-          if (D.back) D.back.dispatch(); else close();
+          edgeBackAction();
           return true;
         }
       }
@@ -570,7 +570,7 @@
           var toward = (swipe.edge === 'left' && tx > 0) || (swipe.edge === 'right' && tx < 0);
           if (toward) {
             swipe = null;
-            if (D.back) D.back.dispatch(); else close();
+            edgeBackAction();
           }
         }
       }

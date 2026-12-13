@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build 5af86f19f066d350 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
+<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build feab9e366ee40294 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0C0A08">
@@ -17,8 +17,8 @@
 <meta name="rights" content="Licensed under GNU AGPL-3.0-or-later. Retain copyright, attribution and license notices; modified versions must be marked and licensed under AGPL.">
 <meta name="license" content="GNU AGPL-3.0-or-later">
 <meta name="commercial-license" content="Closed-source commercial use requires a license from SeaportcyStudios: https://seaportcy.com/studios">
-<meta name="generator" content="Luojing v1.29.140 (2026-12-13T08:09:31.359Z)">
-<meta name="spc-build-id" content="5af86f19f066d350">
+<meta name="generator" content="Luojing v1.29.141 (2026-12-13T08:36:49.702Z)">
+<meta name="spc-build-id" content="feab9e366ee40294">
 <style>
 /* ============================================================
    罗经 · 全量版
@@ -4659,9 +4659,9 @@ body.privacy-await .viewport{visibility:hidden}
 </style>
 </head>
 <body class="splashing">
-<div id="spc-rights-static" hidden aria-hidden="true" data-build="5af86f19f066d350"
+<div id="spc-rights-static" hidden aria-hidden="true" data-build="feab9e366ee40294"
      style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none">
-© 2026 SeaportcyStudios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build 5af86f19f066d350/ / v1.29.140 / 2026-12-13T08:09:31.359Z
+© 2026 SeaportcyStudios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build feab9e366ee40294/ / v1.29.141 / 2026-12-13T08:36:49.702Z
 </div>
 <div class="glow"></div>
 <div class="ridge"></div>
@@ -4725,7 +4725,7 @@ body.privacy-await .viewport{visibility:hidden}
   <p class="foot-credit">
     © 2026
     <a class="credit-link" href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a>
-    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-13T08:09:31.359Z）">v1.29.140</button>
+    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-13T08:36:49.702Z）">v1.29.141</button>
   </p>
 </footer>
 </div><!-- /.viewport -->
@@ -19194,7 +19194,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
           swipe = null;
           dragCard = null;
           if (cardEl) { cardEl.style.transition = ''; cardEl.style.transform = ''; cardEl.style.opacity = ''; }
-          if (D.back) D.back.dispatch(); else close();
+          edgeBackAction();
           return true;
         }
       }
@@ -19318,7 +19318,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
           var toward = (swipe.edge === 'left' && tx > 0) || (swipe.edge === 'right' && tx < 0);
           if (toward) {
             swipe = null;
-            if (D.back) D.back.dispatch(); else close();
+            edgeBackAction();
           }
         }
       }
@@ -24698,49 +24698,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   }
 
-  function openImmersive(el) {
-    if (!window.Diting || !window.Diting.shakeCast) return;
-    window.Diting.shakeCast.open({
-      share: function () {
-        try {
-          if (window.Diting && window.Diting.share && st.result) window.Diting.share.setHex(st.result, 'meihua');
-        } catch (e) {}
-      },
-      cast: function () {
-        var d = new Date();
-        st.result = fromTime(d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours());
-        renderResult(el);
-      },
-      build: function () {
-        var r = st.result;
-        if (r && window.Diting && window.Diting.share) {
-          try { window.Diting.share.setHex(r, 'meihua'); } catch (e) {}
-        }
-        var back = document.getElementById('insightBody');
-        if (!r) return null;
-        var order = [];
-        for (var i = 5; i >= 0; i--) order.push(i);
-        var bars = order.map(function (idx) {
-          var yang = r.ben.yao[idx] === 1;
-          var moving = (idx + 1) === r.moving;
-          return '<div class="sc-yao' + (moving ? ' moving gold' : '') + '">' +
-            (yang ? '<i class="sc-line"></i>' : '<i class="sc-line half"></i><i class="sc-line half"></i>') +
-            (moving ? '<em class="sc-mark">' + (yang ? '○' : '×') + '</em>' : '') +
-            '</div>';
-        }).join('');
-        var front =
-          '<div class="sc-gua">' +
-            '<div class="sc-gua-name">' + r.ben.name + '</div>' +
-            '<div class="sc-gua-meta">' + r.ben.up + '上 · ' + r.ben.down + '下 · 动第 ' + r.moving + ' 爻</div>' +
-            '<div class="sc-gua-lines">' + bars + '</div>' +
-          '<div class="sc-gua-legend">' + (r.moving ? (r.ben.yao[r.moving-1] === 1 ? '○ 老阳动' : '× 老阴动') : '') + '</div>' +
-          '</div>';
-        var foot = '本卦 ' + r.ben.name + ' → 变卦 ' + (r.bian ? r.bian.name : '—') + ' · ' + (r.method || '时间起卦');
-        return { front: front, foot: foot, back: back ? back.innerHTML : '' };
-      }
-    });
-  }
-
   function create(el) {
     el.innerHTML =
       '<div class="mod">' +
@@ -24787,11 +24744,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     });
 
     renderInput(el);
-  /* 事件委托：mh-input 会被 renderInput 整块替换，不能把监听绑在旧按钮上。 */
-  el.addEventListener('click', function (e) {
-    if (e.target.closest('.mh-immersive')) openImmersive(el);
-  });
-
     if (!st.result) {
       el.querySelector('.mh-body').innerHTML =
         '<p class="hint" style="margin:0">尚未起卦。选好日期与时辰，点上方「起卦」。</p>';
@@ -24807,8 +24759,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
           '<label><span>日期</span><input type="date" class="mh-date" value="' + todayStr() + '"></label>' +
           '<label><span>时辰（0-23 时）</span><input type="number" class="mh-hour" value="' + new Date().getHours() + '" min="0" max="23"></label>' +
         '</div>' +
-        '<button class="btn mh-go" data-haptic="cast" style="margin-top:16px">起卦</button>' +
-    '<button class="btn btn-ghost mh-immersive" style="margin-top:12px">摇一摇起卦<small style="opacity:.6">（沉浸模式）</small></button>';
+        '<button class="btn mh-go" data-haptic="cast" style="margin-top:16px">起卦</button>';
       box.querySelector('.mh-go').addEventListener('click', function () {
     setTimeout(function () {
       if (window.Diting && window.Diting.haptic) window.Diting.haptic('success');
@@ -30620,7 +30571,7 @@ if (window.Diting && window.Diting.back) {
       <div><span>开发</span><b><a href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a></b></div>
       <div><span>许可</span><b>AGPL-3.0</b></div>
       <div><span>技术栈</span><b>零依赖 · 纯前端</b></div>
-      <div><span>版本</span><b>v1.29.140</b></div>
+      <div><span>版本</span><b>v1.29.141</b></div>
     </div>
   </section>
 
