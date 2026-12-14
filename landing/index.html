@@ -24,9 +24,9 @@
 <link rel="alternate" hreflang="en" href="https://seaportcy.com/luojing-en">
 <link rel="alternate" hreflang="ja" href="https://seaportcy.com/luojing-ja">
 <link rel="alternate" hreflang="x-default" href="https://seaportcy.com/luojing">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon-square-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-square-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/icon-square-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/luojing/assets/icons/icon-square-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/luojing/assets/icons/icon-square-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/luojing/assets/icons/icon-square-180.png">
 <style>
 :root{
   --gold:#ecbc56; --pink:#e74483;
@@ -226,17 +226,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* 指针：DOM 元素，浮在遮罩之上，不受 3D 层叠影响 */
 #dialNeedle{
   position:fixed;left:50%;top:50%;
-  /* PC：小指针独立悬在视口盘心；不再跟随 stage 的滚动坐标系。 */
+  /* PC：小指针独立悬在视口盘心；只在罗盘板块出现。 */
   width:min(200px,38vw);aspect-ratio:1;
   transform:translate(-50%,-50%);
   z-index:2;pointer-events:none;
-  transition:transform .85s cubic-bezier(.22,.9,.24,1);
-  will-change:transform;
-  opacity:.92;
+  transition:opacity .24s ease, transform .85s cubic-bezier(.22,.9,.24,1);
+  will-change:transform, opacity;
+  opacity:0;
+  visibility:hidden;
 }
 @media (min-width:769px){
   #dialNeedle{width:min(180px,32vw)}
 }
+#dialNeedle.on{opacity:.92;visibility:visible}
 #dialNeedle svg{width:100%;height:100%;display:block}
 
 #mobileDial{display:none}
@@ -1829,7 +1831,7 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
           <div class="side-label">打赏</div>
           <p class="reward-note">罗经免费，没有广告也不卖数据。<br>若它帮到了你，可以请我们喝杯茶。</p>
           <div class="reward-qr" id="rewardQr" data-missing="二维码待放置">
-            <img id="rewardImg" src="assets/reward-wechat.png" alt="微信收款码">
+            <img id="rewardImg" src="/luojing/assets/reward-wechat.png" alt="微信收款码">
           </div>
           <div class="reward-hint">长按识别二维码</div>
           <div class="reward-tabs" id="rewardTabs">
@@ -1871,7 +1873,7 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
                 <span>APK · <em data-apk-size>2.61 MB</em> · 8.0 及以上</span>
               </div>
             </div>
-            <a class="dl-main" id="apkDirect" href="downloads/luojing-V1.29.149.apk" download>
+            <a class="dl-main" id="apkDirect" href="/luojing/downloads/luojing-V1.29.149.apk" download>
               直接下载
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6"/></svg>
             </a>
@@ -1899,7 +1901,7 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
                 <span>HAP · <em data-hap-size>0.62 MB</em> · 5.0 及以上</span>
               </div>
             </div>
-            <a class="dl-main" id="hapDirect" href="downloads/luojing-V1.29.149.hap" download>
+            <a class="dl-main" id="hapDirect" href="/luojing/downloads/luojing-V1.29.149.hap" download>
               直接下载
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6"/></svg>
             </a>
@@ -1979,9 +1981,9 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
     </div>
 
     <nav class="foot-nav">
-      <a href="terms.html">服务条款</a>
-      <a href="privacy.html">隐私政策</a>
-      <a href="legal.html">法律声明</a>
+      <a href="/luojing/terms.html">服务条款</a>
+      <a href="/luojing/privacy.html">隐私政策</a>
+      <a href="/luojing/legal.html">法律声明</a>
     </nav>
 
   </div>
@@ -1997,7 +1999,7 @@ a.store:hover{border-color:rgba(236,188,86,.3);background:rgba(236,188,86,.07)}
 
 <!-- three.js r160 自托管：以前从 unpkg 现场拉 1.2MB，国内网络一抽风首屏就没有盘。
      现在跟产品端/政策页同源同版本（r160 UMD），断网也能出盘。 -->
-<script src="assets/vendor/three.min.js"></script>
+<script src="/luojing/assets/vendor/three.min.js"></script>
 
 <script type="module">
 /* THREE 由上面那个 UMD 脚本挂到 window 上，这里不再从 CDN import */
@@ -2605,7 +2607,7 @@ function showDial(i) {
   dialCur = i;
   dialSlides.forEach(function (s, k) { s.classList.toggle('on', k === i); });
   aimNeedle(i);
-  if (isMobileView()) aimNeedle3D(i);
+  if (isMobileView()) if (isMobileView()) aimNeedle3D(i);
 }
 
 /* 移动端：卡片轮播的当前项直接驱动背景指针盘，保证同步和过渡 */
@@ -2826,12 +2828,22 @@ function tick() {
   }
 
   /* 指针钉在盘心：把 3D 原点投影成屏幕坐标 */
-  if (dialNeedleEl && mode === 'dial') {
-    var _v = new THREE.Vector3(0, 0.10, 0).project(camera);
-    var _sx = (_v.x * 0.5 + 0.5) * innerWidth;
-    var _sy = (-_v.y * 0.5 + 0.5) * innerHeight;
-    dialNeedleEl.style.left = _sx + 'px';
-    dialNeedleEl.style.top = _sy + 'px';
+  if (dialNeedleEl) {
+    /* 只看 s2 是否真的在视口里；不要依赖 mode，IO 漏触发时 mode 会停在 dial，导致小指针跟到别的板块。 */
+    var _inDial = false;
+    var _s2 = document.getElementById('s2');
+    if (_s2) {
+      var _r = _s2.getBoundingClientRect();
+      _inDial = _r.top < innerHeight * 0.75 && _r.bottom > innerHeight * 0.25;
+    }
+    dialNeedleEl.classList.toggle('on', _inDial);
+    if (_inDial) {
+      var _v = new THREE.Vector3(0, 0.10, 0).project(camera);
+      var _sx = (_v.x * 0.5 + 0.5) * innerWidth;
+      var _sy = (-_v.y * 0.5 + 0.5) * innerHeight;
+      dialNeedleEl.style.left = _sx + 'px';
+      dialNeedleEl.style.top = _sy + 'px';
+    }
   }
 
   /* 画布常驻：罗盘就是整页的底 */

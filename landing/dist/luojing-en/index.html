@@ -225,18 +225,20 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* 指针：DOM 元素，浮在遮罩之上，不受 3D 层叠影响 */
 #dialNeedle{
-  position:absolute;left:50%;top:50%;
-  /* 桌面时随盘面一起左移，轴心仍锁在盘心 */
+  position:fixed;left:50%;top:50%;
+  /* PC：小指针独立悬在视口盘心；只在罗盘板块出现。 */
   width:min(200px,38vw);aspect-ratio:1;
   transform:translate(-50%,-50%);
   z-index:2;pointer-events:none;
-  transition:transform .85s cubic-bezier(.22,.9,.24,1);
-  will-change:transform;
-  opacity:.92;
+  transition:opacity .24s ease, transform .85s cubic-bezier(.22,.9,.24,1);
+  will-change:transform, opacity;
+  opacity:0;
+  visibility:hidden;
 }
 @media (min-width:769px){
   #dialNeedle{width:min(180px,32vw)}
 }
+#dialNeedle.on{opacity:.92;visibility:visible}
 #dialNeedle svg{width:100%;height:100%;display:block}
 
 #mobileDial{display:none}
@@ -2182,16 +2184,16 @@ const s2 = document.getElementById('s2');
 const s3 = document.getElementById('s3');
 
 const MODULES = [
-  { name:'六爻', en:'SIX LINES', lead:'六次抛掷，一卦成象', desc:'三枚铜钱六次成卦，定世应、装六神、排伏神，结合月建日辰断旺衰与应期。', tag:'爻位 · 旺衰 · 应期' },
-  { name:'黄历', en:'ALMANAC', lead:'逐日推演，宜忌有据', desc:'日课宜忌、黄道十二神、时辰吉凶、二十四节气与择日实操，按日干支逐日推。', tag:'宜忌 · 时辰 · 择日' },
-  { name:'八字', en:'FOUR PILLARS', lead:'四柱之外，还看藏干', desc:'四柱排盘之外，做藏干、月令旺衰、十二长生、三得党众、扶抑取用、调候与格局。', tag:'旺衰 · 取用 · 格局' },
-  { name:'空间', en:'SPATIAL', lead:'实测方位，配以游年', desc:'实测方位角，配八宅游年。吉方给用法，凶方给五行泄化，不是摆个物件压住。', tag:'罗盘 · 八宅 · 化解' },
-  { name:'命宅', en:'DWELLING', lead:'命与宅，逐房间比对', desc:'命卦与宅卦比对，逐房间看适配。卧室最重，卫生间最轻，权重不同结论也不同。', tag:'命卦 · 宅卦 · 分房' },
-  { name:'合婚', en:'MARRIAGE', lead:'论相处，不打分数', desc:'双方四柱并看，论五行相处模式与冲克应对。给的是相处方式，不是配对分数。', tag:'日主 · 相处 · 冲克' },
-  { name:'玄空', en:'FLYING STAR', lead:'九宫飞布，逐宫论气', desc:'飞星排盘，逐宫论当运与退死之气。五黄所到之处给具体应对，不止一句「宜静」。', tag:'飞星 · 九宫 · 五黄' },
-  { name:'梅花', en:'PLUM BLOSSOM', lead:'时间起卦，体用定吉', desc:'时间与数字起卦，体用生克定吉凶，卦数定应期，本互变三层各读一次。', tag:'体用 · 应期 · 三层' }
+  { name:'Six Lines', en:'SIX LINES', lead:'Six tosses, one hexagram', desc:'Three coins, six tosses: set the self and other lines, place the six spirits and hidden spirits, then read strength and timing against the month and day.', tag:'LINES · STRENGTH · TIMING' },
+  { name:'Almanac', en:'ALMANAC', lead:'Daily guidance, grounded in the calendar', desc:'Daily suitability, the twelve day officers, hourly fortune, the 24 solar terms and practical date selection, calculated day by day from the sexagenary cycle.', tag:'AUSPICE · HOURS · DATES' },
+  { name:'Four Pillars', en:'FOUR PILLARS', lead:'Beyond the four pillars, read the hidden stems', desc:'Beyond the four pillars: hidden stems, seasonal strength, the twelve life stages, support and control, climate balance and structure.', tag:'STRENGTH · USEFUL GOD · STRUCTURE' },
+  { name:'Spatial', en:'SPATIAL', lead:'Measure the bearing, read the year stars', desc:'Measure the bearing, then map the Eight Mansions wandering stars. Auspicious directions get practical uses; inauspicious ones get element-based remedies, not objects placed to suppress them.', tag:'COMPASS · EIGHT MANSIONS · REMEDY' },
+  { name:'Dwelling', en:'DWELLING', lead:'Life gua and home gua, room by room', desc:'Compare your life gua with the home gua and assess each room. Bedrooms carry the most weight, bathrooms the least; different weights lead to different conclusions.', tag:'LIFE GUA · HOME GUA · ROOMS' },
+  { name:'Marriage', en:'MARRIAGE', lead:'Read how two people fit, not a score', desc:'Read both charts together for element interaction and how each handles clash and control. You get ways of getting along, not a compatibility score.', tag:'DAY MASTER · RELATING · CLASH' },
+  { name:'Flying Star', en:'FLYING STAR', lead:'Nine palaces, qi read palace by palace', desc:'Build the flying-star chart and read each palace for current and declining qi. Where the Five Yellow arrives, give a concrete response, not just a single word to keep still.', tag:'FLYING STAR · NINE PALACES · FIVE YELLOW' },
+  { name:'Plum Blossom', en:'PLUM BLOSSOM', lead:'Cast by time, let body and use decide', desc:'Cast from time or numbers, read body and use for fortune, and use the hexagram numbers for timing. Read the original, mutual and changed hexagrams in three layers.', tag:'BODY & USE · TIMING · THREE LAYERS' }
 ];
-const BEARING = ['正北','东北','正东','东南','正南','西南','正西','西北'];
+const BEARING = ['N','NE','E','SE','S','SW','W','NW'];
 const NEEDLE_SVG = '<svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0,-26 L3.4,0 L0,13 L-3.4,0 Z" fill="#ecbc56" opacity="0.95"/><path d="M0,18 L2.6,0 L0,13 L-2.6,0 Z" fill="#e74483" opacity="0.6"/><circle r="2.6" fill="#040404"/><circle r="1.2" fill="#f0d9a0"/><circle r="15" fill="none" stroke="#ecbc56" stroke-width="0.5" opacity="0.22"/></svg>';
 
 
@@ -2227,9 +2229,9 @@ s2.innerHTML =
   '</div>' +
   '<div class="m-carousel">' +
     '<div class="m-carousel-head">' +
-      '<div class="eyebrow"><i></i>八个模块</div>' +
-      '<h2>横着看，八种推演。</h2>' +
-      '<p>左右滑动卡片，逐一看过去。每一张，都是一套独立的推演体系。</p>' +
+      '<div class="eyebrow"><i></i>EIGHT MODULES</div>' +
+      '<h2>Eight ways to read a moment.</h2>' +
+      '<p>Swipe through the cards, one by one. Each is a complete system of divination.</p>' +
     '</div>' +
     '<div class="m-carousel-track" id="mCarouselTrack">' +
       mobileCardHtml(MODULES[7], 7, 'last') +
@@ -2237,7 +2239,7 @@ s2.innerHTML =
       mobileCardHtml(MODULES[0], 0, 'first') +
     '</div>' +
     '<div class="m-carousel-foot">' +
-      '<div class="m-carousel-dots" id="mCarouselDots">' + MODULES.map(function (m, i) { return '<button type="button" data-i="' + i + '" aria-label="第 ' + (i + 1) + ' 个模块"></button>'; }).join('') + '</div>' +
+      '<div class="m-carousel-dots" id="mCarouselDots">' + MODULES.map(function (m, i) { return '<button type="button" data-i="' + i + '" aria-label="Module ' + (i + 1) + '"></button>'; }).join('') + '</div>' +
       '<span class="m-carousel-count"><b id="mCarouselIndex">01</b> / 08</span>' +
     '</div>' +
   '</div>' +
@@ -2605,7 +2607,7 @@ function showDial(i) {
   dialCur = i;
   dialSlides.forEach(function (s, k) { s.classList.toggle('on', k === i); });
   aimNeedle(i);
-  aimNeedle3D(i);
+  if (isMobileView()) aimNeedle3D(i);
 }
 
 /* 移动端：卡片轮播的当前项直接驱动背景指针盘，保证同步和过渡 */
@@ -2826,12 +2828,22 @@ function tick() {
   }
 
   /* 指针钉在盘心：把 3D 原点投影成屏幕坐标 */
-  if (dialNeedleEl && mode === 'dial') {
-    var _v = new THREE.Vector3(0, 0, 0).project(camera);
-    var _sx = (_v.x * 0.5 + 0.5) * innerWidth;
-    var _sy = (-_v.y * 0.5 + 0.5) * innerHeight;
-    dialNeedleEl.style.left = _sx + 'px';
-    dialNeedleEl.style.top = _sy + 'px';
+  if (dialNeedleEl) {
+    /* 只看 s2 是否真的在视口里；不要依赖 mode，IO 漏触发时 mode 会停在 dial，导致小指针跟到别的板块。 */
+    var _inDial = false;
+    var _s2 = document.getElementById('s2');
+    if (_s2) {
+      var _r = _s2.getBoundingClientRect();
+      _inDial = _r.top < innerHeight * 0.75 && _r.bottom > innerHeight * 0.25;
+    }
+    dialNeedleEl.classList.toggle('on', _inDial);
+    if (_inDial) {
+      var _v = new THREE.Vector3(0, 0.10, 0).project(camera);
+      var _sx = (_v.x * 0.5 + 0.5) * innerWidth;
+      var _sy = (-_v.y * 0.5 + 0.5) * innerHeight;
+      dialNeedleEl.style.left = _sx + 'px';
+      dialNeedleEl.style.top = _sy + 'px';
+    }
   }
 
   /* 画布常驻：罗盘就是整页的底 */
@@ -2843,7 +2855,8 @@ function tick() {
     tiltY += (tiltTY - tiltY) * 0.055;
     discs.rotation.x = tiltY * 0.16;
     discs.rotation.z = -tiltX * 0.10;
-    needle.rotation.x = tiltY * 0.16;
+    /* PC 大指针保持静止，只让 DOM 小指针转动；不再跟随鼠标倾斜。 */
+    needle.rotation.x = 0;
   } else {
     tiltX = 0; tiltY = 0;
     discs.rotation.x = 0;
