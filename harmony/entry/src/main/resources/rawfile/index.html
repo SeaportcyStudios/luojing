@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build 2118eeb935c25e3d | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
+<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build b8e9d88e28e625e9 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0C0A08">
@@ -17,8 +17,8 @@
 <meta name="rights" content="Licensed under GNU AGPL-3.0-or-later. Retain copyright, attribution and license notices; modified versions must be marked and licensed under AGPL.">
 <meta name="license" content="GNU AGPL-3.0-or-later">
 <meta name="commercial-license" content="Closed-source commercial use requires a license from SeaportcyStudios: https://seaportcy.com/studios">
-<meta name="generator" content="Luojing v1.29.146 (2026-12-14T05:48:01.537Z)">
-<meta name="spc-build-id" content="2118eeb935c25e3d">
+<meta name="generator" content="Luojing v1.29.149 (2026-12-14T05:59:58.464Z)">
+<meta name="spc-build-id" content="b8e9d88e28e625e9">
 <style>
 /* ============================================================
    罗经 · 全量版
@@ -4662,9 +4662,9 @@ body.privacy-await .viewport{visibility:hidden}
 </style>
 </head>
 <body class="splashing">
-<div id="spc-rights-static" hidden aria-hidden="true" data-build="2118eeb935c25e3d"
+<div id="spc-rights-static" hidden aria-hidden="true" data-build="b8e9d88e28e625e9"
      style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none">
-© 2026 SeaportcyStudios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build 2118eeb935c25e3d/ / v1.29.146 / 2026-12-14T05:48:01.537Z
+© 2026 SeaportcyStudios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build b8e9d88e28e625e9/ / v1.29.149 / 2026-12-14T05:59:58.464Z
 </div>
 <div class="glow"></div>
 <div class="ridge"></div>
@@ -4728,7 +4728,7 @@ body.privacy-await .viewport{visibility:hidden}
   <p class="foot-credit">
     © 2026
     <a class="credit-link" href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a>
-    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-14T05:48:01.537Z）">v1.29.146</button>
+    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-14T05:59:58.464Z）">v1.29.149</button>
   </p>
 </footer>
 </div><!-- /.viewport -->
@@ -20907,15 +20907,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       stroke: '#5c5348', 'stroke-width': 1.5, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round'
     }));
 
-    (res.focus || []).forEach(function (f) {
-      if (!f.set) return;
-      var p = S.polar(cx, cy, rIn - 6, f.degree);
-      core.appendChild(S.el('circle', {
-        cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: 4,
-        fill: f.lucky ? '#4fae8a' : '#a84b3f', stroke: '#15120f', 'stroke-width': 1.5
-      }));
-    });
-
+    /* 已填位置不再在小罗盘上画匿名圆点；下方清单已经明确标出。 */
     core.appendChild(S.el('text', {
       x: cx, y: cy - 2, fill: '#e8c87a', 'font-size': '24',
       'text-anchor': 'middle', 'font-family': 'inherit', 'font-weight': '300'
@@ -21571,10 +21563,21 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     el.querySelector('.presets').addEventListener('click', function (e) {
       var b = e.target.closest('button');
       if (!b) return;
+      /* 点预置角度时先退出持续读向，避免卡死读数把手动值拖回去。 */
+      if (compassStop) compassStop();
       st.sit = parseFloat(b.getAttribute('data-deg'));
       el.querySelector('.sit-range').value = st.sit;
     if (window.Diting.syncRangeFill) window.Diting.syncRangeFill(el.querySelector('.sit-range, [type=range]'));
       refresh(el);
+    });
+
+    /* 手动拖滑块也先停止持续读向；程序写入 range.value 不会触发 pointerdown。 */
+    ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+      el.addEventListener(ev, function (e) {
+        if (e.target && e.target.matches && e.target.matches('input[type=range]')) {
+          if (compassStop) compassStop();
+        }
+      }, true);
     });
 
     // 点「查看解读」→ 打开解读栏（移动端抽屉 / PC 右栏）
@@ -29994,6 +29997,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     var all = root.querySelectorAll('*');
     Array.prototype.forEach.call(all, function (el) {
       if (skip[el.tagName]) return;
+      /* SVG 文本不能用 HTML span 包裹，否则 <text> 会变成 0 宽而消失。 */
+      if (el.namespaceURI === 'http://www.w3.org/2000/svg') return;
       if (el.classList && el.classList.contains('term')) return;
       if (el.children.length) return;             // 只要叶子
       if (el.closest('.block') && el.closest('summary')) return;
@@ -30654,7 +30659,7 @@ if (window.Diting && window.Diting.back) {
       <div><span>开发</span><b><a href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a></b></div>
       <div><span>许可</span><b>AGPL-3.0</b></div>
       <div><span>技术栈</span><b>零依赖 · 纯前端</b></div>
-      <div><span>版本</span><b>v1.29.146</b></div>
+      <div><span>版本</span><b>v1.29.149</b></div>
     </div>
   </section>
 

@@ -5233,6 +5233,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     var all = root.querySelectorAll('*');
     Array.prototype.forEach.call(all, function (el) {
       if (skip[el.tagName]) return;
+      /* SVG 文本不能用 HTML span 包裹，否则 <text> 会变成 0 宽而消失。 */
+      if (el.namespaceURI === 'http://www.w3.org/2000/svg') return;
       if (el.classList && el.classList.contains('term')) return;
       if (el.children.length) return;             // 只要叶子
       if (el.closest('.block') && el.closest('summary')) return;

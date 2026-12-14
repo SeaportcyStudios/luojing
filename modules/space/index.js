@@ -212,15 +212,7 @@
       stroke: '#5c5348', 'stroke-width': 1.5, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round'
     }));
 
-    (res.focus || []).forEach(function (f) {
-      if (!f.set) return;
-      var p = S.polar(cx, cy, rIn - 6, f.degree);
-      core.appendChild(S.el('circle', {
-        cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: 4,
-        fill: f.lucky ? '#4fae8a' : '#a84b3f', stroke: '#15120f', 'stroke-width': 1.5
-      }));
-    });
-
+    /* 已填位置不再在小罗盘上画匿名圆点；下方清单已经明确标出。 */
     core.appendChild(S.el('text', {
       x: cx, y: cy - 2, fill: '#e8c87a', 'font-size': '24',
       'text-anchor': 'middle', 'font-family': 'inherit', 'font-weight': '300'
@@ -876,10 +868,21 @@
     el.querySelector('.presets').addEventListener('click', function (e) {
       var b = e.target.closest('button');
       if (!b) return;
+      /* 点预置角度时先退出持续读向，避免卡死读数把手动值拖回去。 */
+      if (compassStop) compassStop();
       st.sit = parseFloat(b.getAttribute('data-deg'));
       el.querySelector('.sit-range').value = st.sit;
     if (window.Diting.syncRangeFill) window.Diting.syncRangeFill(el.querySelector('.sit-range, [type=range]'));
       refresh(el);
+    });
+
+    /* 手动拖滑块也先停止持续读向；程序写入 range.value 不会触发 pointerdown。 */
+    ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+      el.addEventListener(ev, function (e) {
+        if (e.target && e.target.matches && e.target.matches('input[type=range]')) {
+          if (compassStop) compassStop();
+        }
+      }, true);
     });
 
     // 点「查看解读」→ 打开解读栏（移动端抽屉 / PC 右栏）
