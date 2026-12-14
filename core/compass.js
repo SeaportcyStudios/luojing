@@ -160,6 +160,7 @@
    * @param {Function} onFail 失败回调，参数为原因
    */
   var noDataRetry = null;
+  var startSeq = 0;
   function kickRetry() {
     if (noDataRetry) clearTimeout(noDataRetry);
     var at = Date.now();
@@ -174,11 +175,13 @@
   }
 
   function start(cb, onFail) {
+    var mySeq = ++startSeq;
     /* 隐私说明未同意前绝不启动任何传感器 */
     if (window.__luojingPrivacyConsent === false) {
       if (onFail) onFail('请先阅读并同意隐私说明');
       return false;
     }
+
     // 优先走 APK 原生桥
     if (nativeAvailable()) {
       listeners.push(cb);
@@ -188,6 +191,18 @@
         if (onFail) onFail('当前设备没有可用的方向传感器，请手动输入方位');
         return false;
       }
+      /* 原生桥也可能“启动成功但不推数据”；超时后明确失败，避免按钮永久卡在读取中。 */
+      var nativeStartAt = Date.now();
+      setTimeout(function () {
+        if (mySeq !== startSeq || !nativeRunning) return;
+        var seen = window.__compassLast;
+        if (!seen || seen.at < nativeStartAt) {
+          try { nativeBridge.stop(); } catch (e) {}
+          nativeRunning = false;
+          listeners = [];
+          if (onFail) onFail('当前设备没有可用的方向传感器，请手动输入方位');
+        }
+      }, 2500);
       return true;
     }
 
@@ -202,6 +217,19 @@
     }
     listeners.push(cb);
     kickRetry();
+
+    /* 桌面/部分平板：DeviceOrientationEvent 存在但没有罗盘数据。
+       没有新读数就失败并释放监听，避免持续读取卡死。 */
+    var browserStartAt = Date.now();
+    setTimeout(function () {
+      if (mySeq !== startSeq || !running) return;
+      var seen = window.__compassLast;
+      if (!seen || seen.at < browserStartAt) {
+        detach();
+        listeners = [];
+        if (onFail) onFail('当前设备没有可用的方向传感器，请手动输入方位');
+      }
+    }, 1800);
 
     if (typeof DeviceOrientationEvent.requestPermission === 'function') {
       // iOS 13+：必须由用户手势触发授权

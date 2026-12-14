@@ -783,6 +783,7 @@
 
   /* ---------- 挂载 ---------- */
   function create(el) {
+    var compassStop = null; /* 手动拖角度/点预置时先停掉持续读向 */
     var chips = SPACE_TYPES.map(function (t) {
       return '<button class="chip' + (t.key === st.type ? ' on' : '') + '" data-type="' + t.key + '">' +
         t.name + '</button>';
@@ -925,27 +926,42 @@
         if (!easingRaf) easingRaf = requestAnimationFrame(easeStep);
       };
       var compassOn = false;
+      var failTimer = null;
+      function idleCompassButton() {
+        compassBtn.textContent = '📱 用手机读向';
+        compassBtn.classList.remove('on');
+        rangeEl.classList.remove('dragging');
+      }
+      function stopReading() {
+        targetHeading = null;
+        if (easingRaf) { cancelAnimationFrame(easingRaf); easingRaf = null; }
+        if (compassOn) {
+          try { window.Diting.compass.stop(compassCb); } catch (e) {}
+          compassOn = false;
+        }
+        if (failTimer) { clearTimeout(failTimer); failTimer = null; }
+        idleCompassButton();
+      }
+      compassStop = stopReading;
 
       compassBtn.addEventListener('click', function () {
-        if (compassOn) {
-          window.Diting.compass.stop(compassCb);
+        if (compassOn) { stopReading(); return; }
+        var ok = window.Diting.compass.start(compassCb, function (reason) {
           compassOn = false;
-          compassBtn.textContent = '📱 用手机读向';
-          compassBtn.classList.remove('on');
-          var _sl0 = el.querySelector('.sit-range');
-          if (_sl0) _sl0.classList.remove('dragging');
-          return;
-        }
-        window.Diting.compass.start(compassCb, function (reason) {
-          compassBtn.textContent = '📱 ' + reason + '，请手动输入';
-          setTimeout(function () { compassBtn.textContent = '📱 用手机读向'; }, 2600);
+          idleCompassButton();
+          compassBtn.textContent = '📱 ' + reason;
+          if (failTimer) clearTimeout(failTimer);
+          failTimer = setTimeout(function () { failTimer = null; idleCompassButton(); }, 2600);
         });
+        if (!ok) return;
         compassOn = true;
         compassBtn.textContent = '✓ 读取中（点击停止）';
         compassBtn.classList.add('on');
-        // 读向期间滑块保持亮起，提示"正在跟随传感器"
-        var _sl1 = el.querySelector('.sit-range');
-        if (_sl1) _sl1.classList.add('dragging');
+        rangeEl.classList.add('dragging');
+      });
+
+      window.addEventListener('orientationchange', function () {
+        if (compassOn) stopReading();
       });
     }
 

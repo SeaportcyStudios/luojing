@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build 607f9e15912c72f8 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
+<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build 2118eeb935c25e3d | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0C0A08">
@@ -17,8 +17,8 @@
 <meta name="rights" content="Licensed under GNU AGPL-3.0-or-later. Retain copyright, attribution and license notices; modified versions must be marked and licensed under AGPL.">
 <meta name="license" content="GNU AGPL-3.0-or-later">
 <meta name="commercial-license" content="Closed-source commercial use requires a license from SeaportcyStudios: https://seaportcy.com/studios">
-<meta name="generator" content="Luojing v1.29.142 (2026-12-13T08:52:41.688Z)">
-<meta name="spc-build-id" content="607f9e15912c72f8">
+<meta name="generator" content="Luojing v1.29.146 (2026-12-14T05:48:01.537Z)">
+<meta name="spc-build-id" content="2118eeb935c25e3d">
 <style>
 /* ============================================================
    罗经 · 全量版
@@ -4662,9 +4662,9 @@ body.privacy-await .viewport{visibility:hidden}
 </style>
 </head>
 <body class="splashing">
-<div id="spc-rights-static" hidden aria-hidden="true" data-build="607f9e15912c72f8"
+<div id="spc-rights-static" hidden aria-hidden="true" data-build="2118eeb935c25e3d"
      style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none">
-© 2026 SeaportcyStudios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build 607f9e15912c72f8/ / v1.29.142 / 2026-12-13T08:52:41.688Z
+© 2026 SeaportcyStudios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build 2118eeb935c25e3d/ / v1.29.146 / 2026-12-14T05:48:01.537Z
 </div>
 <div class="glow"></div>
 <div class="ridge"></div>
@@ -4728,7 +4728,7 @@ body.privacy-await .viewport{visibility:hidden}
   <p class="foot-credit">
     © 2026
     <a class="credit-link" href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a>
-    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-13T08:52:41.688Z）">v1.29.142</button>
+    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-14T05:48:01.537Z）">v1.29.146</button>
   </p>
 </footer>
 </div><!-- /.viewport -->
@@ -19926,6 +19926,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    * @param {Function} onFail 失败回调，参数为原因
    */
   var noDataRetry = null;
+  var startSeq = 0;
   function kickRetry() {
     if (noDataRetry) clearTimeout(noDataRetry);
     var at = Date.now();
@@ -19940,11 +19941,13 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   }
 
   function start(cb, onFail) {
+    var mySeq = ++startSeq;
     /* 隐私说明未同意前绝不启动任何传感器 */
     if (window.__luojingPrivacyConsent === false) {
       if (onFail) onFail('请先阅读并同意隐私说明');
       return false;
     }
+
     // 优先走 APK 原生桥
     if (nativeAvailable()) {
       listeners.push(cb);
@@ -19954,6 +19957,18 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         if (onFail) onFail('当前设备没有可用的方向传感器，请手动输入方位');
         return false;
       }
+      /* 原生桥也可能“启动成功但不推数据”；超时后明确失败，避免按钮永久卡在读取中。 */
+      var nativeStartAt = Date.now();
+      setTimeout(function () {
+        if (mySeq !== startSeq || !nativeRunning) return;
+        var seen = window.__compassLast;
+        if (!seen || seen.at < nativeStartAt) {
+          try { nativeBridge.stop(); } catch (e) {}
+          nativeRunning = false;
+          listeners = [];
+          if (onFail) onFail('当前设备没有可用的方向传感器，请手动输入方位');
+        }
+      }, 2500);
       return true;
     }
 
@@ -19968,6 +19983,19 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     }
     listeners.push(cb);
     kickRetry();
+
+    /* 桌面/部分平板：DeviceOrientationEvent 存在但没有罗盘数据。
+       没有新读数就失败并释放监听，避免持续读取卡死。 */
+    var browserStartAt = Date.now();
+    setTimeout(function () {
+      if (mySeq !== startSeq || !running) return;
+      var seen = window.__compassLast;
+      if (!seen || seen.at < browserStartAt) {
+        detach();
+        listeners = [];
+        if (onFail) onFail('当前设备没有可用的方向传感器，请手动输入方位');
+      }
+    }, 1800);
 
     if (typeof DeviceOrientationEvent.requestPermission === 'function') {
       // iOS 13+：必须由用户手势触发授权
@@ -21450,6 +21478,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
   /* ---------- 挂载 ---------- */
   function create(el) {
+    var compassStop = null; /* 手动拖角度/点预置时先停掉持续读向 */
     var chips = SPACE_TYPES.map(function (t) {
       return '<button class="chip' + (t.key === st.type ? ' on' : '') + '" data-type="' + t.key + '">' +
         t.name + '</button>';
@@ -21592,27 +21621,42 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         if (!easingRaf) easingRaf = requestAnimationFrame(easeStep);
       };
       var compassOn = false;
+      var failTimer = null;
+      function idleCompassButton() {
+        compassBtn.textContent = '📱 用手机读向';
+        compassBtn.classList.remove('on');
+        rangeEl.classList.remove('dragging');
+      }
+      function stopReading() {
+        targetHeading = null;
+        if (easingRaf) { cancelAnimationFrame(easingRaf); easingRaf = null; }
+        if (compassOn) {
+          try { window.Diting.compass.stop(compassCb); } catch (e) {}
+          compassOn = false;
+        }
+        if (failTimer) { clearTimeout(failTimer); failTimer = null; }
+        idleCompassButton();
+      }
+      compassStop = stopReading;
 
       compassBtn.addEventListener('click', function () {
-        if (compassOn) {
-          window.Diting.compass.stop(compassCb);
+        if (compassOn) { stopReading(); return; }
+        var ok = window.Diting.compass.start(compassCb, function (reason) {
           compassOn = false;
-          compassBtn.textContent = '📱 用手机读向';
-          compassBtn.classList.remove('on');
-          var _sl0 = el.querySelector('.sit-range');
-          if (_sl0) _sl0.classList.remove('dragging');
-          return;
-        }
-        window.Diting.compass.start(compassCb, function (reason) {
-          compassBtn.textContent = '📱 ' + reason + '，请手动输入';
-          setTimeout(function () { compassBtn.textContent = '📱 用手机读向'; }, 2600);
+          idleCompassButton();
+          compassBtn.textContent = '📱 ' + reason;
+          if (failTimer) clearTimeout(failTimer);
+          failTimer = setTimeout(function () { failTimer = null; idleCompassButton(); }, 2600);
         });
+        if (!ok) return;
         compassOn = true;
         compassBtn.textContent = '✓ 读取中（点击停止）';
         compassBtn.classList.add('on');
-        // 读向期间滑块保持亮起，提示"正在跟随传感器"
-        var _sl1 = el.querySelector('.sit-range');
-        if (_sl1) _sl1.classList.add('dragging');
+        rangeEl.classList.add('dragging');
+      });
+
+      window.addEventListener('orientationchange', function () {
+        if (compassOn) stopReading();
       });
     }
 
@@ -30610,7 +30654,7 @@ if (window.Diting && window.Diting.back) {
       <div><span>开发</span><b><a href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a></b></div>
       <div><span>许可</span><b>AGPL-3.0</b></div>
       <div><span>技术栈</span><b>零依赖 · 纯前端</b></div>
-      <div><span>版本</span><b>v1.29.142</b></div>
+      <div><span>版本</span><b>v1.29.146</b></div>
     </div>
   </section>
 
