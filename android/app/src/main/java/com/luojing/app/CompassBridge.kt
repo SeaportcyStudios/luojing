@@ -28,19 +28,35 @@ class CompassBridge(
     private val webView: WebView
 ) : SensorEventListener {
 
-    private val sensorManager =
-        ctx.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-
-    private val rotationSensor: Sensor? =
-        sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
-
-    private val accelSensor: Sensor? =
-        sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-
-    private val magSensor: Sensor? =
-        sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
-
+    /* 传感器对象不在构造时查询：必须等网页拿到隐私同意后调用 setConsent(true) 再初始化。
+       这样审核侧在同意前不会看到 SensorManager.getDefaultSensor / 加速度计注册。 */
+    private var sensorManager: SensorManager? = null
+    private var rotationSensor: Sensor? = null
+    private var accelSensor: Sensor? = null
+    private var magSensor: Sensor? = null
+    private var sensorsReady = false
+    private var privacyConsent = false
     private var running = false
+
+    private fun ensureSensors() {
+        if (sensorsReady) return
+        sensorsReady = true
+        val mgr = ctx.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        sensorManager = mgr
+        rotationSensor = mgr.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+        accelSensor = mgr.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        magSensor = mgr.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
+    }
+
+    /** 网页隐私同意状态；不同意时绝不查询/注册任何传感器。 */
+    @JavascriptInterface
+    fun setConsent(granted: Boolean) {
+        privacyConsent = granted
+        if (!granted) {
+            running = false
+            try { sensorManager?.unregisterListener(this) } catch (e: Exception) {}
+        }
+    }
     private var lastPushMs = 0L
 
     private val rotationMatrix = FloatArray(9)
@@ -54,25 +70,31 @@ class CompassBridge(
 
     /** 有没有可用的传感器组合 */
     @JavascriptInterface
-    fun available(): Boolean =
-        rotationSensor != null || (accelSensor != null && magSensor != null)
+    fun available(): Boolean {
+        if (!privacyConsent) return false
+        ensureSensors()
+        return rotationSensor != null || (accelSensor != null && magSensor != null)
+    }
 
     /** 开始推送方位角 */
     @JavascriptInterface
     fun start(): Boolean {
+        if (!privacyConsent) return false
         if (running) return true
-        if (!available()) return false
+        ensureSensors()
+        if (rotationSensor == null && (accelSensor == null || magSensor == null)) return false
 
         running = true
+        val mgr = sensorManager ?: return false
         if (rotationSensor != null) {
-            sensorManager.registerListener(this, rotationSensor, SensorManager.SENSOR_DELAY_UI)
+            mgr.registerListener(this, rotationSensor, SensorManager.SENSOR_DELAY_UI)
         } else {
-            sensorManager.registerListener(this, accelSensor, SensorManager.SENSOR_DELAY_UI)
-            sensorManager.registerListener(this, magSensor, SensorManager.SENSOR_DELAY_UI)
+            accelSensor?.let { mgr.registerListener(this, it, SensorManager.SENSOR_DELAY_UI) }
+            magSensor?.let { mgr.registerListener(this, it, SensorManager.SENSOR_DELAY_UI) }
         }
         // 加速度计始终注册：摇一摇要靠它（旋转矢量只给姿态，不给"甩动"）
         if (accelSensor != null && rotationSensor != null) {
-            sensorManager.registerListener(this, accelSensor, SensorManager.SENSOR_DELAY_UI)
+            mgr.registerListener(this, accelSensor, SensorManager.SENSOR_DELAY_UI)
         }
         return true
     }
@@ -81,7 +103,7 @@ class CompassBridge(
     @JavascriptInterface
     fun stop() {
         running = false
-        sensorManager.unregisterListener(this)
+        try { sensorManager?.unregisterListener(this) } catch (e: Exception) {}
     }
 
     override fun onSensorChanged(event: SensorEvent) {
@@ -172,19 +194,19 @@ class CompassBridge(
     }
 
     fun resume() {
-        if (running) {
+        if (running && privacyConsent) {
             // 重新注册，避免亮屏后传感器被系统回收
-            sensorManager.unregisterListener(this)
+            try { sensorManager?.unregisterListener(this) } catch (e: Exception) {}
             start()
         }
     }
 
     fun pause() {
-        sensorManager.unregisterListener(this)
+        try { sensorManager?.unregisterListener(this) } catch (e: Exception) {}
     }
 
     fun destroy() {
         running = false
-        sensorManager.unregisterListener(this)
+        try { sensorManager?.unregisterListener(this) } catch (e: Exception) {}
     }
 }

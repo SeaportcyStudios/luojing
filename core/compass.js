@@ -176,13 +176,14 @@
 
   function start(cb, onFail) {
     var mySeq = ++startSeq;
-    /* 隐私说明未同意前绝不启动任何传感器 */
-    if (window.__luojingPrivacyConsent === false) {
+    /* 隐私说明未明确同意前绝不启动任何传感器；undefined 也视为未同意。 */
+    if (window.__luojingPrivacyConsent !== true) {
       if (onFail) onFail('请先阅读并同意隐私说明');
       return false;
     }
 
-    // 优先走 APK 原生桥
+    // 优先走 APK 原生桥；先把同意状态同步给原生，避免桥还没收到状态。
+    if (typeof window.__luojingSyncNativeConsent === 'function') window.__luojingSyncNativeConsent(true);
     if (nativeAvailable()) {
       listeners.push(cb);
       kickRetry();

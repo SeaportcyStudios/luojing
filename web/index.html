@@ -6460,7 +6460,14 @@ document.addEventListener('visibilitychange', function () {
   var key = 'luojing:privacy-consent-v1';
   var accepted = false;
   try { accepted = localStorage.getItem(key) === '1'; } catch (e) {}
+  /* 把同意状态同步给原生传感器桥；未同意时原生会拒绝 start/startMotion。 */
+  function syncNativeConsent(granted) {
+    try { if (window.HarmonySensor && typeof window.HarmonySensor.setConsent === 'function') window.HarmonySensor.setConsent(!!granted); } catch (e) {}
+    try { if (window.AndroidSensor && typeof window.AndroidSensor.setConsent === 'function') window.AndroidSensor.setConsent(!!granted); } catch (e) {}
+  }
+  window.__luojingSyncNativeConsent = syncNativeConsent;
   window.__luojingPrivacyConsent = accepted;
+  syncNativeConsent(accepted);
   var gateToken = null;
 
   function setHint(msg) {
@@ -6523,6 +6530,7 @@ document.addEventListener('visibilitychange', function () {
     try { localStorage.setItem(key, '1'); } catch (e) {}
     accepted = true;
     window.__luojingPrivacyConsent = true;
+    syncNativeConsent(true);
     gate.hidden = true;
     document.body.classList.remove('privacy-locked');
     document.body.classList.remove('privacy-await');

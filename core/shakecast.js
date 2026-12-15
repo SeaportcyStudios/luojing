@@ -53,7 +53,8 @@
 
   /* 摇一摇需要加速度计；只在摇一摇开启时启动，关闭/后台立即停止 */
   function startMotionSensor() {
-    if (window.__luojingPrivacyConsent === false) return;
+    if (window.__luojingPrivacyConsent !== true) return;
+    if (typeof window.__luojingSyncNativeConsent === 'function') window.__luojingSyncNativeConsent(true);
     try {
       if (window.HarmonySensor && typeof window.HarmonySensor.startMotion === 'function') {
         window.HarmonySensor.startMotion();
@@ -726,6 +727,10 @@
   }
 
   function openLayer(userOpts) {
+    if (window.__luojingPrivacyConsent !== true) {
+      if (typeof window.__showPrivacyGate === 'function') window.__showPrivacyGate();
+      return;
+    }
     opts = userOpts || {};
     build();
     dragCard = null;

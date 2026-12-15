@@ -22,17 +22,20 @@ class SensorBridge {
   private onStop: () => void;
   private onStartMotion: () => void;
   private onStopMotion: () => void;
+  private onConsent: (granted: boolean) => void;
 
   constructor(
     onStart: () => void,
     onStop: () => void,
     onStartMotion: () => void,
-    onStopMotion: () => void
+    onStopMotion: () => void,
+    onConsent: (granted: boolean) => void
   ) {
     this.onStart = onStart;
     this.onStop = onStop;
     this.onStartMotion = onStartMotion;
     this.onStopMotion = onStopMotion;
+    this.onConsent = onConsent;
   }
 
   start(): void {
@@ -49,6 +52,11 @@ class SensorBridge {
 
   stopMotion(): void {
     this.onStopMotion();
+  }
+
+  /** 页面隐私同意状态；未同意时 Index 会拒绝启动任何传感器。 */
+  setConsent(granted: boolean): void {
+    this.onConsent(granted);
   }
 }
 
@@ -100,6 +108,7 @@ class HapticsApi {
 @Component
 struct Index {
   private controller: webview.WebviewController = new webview.WebviewController();
+  private privacyConsent: boolean = false;
   private sensorOn: boolean = false;
   private motionOn: boolean = false;
   private lastEmit: number = 0;
@@ -108,7 +117,8 @@ struct Index {
     () => this.startCompass(),
     () => this.stopCompass(),
     () => this.startMotion(),
-    () => this.stopMotion()
+    () => this.stopMotion(),
+    (granted: boolean) => this.setPrivacyConsent(granted)
   );
   private abilityCtx: common.UIAbilityContext | null = null;
   private bgHandler: () => void = () => {
@@ -261,7 +271,7 @@ struct Index {
   private registerBridges(): void {
     try {
       this.controller.registerJavaScriptProxy(
-        this.bridge, 'HarmonySensor', ['start', 'stop', 'startMotion', 'stopMotion']
+        this.bridge, 'HarmonySensor', ['start', 'stop', 'startMotion', 'stopMotion', 'setConsent']
       );
       this.controller.registerJavaScriptProxy(
         this.shellApi,
@@ -282,8 +292,17 @@ struct Index {
     }
   }
 
+  private setPrivacyConsent(granted: boolean): void {
+    this.privacyConsent = !!granted;
+    if (!this.privacyConsent) {
+      this.stopCompass();
+      this.stopMotion();
+    }
+  }
+
   /** 开始读向：12Hz 节流后把角度推给网页。仅方向传感器，不启动加速度计。 */
   private startCompass(): void {
+    if (!this.privacyConsent) return;
     if (this.sensorOn) {
       return;
     }
@@ -328,6 +347,7 @@ struct Index {
 
   /** 摇一摇专用的加速度计；与罗盘方向传感器分开，避免后台占用 */
   private startMotion(): void {
+    if (!this.privacyConsent) return;
     if (this.motionOn) {
       return;
     }

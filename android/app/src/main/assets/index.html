@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build b8e9d88e28e625e9 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
+<!-- SPC-RIGHTS | © 2026 Seaportcy Studios | build 4ae575c4b8193790 | GNU AGPL-3.0-or-later | Retain copyright, attribution and license notices; modified versions must be marked and AGPL-licensed. | Source & commercial licensing: https://seaportcy.com/studios -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0C0A08">
@@ -17,8 +17,8 @@
 <meta name="rights" content="Licensed under GNU AGPL-3.0-or-later. Retain copyright, attribution and license notices; modified versions must be marked and licensed under AGPL.">
 <meta name="license" content="GNU AGPL-3.0-or-later">
 <meta name="commercial-license" content="Closed-source commercial use requires a license from SeaportcyStudios: https://seaportcy.com/studios">
-<meta name="generator" content="Luojing v1.29.149 (2026-12-14T05:59:58.464Z)">
-<meta name="spc-build-id" content="b8e9d88e28e625e9">
+<meta name="generator" content="Luojing v1.29.150 (2026-12-15T09:22:11.057Z)">
+<meta name="spc-build-id" content="4ae575c4b8193790">
 <style>
 /* ============================================================
    罗经 · 全量版
@@ -4662,9 +4662,9 @@ body.privacy-await .viewport{visibility:hidden}
 </style>
 </head>
 <body class="splashing">
-<div id="spc-rights-static" hidden aria-hidden="true" data-build="b8e9d88e28e625e9"
+<div id="spc-rights-static" hidden aria-hidden="true" data-build="4ae575c4b8193790"
      style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none">
-© 2026 SeaportcyStudios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build b8e9d88e28e625e9/ / v1.29.149 / 2026-12-14T05:59:58.464Z
+© 2026 SeaportcyStudios · 罗经 · AGPL-3.0-or-later · https://seaportcy.com/studios · Commercial licensing: https://seaportcy.com/studios · <span>SPC-LJ-2026-CANARY-7Q4M2X9K</span> · Build 4ae575c4b8193790/ / v1.29.150 / 2026-12-15T09:22:11.057Z
 </div>
 <div class="glow"></div>
 <div class="ridge"></div>
@@ -4728,7 +4728,7 @@ body.privacy-await .viewport{visibility:hidden}
   <p class="foot-credit">
     © 2026
     <a class="credit-link" href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a>
-    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-14T05:59:58.464Z）">v1.29.149</button>
+    <button type="button" class="foot-ver" data-about title="查看关于（构建 2026-12-15T09:22:11.057Z）">v1.29.150</button>
   </p>
 </footer>
 </div><!-- /.viewport -->
@@ -18804,7 +18804,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
   /* 摇一摇需要加速度计；只在摇一摇开启时启动，关闭/后台立即停止 */
   function startMotionSensor() {
-    if (window.__luojingPrivacyConsent === false) return;
+    if (window.__luojingPrivacyConsent !== true) return;
+    if (typeof window.__luojingSyncNativeConsent === 'function') window.__luojingSyncNativeConsent(true);
     try {
       if (window.HarmonySensor && typeof window.HarmonySensor.startMotion === 'function') {
         window.HarmonySensor.startMotion();
@@ -19477,6 +19478,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   }
 
   function openLayer(userOpts) {
+    if (window.__luojingPrivacyConsent !== true) {
+      if (typeof window.__showPrivacyGate === 'function') window.__showPrivacyGate();
+      return;
+    }
     opts = userOpts || {};
     build();
     dragCard = null;
@@ -19942,13 +19947,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
   function start(cb, onFail) {
     var mySeq = ++startSeq;
-    /* 隐私说明未同意前绝不启动任何传感器 */
-    if (window.__luojingPrivacyConsent === false) {
+    /* 隐私说明未明确同意前绝不启动任何传感器；undefined 也视为未同意。 */
+    if (window.__luojingPrivacyConsent !== true) {
       if (onFail) onFail('请先阅读并同意隐私说明');
       return false;
     }
 
-    // 优先走 APK 原生桥
+    // 优先走 APK 原生桥；先把同意状态同步给原生，避免桥还没收到状态。
+    if (typeof window.__luojingSyncNativeConsent === 'function') window.__luojingSyncNativeConsent(true);
     if (nativeAvailable()) {
       listeners.push(cb);
       kickRetry();
@@ -30659,7 +30665,7 @@ if (window.Diting && window.Diting.back) {
       <div><span>开发</span><b><a href="https://seaportcy.com/studios" data-external="1" rel="noopener noreferrer">SeaportcyStudios</a></b></div>
       <div><span>许可</span><b>AGPL-3.0</b></div>
       <div><span>技术栈</span><b>零依赖 · 纯前端</b></div>
-      <div><span>版本</span><b>v1.29.149</b></div>
+      <div><span>版本</span><b>v1.29.150</b></div>
     </div>
   </section>
 
@@ -31224,7 +31230,14 @@ document.addEventListener('visibilitychange', function () {
   var key = 'luojing:privacy-consent-v1';
   var accepted = false;
   try { accepted = localStorage.getItem(key) === '1'; } catch (e) {}
+  /* 把同意状态同步给原生传感器桥；未同意时原生会拒绝 start/startMotion。 */
+  function syncNativeConsent(granted) {
+    try { if (window.HarmonySensor && typeof window.HarmonySensor.setConsent === 'function') window.HarmonySensor.setConsent(!!granted); } catch (e) {}
+    try { if (window.AndroidSensor && typeof window.AndroidSensor.setConsent === 'function') window.AndroidSensor.setConsent(!!granted); } catch (e) {}
+  }
+  window.__luojingSyncNativeConsent = syncNativeConsent;
   window.__luojingPrivacyConsent = accepted;
+  syncNativeConsent(accepted);
   var gateToken = null;
 
   function setHint(msg) {
@@ -31287,6 +31300,7 @@ document.addEventListener('visibilitychange', function () {
     try { localStorage.setItem(key, '1'); } catch (e) {}
     accepted = true;
     window.__luojingPrivacyConsent = true;
+    syncNativeConsent(true);
     gate.hidden = true;
     document.body.classList.remove('privacy-locked');
     document.body.classList.remove('privacy-await');
